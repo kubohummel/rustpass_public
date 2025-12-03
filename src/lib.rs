@@ -12,6 +12,10 @@ pub fn add(left: u64, right: u64) -> u64 {
 
 /// Subtracts the second number from the first.
 ///
+/// # Panics
+///
+/// Panics if the subtraction would result in an underflow (when right > left).
+///
 /// # Examples
 ///
 /// ```
@@ -19,7 +23,8 @@ pub fn add(left: u64, right: u64) -> u64 {
 /// assert_eq!(subtract(10, 5), 5);
 /// ```
 pub fn subtract(left: u64, right: u64) -> u64 {
-    left - right
+    left.checked_sub(right)
+        .expect("Subtraction underflow: right must not be greater than left")
 }
 
 /// Multiplies two numbers together.
