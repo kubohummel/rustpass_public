@@ -1,0 +1,8 @@
+[package]
+name = "rustpass_backend"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+axum = "0.8.8"
+tokio = { version = "1", features = ["full"] }
