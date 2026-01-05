@@ -1,0 +1,86 @@
+@startuml database
+skinparam linetype ortho
+!define TABLE(name) class name << (T,#FFAAAA) >>
+!define PRIMARY_KEY(x) <b>PK: x</b>
+!define FOREIGN_KEY(x) <b>FK: x</b>
+!define COLUMN(x) x
+
+TABLE(realm) {
+    PRIMARY_KEY(id) : INT
+    FOREIGN_KEY(upper_realm_id) : INT?
+    FOREIGN_KEY(created_by) : INT?
+    name : VARCHAR(255)
+}
+
+TABLE(user) {
+    PRIMARY_KEY(id) : INT
+    FOREIGN_KEY(role_id) : INT
+    FOREIGN_KEY(created_by) : INT
+    COLUMN(username) : VARCHAR(255)
+    COLUMN(email) : VARCHAR(255)
+    COLUMN(password_hash) : VARCHAR(255)
+    COLUMN(password_salt) : VARCHAR(255)
+    COLUMN(created_at) : TIMESTAMP
+}
+
+TABLE(session) {
+    PRIMARY_KEY(id) : INT
+    FOREIGN_KEY(user_id) : INT
+    COLUMN(token) : VARCHAR(255)
+    COLUMN(expires_at) : TIMESTAMP
+}
+
+TABLE(role) {
+    PRIMARY_KEY(id): INT
+    name : VARCHAR(255)
+}
+
+TABLE(group_permission) {
+    PRIMARY_KEY(id): INT
+    FOREIGN_KEY(group_id) : INT
+    FOREIGN_KEY(role_id) : INT
+    FOREIGN_KEY(created_by) : INT
+}
+
+TABLE(permission) {
+    PRIMARY_KEY(id) : INT
+    FOREIGN_KEY(realm_id) : INT
+    FOREIGN_KEY(created_by) : INT
+    name : string
+}
+
+TABLE(user_group) {
+    PRIMARY_KEY(id): INT
+    FOREIGN_KEY(user_id) : INT
+    FOREIGN_KEY(group_id) : INT
+    FOREIGN_KEY(created_by) : INT
+}
+
+TABLE(user_permission) {
+    PRIMARY_KEY(id) : INT
+    FOREIGN_KEY(user_id) : INT
+    FOREIGN_KEY(permission_id) : INT
+    FOREIGN_KEY(created_by) : INT
+}
+
+TABLE(group) {
+    PRIMARY_KEY(id): INT
+    FOREIGN_KEY(realm_id) : INT
+    FOREIGN_KEY(created_by) : INT
+    COLUMN(name) : VARCHAR(255)
+}
+
+realm |o--o{ realm : upper_realm
+realm ||--o{ user
+realm ||--o{ group
+realm ||--o{ permission
+group |o--o{ group_permission
+permission |o--o{ group_permission
+user |o--o{ user_group
+user |o--o{ user_permission
+group |o--o{ user_group
+user -- role
+user ||--o{ session
+permission |o--o{ user_permission
+
+@enduml
