@@ -11,9 +11,8 @@ use tokio_postgres::NoTls;
 #[tokio::main]
 async fn main() {
     // Expect e.g. "postgres://user:pass@localhost:5432/dbname"
-    let database_url = env::var("postgresql://postgres:postgres@postgres:5432/rustpass").expect(
-        "DATABASE_URL env var is required (e.g. postgres://user:pass@localhost:5432/dbname)",
-    );
+    let database_url = "postgresql://postgres:postgres@postgres:5432/rustpass".to_string();
+
 
     let mut cfg = Config::new();
     cfg.url = Some(database_url);
