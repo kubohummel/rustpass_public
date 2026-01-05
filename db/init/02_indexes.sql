@@ -14,7 +14,7 @@ CREATE INDEX IF NOT EXISTS idx_user_role_id
     ON "user" (role_id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS ux_user_username_lower
-    ON "user" (username);
+    ON "user" (lower(username));
 
 CREATE UNIQUE INDEX IF NOT EXISTS ux_user_email_lower
     ON "user" (lower(email));
@@ -48,7 +48,7 @@ CREATE INDEX IF NOT EXISTS idx_user_group_created_by
 CREATE INDEX IF NOT EXISTS idx_user_permission_permission_id
     ON "user_permission" (permission_id);
 
-CREATE INDEX IF NOT EXISTS idx_user_permission_created_by
+CREATE INDEX IF NOT EXISTS idx_user_permission_user_id
     ON "user_permission" (user_id);
 
 
@@ -56,5 +56,5 @@ CREATE INDEX IF NOT EXISTS idx_user_permission_created_by
 CREATE INDEX IF NOT EXISTS idx_group_permission_permission_id
     ON "group_permission" (permission_id);
 
-CREATE INDEX IF NOT EXISTS idx_group_permission_created_by
+CREATE INDEX IF NOT EXISTS idx_group_permission_group_id
     ON "group_permission" (group_id);
