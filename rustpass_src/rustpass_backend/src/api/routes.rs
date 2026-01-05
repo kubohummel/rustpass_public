@@ -1,7 +1,12 @@
+use crate::app_state::AppState;
 use axum::{Router, routing::get};
+use crate::api::handlers::user::create_user::get_user_by_id_handler;
 
-pub fn create_router() -> Router {
-    Router::new().route("/hello", get(hello_handler))
+pub fn create_router(app_state: AppState) -> Router {
+    Router::new()
+        .route("/hello", get(hello_handler))
+        .route("/user/get/:id", get(get_user_by_id_handler))
+        .with_state(app_state)
 }
 
 async fn hello_handler() -> &'static str {
