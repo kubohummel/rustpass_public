@@ -11,11 +11,16 @@ use tokio_postgres::NoTls;
 #[tokio::main]
 async fn main() {
     // Expect e.g. "postgres://user:pass@localhost:5432/dbname"
-    let database_url = "postgresql://postgres:postgres@postgres:5432/rustpass".to_string();
+    let database_url = "jdbc:postgresql://localhost:5432/rustpass".to_string();
 
 
     let mut cfg = Config::new();
-    cfg.url = Some(database_url);
+    // cfg.url = Some(database_url);
+    cfg.port = Some(5432);
+    cfg.user = Some("postgres".to_string());
+    cfg.password = Some("postgres".to_string());
+    cfg.dbname = Some("rustpass".to_string());
+    cfg.host = Some(env::var("HOST").unwrap_or_else(|_| "localhost".to_string()));
 
     let pool = cfg
         .create_pool(Some(Runtime::Tokio1), NoTls)

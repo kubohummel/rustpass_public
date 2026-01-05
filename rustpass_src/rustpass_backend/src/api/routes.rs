@@ -5,7 +5,7 @@ use crate::api::handlers::user::create_user::get_user_by_id_handler;
 pub fn create_router(app_state: AppState) -> Router {
     Router::new()
         .route("/hello", get(hello_handler))
-        .route("/user/get/:id", get(get_user_by_id_handler))
+        .route("/user/get/{user_id}", get(get_user_by_id_handler))
         .with_state(app_state)
 }
 

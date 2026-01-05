@@ -13,16 +13,19 @@ pub async fn get_user_by_id_handler(
     Path(user_id): Path<i64>,
 ) -> HandlerResult<Json<User>> {
     // Grab a DB connection for this request.
+    println!("Getting user with ID: {}", user_id);
     let client = state
         .pool
         .get()
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
+    println!("PICA");
     let user = crate::infrastructure::repositories::user::get_user(user_id, &client)
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
+    println!("PICA2");
     match user {
         Some(user) => Ok(Json(user)),
         None => Err(StatusCode::NOT_FOUND),

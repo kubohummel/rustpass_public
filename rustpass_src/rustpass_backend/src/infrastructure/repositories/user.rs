@@ -6,7 +6,7 @@ pub async fn get_user(id: i64, client: &tokio_postgres::Client) -> Result<Option
     let row = client
         .query_opt(
             "SELECT id, realm_id, role_id, username, email, password_hash, password_salt \
-             FROM user WHERE id = $1",
+             FROM main.\"user\" WHERE id = $1",
             &[&id],
         )
         .await?;
