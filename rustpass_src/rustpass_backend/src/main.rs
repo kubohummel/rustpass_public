@@ -4,8 +4,9 @@ mod domain;
 mod infrastructure;
 
 use std::env;
-
+use std::net::SocketAddr;
 use deadpool_postgres::{Config, Runtime};
+use tokio::task;
 use tokio_postgres::NoTls;
 
 #[tokio::main]
@@ -30,7 +31,18 @@ async fn main() {
         .await
         .unwrap();
 
-    println!("Server running on http://127.0.0.1:8888");
+    let addr = SocketAddr::from(([127, 0, 0, 1], 8888));
+    println!("Server running at http://{}", addr);
+
+    // Open Swagger UI in default browser asynchronously
+    task::spawn(async move {
+        let url = format!("http://{}/swagger", addr);
+        if webbrowser::open(&url).is_ok() {
+            println!("Opened Swagger UI in browser: {}", url);
+        } else {
+            println!("Failed to open browser. Please visit: {}", url);
+        }
+    });
 
     axum::serve(listener, app).await.unwrap();
 }

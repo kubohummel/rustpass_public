@@ -1,0 +1,19 @@
+use crate::api::models::user::User;
+use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
+use utoipa::OpenApi;
+
+#[derive(OpenApi)]
+#[openapi(
+    paths(crate::api::handlers::user::create_user_handler::create_user_handler,
+    crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler,
+    crate::api::handlers::user::delete_user_handler::delete_user_handler,
+    crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler,
+    crate::api::handlers::user::update_user_handler::update_user_handler,
+    crate::api::routes::hello_handler),
+    components(schemas(CreateUserDto, User)),
+    tags(
+        (name = "user", description = "user controller"),
+        (name = "hello", description = "hello controller")
+    )
+)]
+pub struct ApiDoc;

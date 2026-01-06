@@ -5,6 +5,16 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 
+#[utoipa::path(
+    get,
+    path = "/user/realm/{realm_id}",
+    params(("realm_id" = i64, Path, description = "The ID of the realm to retrieve users from", example = 1)),
+    responses(
+        (status = 200, description = "List of users in the specified realm", body = [User]),
+        (status = 404, description = "Realm not found")
+    ),
+    tag = "user"
+)]
 #[debug_handler]
 pub async fn get_users_by_realm_handler(
     Path(realm_id): Path<i64>,

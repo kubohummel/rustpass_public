@@ -69,7 +69,7 @@ pub async fn update_user(
         .query_one(
             "UPDATE \"user\" SET realm_id = $1, role_id = $2, username = $3, email = $4, \
              password_hash = $5, password_salt = $6 WHERE id = $7 \
-             RETURNING id, realm_id, role_id, username, email, password_hash, password_salt",
+             RETURNING id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by",
             &[
                 &user.realm_id,
                 &user.role_id,
@@ -93,7 +93,6 @@ pub async fn delete_user(id: i64, client: &tokio_postgres::Client) -> Result<(),
 }
 
 fn try_from_row(row: &Row) -> Result<User, Error> {
-    dbg!(row);
     Ok(User {
         id: row.try_get("id")?,
         realm_id: row.try_get("realm_id")?,
