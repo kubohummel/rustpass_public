@@ -1,19 +1,30 @@
 use crate::api::models::user::User;
+use crate::api::models::realm::Realm;
 use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
+use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
+
 use utoipa::OpenApi;
 
 #[derive(OpenApi)]
 #[openapi(
-    paths(crate::api::handlers::user::create_user_handler::create_user_handler,
-    crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler,
-    crate::api::handlers::user::delete_user_handler::delete_user_handler,
-    crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler,
-    crate::api::handlers::user::update_user_handler::update_user_handler,
-    crate::api::routes::hello_handler),
-    components(schemas(CreateUserDto, User)),
+    paths(
+        crate::api::handlers::user::create_user_handler::create_user_handler,
+        crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler,
+        crate::api::handlers::user::delete_user_handler::delete_user_handler,
+        crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler,
+        crate::api::handlers::user::update_user_handler::update_user_handler,
+
+        crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handler,
+        crate::api::handlers::realm::create_realm_handler::create_realm_handler,
+        crate::api::handlers::realm::delete_realm_handler::delete_realm_handler,
+        crate::api::handlers::realm::update_realm_handler::update_realm_handler,
+
+        crate::api::routes::hello_handler),
+    components(schemas(CreateUserDto, User, CreateRealmDto, Realm)),
     tags(
         (name = "user", description = "user controller"),
-        (name = "hello", description = "hello controller")
+        (name = "hello", description = "hello controller"),
+        (name = "realm", description = "realm controller")
     )
 )]
 pub struct ApiDoc;

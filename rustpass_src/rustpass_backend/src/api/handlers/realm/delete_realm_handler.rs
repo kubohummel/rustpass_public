@@ -1,0 +1,27 @@
+use crate::api::error::ApiError;
+use crate::app_state::AppState;
+use axum::extract::{Path, State};
+use axum::http::StatusCode;
+use axum_macros::debug_handler;
+
+#[utoipa::path(
+    delete,
+    path = "/realm/{realm_id}",
+    params(("realm_id" = i64, Path, description = "The ID of the realm to delete", example = 1)),
+    responses(
+        (status = 204),
+        (status = 404, description = "User not found")
+    ),
+    tag = "realm"
+)]
+#[debug_handler]
+pub async fn delete_realm_handler(
+    State(state): State<AppState>,
+    Path(user_id): Path<i64>,
+) -> Result<StatusCode, ApiError> {
+    let client = state.pool.get().await?;
+
+    crate::infrastructure::repositories::realm::delete_realm(user_id, &client).await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}

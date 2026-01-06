@@ -3,9 +3,9 @@ mod app_state;
 mod domain;
 mod infrastructure;
 
+use deadpool_postgres::{Config, Runtime};
 use std::env;
 use std::net::SocketAddr;
-use deadpool_postgres::{Config, Runtime};
 use tokio::task;
 use tokio_postgres::NoTls;
 

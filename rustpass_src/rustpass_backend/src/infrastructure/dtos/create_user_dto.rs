@@ -6,7 +6,7 @@ pub struct CreateUserDto {
     #[schema(example = 1)]
     pub realm_id: i64,
 
-    #[schema(example = 2)]
+    #[schema(example = 2, nullable = true)]
     pub created_by: Option<i64>,
 
     #[schema(example = 2)]
