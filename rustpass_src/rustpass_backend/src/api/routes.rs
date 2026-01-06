@@ -1,5 +1,8 @@
 use crate::api::docs::api_doc::ApiDoc;
-use crate::api::handlers::realm::get_realm_by_id_handler::{get_realm_by_id_handler};
+use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
+use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
+use crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handler;
+use crate::api::handlers::realm::update_realm_handler::update_realm_handler;
 use crate::api::handlers::user::create_user_handler::create_user_handler;
 use crate::api::handlers::user::delete_user_handler::delete_user_handler;
 use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
@@ -10,9 +13,6 @@ use axum::routing::{delete, post, put};
 use axum::{Router, routing::get};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
-use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
-use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
-use crate::api::handlers::realm::update_realm_handler::update_realm_handler;
 
 pub fn create_router(app_state: AppState) -> Router {
     let user_routes = Router::new()

@@ -1,7 +1,7 @@
-use crate::api::models::user::User;
 use crate::api::models::realm::Realm;
-use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
+use crate::api::models::user::User;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
+use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
 
 use utoipa::OpenApi;
 

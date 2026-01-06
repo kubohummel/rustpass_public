@@ -1,7 +1,7 @@
 use crate::api::error::ApiError;
 use crate::api::models::realm::Realm;
 use crate::app_state::AppState;
-use crate::infrastructure::dtos::create_realm_dto::{CreateRealmDto};
+use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
@@ -26,9 +26,12 @@ pub async fn update_realm_handler(
 ) -> Result<Json<Realm>, ApiError> {
     let client = state.pool.get().await?;
 
-    let realm =
-        crate::infrastructure::repositories::realm::update_realm(realm_id, realm_update_dto, &client)
-            .await?;
+    let realm = crate::infrastructure::repositories::realm::update_realm(
+        realm_id,
+        realm_update_dto,
+        &client,
+    )
+    .await?;
 
     Ok(Json(Realm::from(realm)))
 }

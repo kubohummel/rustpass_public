@@ -92,8 +92,6 @@ pub async fn delete_user(id: i64, client: &tokio_postgres::Client) -> Result<(),
     Ok(())
 }
 
-
-
 fn try_from_row(row: &Row) -> Result<User, Error> {
     Ok(User {
         id: row.try_get("id")?,

@@ -1,10 +1,10 @@
 use crate::api::error::ApiError;
 use crate::api::models::realm::Realm;
 use crate::app_state::AppState;
+use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 use axum::Json;
 use axum::extract::State;
 use axum_macros::debug_handler;
-use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 
 #[utoipa::path(
     post,
