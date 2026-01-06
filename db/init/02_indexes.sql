@@ -1,10 +1,6 @@
 SET search_path TO "main", public;
 
 
--- realm indexes
-CREATE INDEX IF NOT EXISTS idx_realm_upper_realm_id
-    ON "realm" (upper_realm_id);
-
 
 -- user indexes
 CREATE INDEX IF NOT EXISTS idx_user_realm_id
