@@ -14,9 +14,14 @@ pub async fn delete_user_handler(
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
-    crate::infrastructure::repositories::user::delete_user(user_id, &client)
+    // Perform the delete directly so we can inspect the number of affected rows.
+    let rows_affected = client
+        .execute("DELETE FROM users WHERE id = $1", &[&user_id])
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
+    if rows_affected == 0 {
+        return Err(StatusCode::NOT_FOUND);
+    }
     Ok(StatusCode::NO_CONTENT)
 }
