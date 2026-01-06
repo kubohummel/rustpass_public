@@ -7,70 +7,88 @@ skinparam linetype ortho
 
 TABLE(realm) {
     PRIMARY_KEY(id) : INT
-    FOREIGN_KEY(upper_realm_id) : INT?
-    FOREIGN_KEY(created_by) : INT?
+    created_by : timestamp
+
     name : VARCHAR(255)
+    description : TEXT
 }
 
 TABLE(user) {
     PRIMARY_KEY(id) : INT
+    FOREIGN_KEY(realm_id) : INT
     FOREIGN_KEY(role_id) : INT
+
     FOREIGN_KEY(created_by) : INT
+    created_at : timestamp
+
     COLUMN(username) : VARCHAR(255)
     COLUMN(email) : VARCHAR(255)
     COLUMN(password_hash) : VARCHAR(255)
     COLUMN(password_salt) : VARCHAR(255)
-    COLUMN(created_at) : TIMESTAMP
 }
 
 TABLE(session) {
     PRIMARY_KEY(id) : INT
     FOREIGN_KEY(user_id) : INT
+
+    created_at : timestamp
+
+    COLUMN(expires_at) : timestamp
     COLUMN(token) : VARCHAR(255)
-    COLUMN(expires_at) : TIMESTAMP
 }
 
 TABLE(role) {
     PRIMARY_KEY(id): INT
     name : VARCHAR(255)
+    description : TEXT
 }
 
 TABLE(group_permission) {
     PRIMARY_KEY(id): INT
     FOREIGN_KEY(group_id) : INT
     FOREIGN_KEY(role_id) : INT
-    FOREIGN_KEY(created_by) : INT
+
+    created_at : INT
 }
 
 TABLE(permission) {
     PRIMARY_KEY(id) : INT
     FOREIGN_KEY(realm_id) : INT
+
     FOREIGN_KEY(created_by) : INT
-    name : string
+    created_at : timestamp
+
+    name : VARCHAR(255)
+    description : TEXT
 }
 
 TABLE(user_group) {
     PRIMARY_KEY(id): INT
     FOREIGN_KEY(user_id) : INT
     FOREIGN_KEY(group_id) : INT
-    FOREIGN_KEY(created_by) : INT
+
+    created_at : timestamp
 }
 
 TABLE(user_permission) {
     PRIMARY_KEY(id) : INT
     FOREIGN_KEY(user_id) : INT
     FOREIGN_KEY(permission_id) : INT
-    FOREIGN_KEY(created_by) : INT
+
+    created_at : timestamp
 }
 
 TABLE(group) {
     PRIMARY_KEY(id): INT
     FOREIGN_KEY(realm_id) : INT
+
     FOREIGN_KEY(created_by) : INT
+    created_at : timestamp
+
     COLUMN(name) : VARCHAR(255)
+    description : TEXT
 }
 
-realm |o--o{ realm : upper_realm
 realm ||--o{ user
 realm ||--o{ group
 realm ||--o{ permission
