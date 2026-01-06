@@ -21,17 +21,17 @@ VALUES (1, -1, 'manage_users', 'Permission to manage users', -1),
        (2, -1, 'view_reports', 'Permission to view reports', -1),
        (3, -1, 'edit_settings', 'Permission to edit settings', -1);
 
-INSERT INTO "user_group" (user_id, group_id, created_by)
-VALUES (-1, 1, -1),
-       (-1, 2, -1);
+INSERT INTO "user_group" (user_id, group_id)
+VALUES (-1, 1),
+       (-1, 2);
 
-INSERT INTO "group_permission" (group_id, permission_id, created_by)
-VALUES (1, 1, -1),
-       (1, 2, -1),
-       (1, 3, -1),
-       (2, 2, -1);
+INSERT INTO "group_permission" (group_id, permission_id)
+VALUES (1, 1),
+       (1, 2),
+       (1, 3),
+       (2, 2);
 
-INSERT INTO "user_permission" (user_id, permission_id, created_by)
-VALUES (-1, 1, -1),
-       (-1, 2, -1),
-       (-1, 3, -1);
+INSERT INTO "user_permission" (user_id, permission_id)
+VALUES (-1, 1),
+       (-1, 2),
+       (-1, 3);
