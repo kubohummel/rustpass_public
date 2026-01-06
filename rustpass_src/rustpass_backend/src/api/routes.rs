@@ -1,4 +1,4 @@
-use crate::api::handlers::user::create_user::create_user_handler;
+use crate::api::handlers::user::create_user_handler::create_user_handler;
 use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::app_state::AppState;
 use axum::routing::post;
