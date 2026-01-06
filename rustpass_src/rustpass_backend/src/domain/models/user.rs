@@ -1,5 +1,6 @@
 use serde::Serialize;
 use utoipa::ToSchema;
+use chrono::NaiveDateTime;
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct User {
@@ -23,4 +24,6 @@ pub struct User {
 
     #[schema(example = "random_salt")]
     pub password_salt: String,
+    pub created_at: NaiveDateTime,
+    pub created_by: Option<i64>,
 }
