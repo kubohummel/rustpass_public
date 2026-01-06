@@ -1,6 +1,6 @@
-use serde::Serialize;
+use chrono::NaiveDateTime;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone)]
 pub struct User {
     pub id: i64,
     pub realm_id: i64,
@@ -9,4 +9,6 @@ pub struct User {
     pub email: String,
     pub password_hash: String,
     pub password_salt: String,
+    pub created_at: NaiveDateTime,
+    pub created_by: Option<i64>,
 }

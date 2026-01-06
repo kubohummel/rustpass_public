@@ -5,7 +5,7 @@ use tokio_postgres::{Error, Row};
 pub async fn get_user(id: i64, client: &tokio_postgres::Client) -> Result<Option<User>, Error> {
     let row = client
         .query_opt(
-            "SELECT id, realm_id, role_id, username, email, password_hash, password_salt \
+            "SELECT id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by \
              FROM \"user\" WHERE id = $1",
             &[&id],
         )
@@ -23,7 +23,7 @@ pub async fn get_users_by_realm(
 ) -> Result<Vec<User>, Error> {
     let rows = client
         .query(
-            "SELECT id, realm_id, role_id, username, email, password_hash, password_salt \
+            "SELECT id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by \
              FROM \"user\" WHERE realm_id = $1",
             &[&realm_id],
         )
@@ -42,9 +42,9 @@ pub async fn create_user(
 ) -> Result<User, Error> {
     let row = client
         .query_one(
-            "INSERT INTO \"user\" (realm_id, role_id, username, email, password_hash, password_salt) \
-             VALUES ($1, $2, $3, $4, $5, $6) \
-             RETURNING id, realm_id, role_id, username, email, password_hash, password_salt",
+            "INSERT INTO \"user\" (realm_id, role_id, username, email, password_hash, password_salt, created_by) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7) \
+             RETURNING id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by",
             &[
                 &user.realm_id,
                 &user.role_id,
@@ -52,6 +52,7 @@ pub async fn create_user(
                 &user.email,
                 &user.password_hash,
                 &user.password_salt,
+                &user.created_by,
             ],
         )
         .await?;
@@ -92,6 +93,7 @@ pub async fn delete_user(id: i64, client: &tokio_postgres::Client) -> Result<(),
 }
 
 fn try_from_row(row: &Row) -> Result<User, Error> {
+    dbg!(row);
     Ok(User {
         id: row.try_get("id")?,
         realm_id: row.try_get("realm_id")?,
@@ -100,5 +102,7 @@ fn try_from_row(row: &Row) -> Result<User, Error> {
         email: row.try_get("email")?,
         password_hash: row.try_get("password_hash")?,
         password_salt: row.try_get("password_salt")?,
+        created_at: row.try_get("created_at")?,
+        created_by: row.try_get("created_by")?,
     })
 }
