@@ -8,7 +8,7 @@ use axum::routing::{delete, post, put};
 use axum::{Router, routing::get};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
-use crate::api::docs::user_doc::UserDoc;
+use crate::api::docs::api_doc::ApiDoc;
 
 pub fn create_router(app_state: AppState) -> Router {
     let user_routes = Router::new()
@@ -22,9 +22,17 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/hello", get(hello_handler))
         .nest("/user", user_routes)
         .with_state(app_state)
-        .merge(SwaggerUi::new("/swagger").url("/api-docs/openapi.json", UserDoc::openapi()))
+        .merge(SwaggerUi::new("/swagger").url("/api-docs/openapi.json", ApiDoc::openapi()))
 }
 
+#[utoipa::path(
+    get,
+    path = "/hello",
+    responses(
+        (status = 200, description = "Hello world response", body = String)
+    ),
+    tag = "hello"
+)]
 async fn hello_handler() -> &'static str {
     "Hello world"
 }

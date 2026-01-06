@@ -1,1 +1,1 @@
-pub(crate) mod user_doc;
+pub(crate) mod api_doc;

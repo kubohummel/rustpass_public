@@ -6,6 +6,18 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 
+#[utoipa::path(
+    put,
+    path = "/user/{user_id}",
+    params(("user_id" = i64, Path, description = "The ID of the user to update", example = 1)),
+    request_body(content = CreateUserDto, description = "The user data to update", content_type = "application/json"),
+    responses(
+        (status = 200, description = "The updated user", body = User),
+        (status = 404, description = "User not found"),
+        (status = 400, description = "Invalid input data")
+    ),
+    tag = "user"
+)]
 #[debug_handler]
 pub async fn update_user_handler(
     State(state): State<AppState>,
