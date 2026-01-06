@@ -1,7 +1,7 @@
 mod api;
 mod app_state;
-mod infrastructure;
 mod domain;
+mod infrastructure;
 
 use std::env;
 
@@ -12,7 +12,6 @@ use tokio_postgres::NoTls;
 async fn main() {
     // Expect e.g. "postgres://user:pass@localhost:5432/dbname"
     let database_url = "jdbc:postgresql://localhost:5432/rustpass".to_string();
-
 
     let mut cfg = Config::new();
     // cfg.url = Some(database_url);

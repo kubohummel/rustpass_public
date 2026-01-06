@@ -1,6 +1,6 @@
+use crate::domain::models::user::User;
 use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
 use tokio_postgres::{Error, Row};
-use crate::domain::models::user::User;
 
 pub async fn get_user(id: i64, client: &tokio_postgres::Client) -> Result<Option<User>, Error> {
     let row = client
@@ -42,7 +42,7 @@ pub async fn create_user(
 ) -> Result<User, Error> {
     let row = client
         .query_one(
-            "INSERT INTO user (realm_id, role_id, username, email, password_hash, password_salt) \
+            "INSERT INTO main.\"user\" (realm_id, role_id, username, email, password_hash, password_salt) \
              VALUES ($1, $2, $3, $4, $5, $6) \
              RETURNING id, realm_id, role_id, username, email, password_hash, password_salt",
             &[
@@ -66,7 +66,7 @@ pub async fn update_user(
 ) -> Result<User, Error> {
     let row = client
         .query_one(
-            "UPDATE user SET realm_id = $1, role_id = $2, username = $3, email = $4, \
+            "UPDATE main.\"user\" SET realm_id = $1, role_id = $2, username = $3, email = $4, \
              password_hash = $5, password_salt = $6 WHERE id = $7 \
              RETURNING id, realm_id, role_id, username, email, password_hash, password_salt",
             &[
@@ -86,7 +86,7 @@ pub async fn update_user(
 
 pub async fn delete_user(id: i64, client: &tokio_postgres::Client) -> Result<(), Error> {
     client
-        .execute("DELETE FROM user WHERE id = $1", &[&id])
+        .execute("DELETE FROM main.\"user\" WHERE id = $1", &[&id])
         .await?;
     Ok(())
 }
