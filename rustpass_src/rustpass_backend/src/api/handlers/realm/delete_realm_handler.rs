@@ -10,7 +10,7 @@ use axum_macros::debug_handler;
     params(("realm_id" = i64, Path, description = "The ID of the realm to delete", example = 1)),
     responses(
         (status = 204, description = "Realm deleted successfully with all users, permissions and groups"),
-        (status = 404, description = "User not found")
+        (status = 404, description = "Realm not found")
     ),
     tag = "realm"
 )]

@@ -11,7 +11,7 @@ use axum_macros::debug_handler;
     params(("realm_id" = i64, Path, description = "The ID of the realm to retrieve", example = 1)),
     responses(
         (status = 200, body = Realm, description = "The realm details"),
-        (status = 404, description = "User not found")
+        (status = 404, description = "Realm not found")
     ),
     tag = "realm"
 )]
