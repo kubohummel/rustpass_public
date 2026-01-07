@@ -1,6 +1,6 @@
 use crate::api::error::ApiError;
-use crate::app_state::AppState;
 use crate::api::models::realm::Realm;
+use crate::app_state::AppState;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
