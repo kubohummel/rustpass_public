@@ -17,7 +17,7 @@ pub struct Realm {
     pub name: String,
 
     #[schema(example = "This is my realm description.")]
-    pub description: String,
+    pub description: Option<String>,
 }
 
 impl From<crate::domain::models::realm::Realm> for Realm {

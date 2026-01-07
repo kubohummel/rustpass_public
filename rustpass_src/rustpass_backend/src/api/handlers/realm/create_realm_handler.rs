@@ -23,8 +23,8 @@ pub async fn create_realm_handler(
 ) -> Result<Json<Realm>, ApiError> {
     let client = state.pool.get().await?;
 
-    let user =
+    let realm =
         crate::infrastructure::repositories::realm::create_realm(realm_create_dto, &client).await?;
 
-    Ok(Json(Realm::from(user)))
+    Ok(Json(Realm::from(realm)))
 }

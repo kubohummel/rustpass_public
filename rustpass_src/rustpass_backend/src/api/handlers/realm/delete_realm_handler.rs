@@ -9,7 +9,7 @@ use axum_macros::debug_handler;
     path = "/realm/{realm_id}",
     params(("realm_id" = i64, Path, description = "The ID of the realm to delete", example = 1)),
     responses(
-        (status = 204),
+        (status = 204, description = "Realm deleted successfully with all users, permissions and groups"),
         (status = 404, description = "User not found")
     ),
     tag = "realm"
@@ -17,11 +17,11 @@ use axum_macros::debug_handler;
 #[debug_handler]
 pub async fn delete_realm_handler(
     State(state): State<AppState>,
-    Path(user_id): Path<i64>,
+    Path(realm_id): Path<i64>,
 ) -> Result<StatusCode, ApiError> {
     let client = state.pool.get().await?;
 
-    crate::infrastructure::repositories::realm::delete_realm(user_id, &client).await?;
+    crate::infrastructure::repositories::realm::delete_realm(realm_id, &client).await?;
 
     Ok(StatusCode::NO_CONTENT)
 }
