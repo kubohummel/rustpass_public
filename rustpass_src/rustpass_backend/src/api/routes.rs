@@ -9,7 +9,7 @@ use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler;
 use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
-use axum::routing::{Route, delete, post, put};
+use axum::routing::{delete, post, put};
 use axum::{Router, routing::get};
 
 pub fn create_router(app_state: AppState) -> Router {
