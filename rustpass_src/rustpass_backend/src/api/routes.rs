@@ -17,8 +17,8 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/{permission_id}", get(get_permission_by_id_handler))
         .route("/realm/{realm_id}", get(get_permissions_by_realm_handler))
         .route("/create", post(create_permission_handler))
-        .route("/{user_id}", put(update_permission_handler))
-        .route("/{user_id}", delete(delete_permission_handler));
+        .route("/{permission_id}", put(update_permission_handler))
+        .route("/{permission_id}", delete(delete_permission_handler));
 
     let user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))
