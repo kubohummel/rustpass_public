@@ -44,6 +44,7 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/hello", get(hello_handler))
         .nest("/user", user_routes)
         .nest("/realm", realm_routes)
+        .nest("/group", group_routes)
         .with_state(app_state)
         .merge(SwaggerUi::new("/swagger").url("/api-docs/openapi.json", ApiDoc::openapi()))
 }
