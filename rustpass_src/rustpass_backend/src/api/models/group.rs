@@ -5,10 +5,10 @@ use utoipa::ToSchema;
 pub struct Group {
     #[schema(example = 1)]
     pub id: i64,
-    
+
     #[schema(example = 2)]
     pub realm_id: i64,
-    
+
     #[schema(example = 3)]
     pub created_by: i64,
 
@@ -34,7 +34,7 @@ impl From<crate::domain::models::group::Group> for Group {
             created_by: group.created_by,
             created_at: group.created_at,
             name: group.name,
-            description: group.description
+            description: group.description,
         }
     }
 }

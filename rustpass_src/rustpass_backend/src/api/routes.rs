@@ -15,7 +15,7 @@ use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_h
 use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
 use axum::routing::{delete, post, put};
-use axum::{routing::get, Router};
+use axum::{Router, routing::get};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 

@@ -9,7 +9,7 @@ pub async fn get_group(id: i64, client: &tokio_postgres::Client) -> Result<Optio
             FROM \"group\" WHERE id = $1",
             &[&id],
         )
-    .await?;
+        .await?;
 
     match row {
         Some(row) => Ok(Some(try_from_row(&row)?)),
@@ -19,7 +19,7 @@ pub async fn get_group(id: i64, client: &tokio_postgres::Client) -> Result<Optio
 
 pub async fn get_groups_by_realm(
     realm_id: i64,
-    client: &tokio_postgres::Client
+    client: &tokio_postgres::Client,
 ) -> Result<Vec<Group>, Error> {
     let rows = client
         .query(
@@ -67,12 +67,7 @@ pub async fn update_group(
             "UPDATE \"group\" SET realm_id = $1, name = $2, description = $3, \
             WHERE id = $4 \
             RETURNING id, realm_id, created_by, created_at, name, description",
-            &[
-                &group.realm_id,
-                &group.name,
-                &group.description,
-                &id,
-            ],
+            &[&group.realm_id, &group.name, &group.description, &id],
         )
         .await?;
 

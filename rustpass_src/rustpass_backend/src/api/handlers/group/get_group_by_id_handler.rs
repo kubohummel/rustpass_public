@@ -23,11 +23,11 @@ pub async fn get_group_by_id_handler(
     let client = state.pool.get().await?;
 
     let group = crate::infrastructure::repositories::group::get_group(group_id, &client).await?;
-    
+
     match group {
         Some(group) => Ok(Json(Group::from(group))),
         None => Err(ApiError::NotFound(format!(
-            "Group with id {} not found", 
+            "Group with id {} not found",
             group_id
         ))),
     }

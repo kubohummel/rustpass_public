@@ -26,9 +26,12 @@ pub async fn update_group_handler(
 ) -> Result<Json<Group>, ApiError> {
     let client = state.pool.get().await?;
 
-    let group =
-        crate::infrastructure::repositories::group::update_group(group_id, group_update_dto, &client)
-            .await?;
+    let group = crate::infrastructure::repositories::group::update_group(
+        group_id,
+        group_update_dto,
+        &client,
+    )
+    .await?;
 
     Ok(Json(Group::from(group)))
 }

@@ -1,4 +1,4 @@
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 #[derive(Serialize, Deserialize, Debug, Clone, ToSchema)]
 pub struct CreateGroupDto {
@@ -10,7 +10,7 @@ pub struct CreateGroupDto {
 
     #[schema(example = "Users")]
     pub name: String,
-    
+
     #[schema(example = "Regular users group with standard permissions")]
     pub description: String,
 }
