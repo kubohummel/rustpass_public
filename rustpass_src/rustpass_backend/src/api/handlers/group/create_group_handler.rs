@@ -1,0 +1,30 @@
+use crate::api::error::ApiError;
+use crate::api::models::group::Group;
+use crate::app_state::AppState;
+use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
+use axum::Json;
+use axum::extract::State;
+use axum_macros::debug_handler;
+
+#[utoipa::path(
+    post,
+    path = "/group/create",
+    request_body = CreateGroupDto,
+    responses(
+        (status = 200, body = Group),
+        (status = 404, description = "Group not found")
+    ),
+    tag = "group"
+)]
+#[debug_handler]
+pub async fn create_group_handler(
+    State(state): State<AppState>,
+    Json(group_create_dto): Json<CreateGroupDto>,
+) -> Result<Json<Group>, ApiError> {
+    let client = state.pool.get().await?;
+
+    let group =
+        crate::infrastructure::repositories::group::create_group(group_create_dto, &client).await?;
+
+    Ok(Json(Group::from(group)))
+}
