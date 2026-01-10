@@ -20,7 +20,7 @@ async fn main() {
     let creds = Credentials::new(app_cfg.mail.account.clone(), app_cfg.mail.password.clone());
     let mailer: AsyncSmtpTransport<Tokio1Executor> =
         AsyncSmtpTransport::<Tokio1Executor>::relay(app_cfg.mail.smtp_server.as_str())
-            .unwrap()
+            .expect("Failed to connect to smtp server")
             .credentials(creds)
             .build();
 
