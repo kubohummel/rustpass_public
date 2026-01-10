@@ -1,13 +1,31 @@
 use chrono::NaiveDateTime;
+use utoipa::ToSchema;
 
-#[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, ToSchema)]
 pub struct User {
+    #[schema(example = 1)]
     pub id: i64,
+
+    #[schema(example = 1)]
     pub realm_id: i64,
+
+    #[schema(example = 2)]
     pub role_id: i64,
+
+    #[schema(example = "johndoe")]
     pub username: String,
+
+    #[schema(example = "")]
     pub email: String,
+
+    #[schema(
+        value_type = String,
+        format = "date-time",
+        example = "2024-01-01T12:30:00"
+    )]
     pub created_at: NaiveDateTime,
+
+    #[schema(example = 1)]
     pub created_by: Option<i64>,
 }
 

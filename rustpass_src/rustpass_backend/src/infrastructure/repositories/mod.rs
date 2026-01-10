@@ -1,2 +1,3 @@
 pub mod permission;
+pub mod realm;
 pub mod user;

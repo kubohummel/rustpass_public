@@ -5,6 +5,16 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 
+#[utoipa::path(
+    get,
+    path = "/user/{user_id}",
+    params(("user_id" = i64, Path, description = "The ID of the user to retrieve", example = 1)),
+    responses(
+        (status = 200, body = User),
+        (status = 404, description = "User not found")
+    ),
+    tag = "user"
+)]
 #[debug_handler]
 pub async fn get_user_by_id_handler(
     State(state): State<AppState>,

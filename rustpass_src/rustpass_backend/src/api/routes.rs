@@ -1,8 +1,3 @@
-use crate::api::handlers::permission::create_permission_handler::create_permission_handler;
-use crate::api::handlers::permission::delete_permission_handler::delete_permission_handler;
-use crate::api::handlers::permission::get_permission_by_id_handler::get_permission_by_id_handler;
-use crate::api::handlers::permission::get_permissions_by_realm_handler::get_permissions_by_realm_handler;
-use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
 use crate::api::handlers::user::create_user_handler::create_user_handler;
 use crate::api::handlers::user::delete_user_handler::delete_user_handler;
 use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
@@ -11,6 +6,18 @@ use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
 use axum::routing::{delete, post, put};
 use axum::{Router, routing::get};
+use utoipa::OpenApi;
+use utoipa_swagger_ui::SwaggerUi;
+use crate::api::docs::api_doc::ApiDoc;
+use crate::api::handlers::permission::create_permission_handler::create_permission_handler;
+use crate::api::handlers::permission::delete_permission_handler::delete_permission_handler;
+use crate::api::handlers::permission::get_permission_by_id_handler::get_permission_by_id_handler;
+use crate::api::handlers::permission::get_permissions_by_realm_handler::get_permissions_by_realm_handler;
+use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
+use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
+use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
+use crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handler;
+use crate::api::handlers::realm::update_realm_handler::update_realm_handler;
 
 pub fn create_router(app_state: AppState) -> Router {
     let permission_routes = Router::new()
@@ -27,13 +34,31 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler));
 
+    let realm_routes = Router::new()
+        .route("/{realm_id}", get(get_realm_by_id_handler))
+        .route("/create", post(create_realm_handler))
+        .route("/{realm_id}", delete(delete_realm_handler))
+        .route("/{realm_id}", put(update_realm_handler));
+
     Router::new()
         .route("/hello", get(hello_handler))
         .nest("/user", user_routes)
+        .nest("/realm", realm_routes)
         .nest("/permission", permission_routes)
         .with_state(app_state)
+        .merge(
+            SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),
+        )
 }
 
+#[utoipa::path(
+    get,
+    path = "/hello",
+    responses(
+        (status = 200, description = "Hello world response", body = String)
+    ),
+    tag = "hello"
+)]
 async fn hello_handler() -> &'static str {
     "Hello world"
 }
