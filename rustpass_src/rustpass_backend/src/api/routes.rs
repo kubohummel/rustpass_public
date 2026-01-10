@@ -1,4 +1,5 @@
 use crate::api::docs::api_doc::ApiDoc;
+use crate::api::error::ApiError;
 use crate::api::handlers::group::create_group_handler::create_group_handler;
 use crate::api::handlers::group::delete_group_handler::delete_group_handler;
 use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
@@ -19,8 +20,11 @@ use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler;
 use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
+use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
+use crate::services::mail_service::send_token_email;
+use axum::extract::State;
 use axum::routing::{delete, post, put};
-use axum::{Router, routing::get};
+use axum::{Json, Router, routing::get};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
@@ -54,9 +58,11 @@ pub fn create_router(app_state: AppState) -> Router {
 
     Router::new()
         .route("/hello", get(hello_handler))
+        .route("/send-mail", post(mail_handler))
         .nest("/user", user_routes)
         .nest("/realm", realm_routes)
         .nest("/permission", permission_routes)
+        .nest("/group", group_routes)
         .with_state(app_state)
         .merge(
             SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),
@@ -73,4 +79,20 @@ pub fn create_router(app_state: AppState) -> Router {
 )]
 async fn hello_handler() -> &'static str {
     "Hello world"
+}
+
+#[utoipa::path(
+    post,
+    path = "/send-mail",
+    request_body = SendEmailDto,
+    responses(
+        (status = 200, description = "Sends a simple email", body = String)
+    ),
+    tag = "hello"
+)]
+async fn mail_handler(
+    State(state): State<AppState>,
+    Json(body): Json<SendEmailDto>,
+) -> Result<(), ApiError> {
+    send_token_email(state, &body.to, &body.token).await
 }

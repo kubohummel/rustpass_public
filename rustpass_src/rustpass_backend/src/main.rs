@@ -3,8 +3,11 @@ mod app_config;
 mod app_state;
 mod domain;
 mod infrastructure;
+mod services;
 
 use deadpool_postgres::{Config, Runtime};
+use lettre::transport::smtp::authentication::Credentials;
+use lettre::{AsyncSmtpTransport, Tokio1Executor};
 use std::net::SocketAddr;
 use tokio::task;
 use tokio_postgres::NoTls;
@@ -14,18 +17,29 @@ async fn main() {
     let app_cfg = app_config::load_config();
     let mut db_cfg = Config::new();
 
+    let creds = Credentials::new(app_cfg.mail.account.clone(), app_cfg.mail.password.clone());
+    let mailer: AsyncSmtpTransport<Tokio1Executor> =
+        AsyncSmtpTransport::<Tokio1Executor>::relay(app_cfg.mail.smtp_server.as_str())
+            .expect("Failed to connect to smtp server")
+            .credentials(creds)
+            .build();
+
     db_cfg.port = Some(app_cfg.database.port);
-    db_cfg.user = Some(app_cfg.database.user);
-    db_cfg.password = Some(app_cfg.database.password);
-    db_cfg.dbname = Some(app_cfg.database.dbname);
-    db_cfg.host = Some(app_cfg.database.host);
-    db_cfg.options = Some(app_cfg.database.options);
+    db_cfg.user = Some(app_cfg.database.user.clone());
+    db_cfg.password = Some(app_cfg.database.password.clone());
+    db_cfg.dbname = Some(app_cfg.database.dbname.clone());
+    db_cfg.host = Some(app_cfg.database.host.clone());
+    db_cfg.options = Some(app_cfg.database.options.clone());
 
     let pool = db_cfg
         .create_pool(Some(Runtime::Tokio1), NoTls)
         .expect("failed to create Postgres pool");
 
-    let state = app_state::AppState { pool };
+    let state = app_state::AppState {
+        pool,
+        mailer,
+        cfg: app_cfg.clone(),
+    };
     let app = api::routes::create_router(state);
 
     let listener = tokio::net::TcpListener::bind(app_cfg.app.host)

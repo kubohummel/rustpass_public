@@ -15,6 +15,7 @@ pub struct AppConfig {
     ///
     /// Controls which address and port the application binds to.
     pub app: AppAppConfig,
+    pub mail: MailConfig,
 }
 
 /// Database configuration values.
@@ -60,6 +61,13 @@ pub struct AppAppConfig {
     /// This should correspond to the `host` setting. For example,
     /// `"127.0.0.1"` would be `[127, 0, 0, 1]`.
     pub addr: [u8; 4],
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MailConfig {
+    pub smtp_server: String,
+    pub account: String,
+    pub password: String,
 }
 
 pub fn load_config() -> AppConfig {
