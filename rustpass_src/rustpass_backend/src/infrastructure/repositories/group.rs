@@ -29,11 +29,7 @@ pub async fn get_groups_by_realm(
         )
         .await?;
 
-    let mut groups: Vec<Group> = Vec::with_capacity(rows.len());
-    for row in rows.iter() {
-        groups.push(try_from_row(row)?);
-    }
-    Ok(groups)
+    rows.iter().map(|row| try_from_row(row)).collect()
 }
 
 pub async fn create_group(
