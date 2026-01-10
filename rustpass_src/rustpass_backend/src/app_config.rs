@@ -23,9 +23,12 @@ pub struct AppAppConfig {
     pub addr: [u8; 4],
 }
 
-pub fn load_config() -> AppConfig {
+pub fn load_config() -> Result<AppConfig, String> {
     let contents = std::fs::read_to_string("config.json")
-        .expect("config.json not found, read README.md for more information");
-    serde_json::from_str(&contents)
-        .expect("niekto to dojebal v config.json, read README.md for more information")
+        .map_err(|e| format!("Failed to read config.json: {}. Read README.md for more information.", e))?;
+
+    let config: AppConfig = serde_json::from_str(&contents)
+        .map_err(|e| format!("Failed to parse config.json: {}. Read README.md for more information.", e))?;
+
+    Ok(config)
 }
