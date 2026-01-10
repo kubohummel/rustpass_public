@@ -1,4 +1,9 @@
 use crate::api::docs::api_doc::ApiDoc;
+use crate::api::handlers::group::create_group_handler::create_group_handler;
+use crate::api::handlers::group::delete_group_handler::delete_group_handler;
+use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
+use crate::api::handlers::group::get_groups_by_realm_handler::get_groups_by_realm_handler;
+use crate::api::handlers::group::update_group_handler::update_group_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
 use crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handler;
@@ -28,10 +33,18 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/{realm_id}", delete(delete_realm_handler))
         .route("/{realm_id}", put(update_realm_handler));
 
+    let group_routes = Router::new()
+        .route("/{group_id}", get(get_group_by_id_handler))
+        .route("/realm/{realm_id}", get(get_groups_by_realm_handler))
+        .route("/create", post(create_group_handler))
+        .route("/{group_id}", put(update_group_handler))
+        .route("/{group_id}", delete(delete_group_handler));
+
     Router::new()
         .route("/hello", get(hello_handler))
         .nest("/user", user_routes)
         .nest("/realm", realm_routes)
+        .nest("/group", group_routes)
         .with_state(app_state)
         .merge(
             SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),
