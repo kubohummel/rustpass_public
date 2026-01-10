@@ -1,3 +1,6 @@
+# Configuration
+### copy config.example.json into config.json and modify it to your needs.
+
 # test
 
 A Rust library project with CI/CD pipeline for automated testing, formatting, and linting.
