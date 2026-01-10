@@ -29,7 +29,7 @@ pub async fn get_groups_by_realm(
         )
         .await?;
 
-    rows.iter().map(|row| try_from_row(row)).collect()
+    rows.iter().map(try_from_row).collect()
 }
 
 pub async fn create_group(

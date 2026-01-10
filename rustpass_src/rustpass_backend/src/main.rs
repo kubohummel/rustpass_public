@@ -24,7 +24,7 @@ async fn main() {
             .credentials(creds)
             .build();
 
-    db_cfg.port = Some(app_cfg.database.port.clone());
+    db_cfg.port = Some(app_cfg.database.port);
     db_cfg.user = Some(app_cfg.database.user.clone());
     db_cfg.password = Some(app_cfg.database.password.clone());
     db_cfg.dbname = Some(app_cfg.database.dbname.clone());
