@@ -67,15 +67,11 @@ pub async fn update_permission(
 ) -> Result<Permission, Error> {
     let row = client
         .query_one(
-            "UPDATE permission SET realm_id = $1, created_by = $2, name = $3, description = $4, \
+            "UPDATE permission \
+             SET name = $1, description = $2 \
+             WHERE id = $3 \
              RETURNING id, realm_id, created_by, created_at, name, description",
-            &[
-                &permission.realm_id,
-                &permission.created_by,
-                &permission.name,
-                &permission.description,
-                &id,
-            ],
+            &[&permission.name, &permission.description, &id],
         )
         .await?;
 

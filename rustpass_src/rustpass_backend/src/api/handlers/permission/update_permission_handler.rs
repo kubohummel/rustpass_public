@@ -17,5 +17,5 @@ pub async fn update_permission_handler(
 
     let permission = update_permission(permission_id, permission_update_dto, &client).await?;
 
-    Ok(Json(Permission::from(permission)))
+    Ok(Json(permission))
 }

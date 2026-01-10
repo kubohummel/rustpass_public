@@ -15,7 +15,5 @@ pub async fn get_permissions_by_realm_handler(
 
     let permissions = get_permissions_by_realm(realm_id, &client).await?;
 
-    let permissions: Vec<Permission> = permissions.into_iter().map(Permission::from).collect();
-
     Ok(Json(permissions))
 }
