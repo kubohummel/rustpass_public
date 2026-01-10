@@ -1,8 +1,8 @@
 mod api;
+mod app_config;
 mod app_state;
 mod domain;
 mod infrastructure;
-mod app_config;
 
 use deadpool_postgres::{Config, Runtime};
 use std::net::SocketAddr;

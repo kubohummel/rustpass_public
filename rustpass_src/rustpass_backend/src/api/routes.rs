@@ -33,7 +33,9 @@ pub fn create_router(app_state: AppState) -> Router {
         .nest("/user", user_routes)
         .nest("/realm", realm_routes)
         .with_state(app_state)
-        .merge(SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()))
+        .merge(
+            SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),
+        )
 }
 
 #[utoipa::path(
