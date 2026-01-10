@@ -4,6 +4,11 @@ use crate::api::handlers::permission::delete_permission_handler::delete_permissi
 use crate::api::handlers::permission::get_permission_by_id_handler::get_permission_by_id_handler;
 use crate::api::handlers::permission::get_permissions_by_realm_handler::get_permissions_by_realm_handler;
 use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
+use crate::api::handlers::group::create_group_handler::create_group_handler;
+use crate::api::handlers::group::delete_group_handler::delete_group_handler;
+use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
+use crate::api::handlers::group::get_groups_by_realm_handler::get_groups_by_realm_handler;
+use crate::api::handlers::group::update_group_handler::update_group_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
 use crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handler;
@@ -39,6 +44,13 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/create", post(create_realm_handler))
         .route("/{realm_id}", delete(delete_realm_handler))
         .route("/{realm_id}", put(update_realm_handler));
+
+    let group_routes = Router::new()
+        .route("/{group_id}", get(get_group_by_id_handler))
+        .route("/realm/{realm_id}", get(get_groups_by_realm_handler))
+        .route("/create", post(create_group_handler))
+        .route("/{group_id}", put(update_group_handler))
+        .route("/{group_id}", delete(delete_group_handler));
 
     Router::new()
         .route("/hello", get(hello_handler))

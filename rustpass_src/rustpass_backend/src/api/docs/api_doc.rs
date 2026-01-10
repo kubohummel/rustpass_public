@@ -1,5 +1,7 @@
+use crate::api::models::group::Group;
 use crate::api::models::realm::Realm;
 use crate::api::models::user::User;
+use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
 
@@ -19,12 +21,19 @@ use utoipa::OpenApi;
         crate::api::handlers::realm::delete_realm_handler::delete_realm_handler,
         crate::api::handlers::realm::update_realm_handler::update_realm_handler,
 
+        crate::api::handlers::group::create_group_handler::create_group_handler,
+        crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler,
+        crate::api::handlers::group::get_groups_by_realm_handler::get_groups_by_realm_handler,
+        crate::api::handlers::group::update_group_handler::update_group_handler,
+        crate::api::handlers::group::delete_group_handler::delete_group_handler,
+
         crate::api::routes::hello_handler),
-    components(schemas(CreateUserDto, User, CreateRealmDto, Realm)),
+    components(schemas(CreateUserDto, User, CreateRealmDto, Realm, CreateGroupDto, Group)),
     tags(
         (name = "user", description = "user controller"),
         (name = "hello", description = "hello controller"),
-        (name = "realm", description = "realm controller")
+        (name = "realm", description = "realm controller"),
+        (name = "group", description = "group controller")
     )
 )]
 pub struct ApiDoc;
