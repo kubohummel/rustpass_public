@@ -60,7 +60,7 @@ pub async fn update_group(
 ) -> Result<Group, Error> {
     let row = client
         .query_one(
-            "UPDATE \"group\" SET realm_id = $1, name = $2, description = $3, \
+            "UPDATE \"group\" SET realm_id = $1, name = $2, description = $3 \
             WHERE id = $4 \
             RETURNING id, realm_id, created_by, created_at, name, description",
             &[&group.realm_id, &group.name, &group.description, &id],
@@ -72,7 +72,7 @@ pub async fn update_group(
 
 pub async fn delete_group(id: i64, client: &tokio_postgres::Client) -> Result<(), Error> {
     client
-        .execute("DELETE FROM group WHERE id = $1", &[&id])
+        .execute("DELETE FROM \"group\" WHERE id = $1", &[&id])
         .await?;
 
     Ok(())

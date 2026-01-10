@@ -11,8 +11,8 @@ use axum_macros::debug_handler;
     path = "/group/create",
     request_body = CreateGroupDto,
     responses(
-        (status = 200, body = Group),
-        (status = 404, description = "Group not found")
+        (status = 201, body = Group),
+        (status = 400, description = "Invalid input data")
     ),
     tag = "group"
 )]

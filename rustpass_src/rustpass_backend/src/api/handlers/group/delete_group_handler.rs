@@ -9,7 +9,7 @@ use axum_macros::debug_handler;
     path = "/group/{group_id}",
     params(("group_id" = i64, Path, description = "The ID of the group to delete", example = 1)),
     responses(
-        (status = 200),
+        (status = 204, description = "Group deleted successfully"),
         (status = 404, description = "Group not found")
     ),
     tag = "group"
