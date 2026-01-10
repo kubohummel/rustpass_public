@@ -1,4 +1,4 @@
-pub mod permission;
 pub mod group;
+pub mod permission;
 pub mod realm;
 pub mod user;

@@ -4,7 +4,6 @@ use crate::domain::models::permission::Permission;
 use crate::infrastructure::repositories::permission::*;
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::StatusCode;
 use axum_macros::debug_handler;
 
 #[debug_handler]
