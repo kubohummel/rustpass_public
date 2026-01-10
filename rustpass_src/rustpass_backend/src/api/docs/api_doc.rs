@@ -28,11 +28,9 @@ use utoipa::OpenApi;
         crate::api::handlers::group::update_group_handler::update_group_handler,
         crate::api::handlers::group::delete_group_handler::delete_group_handler,
 
-        crate::api::routes::hello_handler),
-    components(schemas(CreateUserDto, User, CreateRealmDto, Realm, CreateGroupDto, Group)),
         crate::api::routes::hello_handler,
         crate::api::routes::mail_handler),
-    components(schemas(CreateUserDto, User, CreateRealmDto, Realm, SendEmailDto)),
+    components(schemas(CreateUserDto, User, CreateRealmDto, Realm, SendEmailDto, Group, CreateGroupDto)),
     tags(
         (name = "user", description = "user controller"),
         (name = "hello", description = "hello controller"),
