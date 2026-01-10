@@ -2,6 +2,7 @@ use crate::api::models::realm::Realm;
 use crate::api::models::user::User;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
+use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
 
 use utoipa::OpenApi;
 
@@ -19,8 +20,9 @@ use utoipa::OpenApi;
         crate::api::handlers::realm::delete_realm_handler::delete_realm_handler,
         crate::api::handlers::realm::update_realm_handler::update_realm_handler,
 
-        crate::api::routes::hello_handler),
-    components(schemas(CreateUserDto, User, CreateRealmDto, Realm)),
+        crate::api::routes::hello_handler,
+        crate::api::routes::mail_handler),
+    components(schemas(CreateUserDto, User, CreateRealmDto, Realm, SendEmailDto)),
     tags(
         (name = "user", description = "user controller"),
         (name = "hello", description = "hello controller"),

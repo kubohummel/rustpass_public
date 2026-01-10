@@ -11,5 +11,9 @@
     "host": "127.0.0.1:8888",
     "port": 8888,
     "addr": [127, 0, 0, 1]
+  },
+  "mail": {
+    "account": "example@example.ex",
+    "password": "zzzz zzzz zzzz zzzz"
   }
 }

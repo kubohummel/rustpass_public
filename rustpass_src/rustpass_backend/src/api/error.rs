@@ -12,6 +12,15 @@ pub enum ApiError {
     #[error("Database query error: {0}")]
     DatabaseQuery(#[from] tokio_postgres::Error),
 
+    #[error("Email address error: {0}")]
+    EmailAddressError(#[from] lettre::address::AddressError),
+
+    #[error("Email sending error: {0}")]
+    EmailSendingError(#[from] lettre::transport::smtp::Error),
+
+    #[error("Email building error: {0}")]
+    EmailBuildingError(#[from] lettre::error::Error),
+
     #[error("Resource not found: {0}")]
     NotFound(String),
 
@@ -44,6 +53,18 @@ impl IntoResponse for ApiError {
             ApiError::InternalError(msg) => {
                 eprintln!("Internal error: {}", msg);
                 (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error")
+            }
+            ApiError::EmailAddressError(err) => {
+                eprintln!("Email address error: {}", err);
+                (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
+            }
+            ApiError::EmailSendingError(err) => {
+                eprintln!("Email sending error: {}", err);
+                (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
+            }
+            ApiError::EmailBuildingError(err) => {
+                eprintln!("Email building error: {}", err);
+                (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
             }
         };
 
