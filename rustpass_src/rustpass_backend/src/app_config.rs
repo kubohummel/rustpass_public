@@ -65,6 +65,7 @@ pub struct AppAppConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MailConfig {
+    pub smtp_server: String,
     pub account: String,
     pub password: String,
 }
