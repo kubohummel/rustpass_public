@@ -6,6 +6,18 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 
+#[utoipa::path(
+    get,
+    path = "/permission/{permission_id}",
+    responses(
+        (status = 200, body = Permission),
+        (status = 404, description = "Permission not found")
+    ),
+    params(
+        ("permission_id" = i64, Path, description = "ID of the permission to retrieve")
+    ),
+    tag = "permission"
+)]
 #[debug_handler]
 pub async fn get_permission_by_id_handler(
     State(state): State<AppState>,
