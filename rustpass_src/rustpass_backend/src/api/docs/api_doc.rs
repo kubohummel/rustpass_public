@@ -1,9 +1,12 @@
+use crate::api::handlers::{group, permission, realm, user};
 use crate::api::models::group::Group;
 use crate::api::models::realm::Realm;
 use crate::api::models::user::User;
+use crate::domain::models::permission::Permission;
 use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
+use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
 
 use utoipa::OpenApi;
@@ -11,31 +14,47 @@ use utoipa::OpenApi;
 #[derive(OpenApi)]
 #[openapi(
     paths(
-        crate::api::handlers::user::create_user_handler::create_user_handler,
-        crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler,
-        crate::api::handlers::user::delete_user_handler::delete_user_handler,
-        crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler,
-        crate::api::handlers::user::update_user_handler::update_user_handler,
+        user::create_user_handler::create_user_handler,
+        user::get_user_by_id_handler::get_user_by_id_handler,
+        user::delete_user_handler::delete_user_handler,
+        user::get_users_by_realm_handler::get_users_by_realm_handler,
+        user::update_user_handler::update_user_handler,
 
-        crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handler,
-        crate::api::handlers::realm::create_realm_handler::create_realm_handler,
-        crate::api::handlers::realm::delete_realm_handler::delete_realm_handler,
-        crate::api::handlers::realm::update_realm_handler::update_realm_handler,
+        realm::get_realm_by_id_handler::get_realm_by_id_handler,
+        realm::create_realm_handler::create_realm_handler,
+        realm::delete_realm_handler::delete_realm_handler,
+        realm::update_realm_handler::update_realm_handler,
 
-        crate::api::handlers::group::create_group_handler::create_group_handler,
-        crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler,
-        crate::api::handlers::group::get_groups_by_realm_handler::get_groups_by_realm_handler,
-        crate::api::handlers::group::update_group_handler::update_group_handler,
-        crate::api::handlers::group::delete_group_handler::delete_group_handler,
+        group::create_group_handler::create_group_handler,
+        group::get_group_by_id_handler::get_group_by_id_handler,
+        group::get_groups_by_realm_handler::get_groups_by_realm_handler,
+        group::update_group_handler::update_group_handler,
+        group::delete_group_handler::delete_group_handler,
+
+        permission::create_permission_handler::create_permission_handler,
+        permission::update_permission_handler::update_permission_handler,
+        permission::delete_permission_handler::delete_permission_handler,
+        permission::get_permission_by_id_handler::get_permission_by_id_handler,
 
         crate::api::routes::hello_handler,
         crate::api::routes::mail_handler),
-    components(schemas(CreateUserDto, User, CreateRealmDto, Realm, SendEmailDto, Group, CreateGroupDto)),
+    components(schemas(
+        CreateUserDto,
+        User,
+        CreateRealmDto,
+        Realm,
+        CreateGroupDto,
+        Group,
+        CreatePermissionDto,
+        Permission,
+        SendEmailDto,
+    )),
     tags(
         (name = "user", description = "user controller"),
         (name = "hello", description = "hello controller"),
         (name = "realm", description = "realm controller"),
-        (name = "group", description = "group controller")
+        (name = "group", description = "group controller"),
+        (name = "permission", description = "permission controller"),
     )
 )]
 pub struct ApiDoc;

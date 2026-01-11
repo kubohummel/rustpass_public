@@ -5,6 +5,18 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum_macros::debug_handler;
 
+#[utoipa::path(
+    delete,
+    path = "/permission/delete/{permission_id}",
+    responses(
+        (status = 204, description = "Permission deleted successfully"),
+        (status = 404, description = "Permission not found")
+    ),
+    params(
+        ("permission_id" = i64, Path, description = "ID of the permission to delete")
+    ),
+    tag = "permission"
+)]
 #[debug_handler]
 pub async fn delete_permission_handler(
     State(state): State<AppState>,

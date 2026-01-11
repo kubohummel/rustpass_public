@@ -7,6 +7,16 @@ use axum::Json;
 use axum::extract::State;
 use axum_macros::debug_handler;
 
+#[utoipa::path(
+    post,
+    path = "/permission/create",
+    request_body = CreatePermissionDto,
+    responses(
+        (status = 200, body = Permission),
+        (status = 404, description = "permission not found")
+    ),
+    tag = "permission"
+)]
 #[debug_handler]
 pub async fn create_permission_handler(
     State(state): State<AppState>,
