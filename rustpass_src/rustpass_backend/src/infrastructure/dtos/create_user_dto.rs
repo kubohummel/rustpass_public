@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
-use validator::{Validate, ValidationError};
+use validator::Validate;
 
 #[derive(Serialize, Deserialize, Debug, Clone, ToSchema, Validate)]
 pub struct CreateUserDto {
