@@ -31,10 +31,10 @@ use utoipa::OpenApi;
         group::update_group_handler::update_group_handler,
         group::delete_group_handler::delete_group_handler,
 
-       permission::create_permission_handler::create_permission_handler,
-       permission::update_permission_handler::update_permission_handler,
-       permission::delete_permission_handler::delete_permission_handler,
-       permission::get_permission_by_id_handler::get_permission_by_id_handler,
+        permission::create_permission_handler::create_permission_handler,
+        permission::update_permission_handler::update_permission_handler,
+        permission::delete_permission_handler::delete_permission_handler,
+        permission::get_permission_by_id_handler::get_permission_by_id_handler,
 
         crate::api::routes::hello_handler,
         crate::api::routes::mail_handler),
