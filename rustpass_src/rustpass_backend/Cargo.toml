@@ -19,3 +19,4 @@ utoipa = { version = "5.4.0", features = ["axum_extras"] }
 utoipa-swagger-ui = { version = "9.0.2", features = ["axum"] }
 webbrowser = "1.0.6"
 lettre = { version = "0.11", features = ["smtp-transport", "tokio1", "builder", "tokio1-native-tls"] }
+validator = { version = "0.19", features = ["derive"] }
