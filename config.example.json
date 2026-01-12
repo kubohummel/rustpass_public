@@ -16,5 +16,11 @@
     "smtp_server": "smtp.gmail.com",
     "account": "example@example.ex",
     "password": "zzzz zzzz zzzz zzzz"
-  }
+  },
+  "redis": {
+    "host": "redis://localhost:6379"
+  },
+  "jwt_secret": "your_jwt_secret_key_here",
+  "jwt_expiry_seconds": 3600,
+  "refresh_token_expiry_seconds": 86400
 }

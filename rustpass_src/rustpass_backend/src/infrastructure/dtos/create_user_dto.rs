@@ -29,6 +29,9 @@ pub struct CreateUserDto {
     #[schema(example = "")]
     pub password_hash: String,
 
-    #[schema(example = "")]
-    pub password_salt: String,
+    #[schema(example = "John")]
+    pub first_name: String,
+
+    #[schema(example = "Doe")]
+    pub last_name: String,
 }
