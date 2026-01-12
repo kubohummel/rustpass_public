@@ -20,7 +20,7 @@ pub async fn login_user(
 
     let user = user.ok_or(RedisError::WrongCredentials)?;
     dbg!(&user);
-    // verify_user_password(login_info.password.as_str(), &user)?;
+    verify_user_password(login_info.password.as_str(), &user)?;
 
     let permissions = get_all_user_permissions(client, user.id)
         .await?
