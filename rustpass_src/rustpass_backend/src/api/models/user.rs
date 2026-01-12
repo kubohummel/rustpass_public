@@ -18,6 +18,12 @@ pub struct User {
     #[schema(example = "")]
     pub email: String,
 
+    #[schema(example = "John")]
+    pub first_name: String,
+
+    #[schema(example = "Doe")]
+    pub last_name: String,
+
     #[schema(
         value_type = String,
         format = "date-time",
@@ -37,6 +43,8 @@ impl From<crate::domain::models::user::User> for User {
             role_id: user.role_id,
             username: user.username,
             email: user.email,
+            first_name: user.first_name,
+            last_name: user.last_name,
             created_at: user.created_at,
             created_by: user.created_by,
         }

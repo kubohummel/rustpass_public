@@ -6,7 +6,7 @@ use utoipa::ToSchema;
 pub struct LoginRequest {
     #[schema(example = "johndoe")]
     pub username: String,
-    
+
     #[schema(example = "strongpassword123")]
     pub password: String,
 }
@@ -28,4 +28,3 @@ impl IntoResponse for LoginResult {
         axum::Json(self).into_response()
     }
 }
-

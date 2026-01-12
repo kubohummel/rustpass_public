@@ -43,7 +43,7 @@ pub async fn create_user(
     let row = client
         .query_one(
             "INSERT INTO \"user\" (realm_id, role_id, username, email, password_hash, first_name, last_name, created_by) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, &8) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
              RETURNING id, realm_id, role_id, username, email, password_hash, first_name, last_name, created_at, created_by",
             &[
                 &user.realm_id,
@@ -89,7 +89,10 @@ pub async fn update_user(
 
 pub async fn delete_user(id: i64, client: &tokio_postgres::Client) -> Result<(), Error> {
     client
-        .execute("UPDATE \"user\" SET delete_flag = true WHERE id = $1", &[&id])
+        .execute(
+            "UPDATE \"user\" SET delete_flag = true, username = '', email = '' WHERE id = $1",
+            &[&id],
+        )
         .await?;
     Ok(())
 }
