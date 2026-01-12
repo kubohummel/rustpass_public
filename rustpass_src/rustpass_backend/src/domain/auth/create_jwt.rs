@@ -9,10 +9,10 @@ pub fn create_jwt(
     aud: &str,
     permissions: Vec<String>,
     issuer: &str,
-    refresh_ttl_secs: u64,
+    refresh_secs: u64,
 ) -> Result<String, jsonwebtoken::errors::Error> {
     let iat = chrono::Utc::now().timestamp() as u64;
-    let exp = iat + refresh_ttl_secs; // 15 minutes
+    let exp = iat + refresh_secs;
     let claims = Claims {
         iss: issuer.to_string(),
         sub: user_id.to_string(),

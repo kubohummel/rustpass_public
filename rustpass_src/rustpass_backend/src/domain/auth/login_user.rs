@@ -5,7 +5,7 @@ use crate::app_state::AppState;
 use crate::domain::auth::create_jwt::create_jwt;
 use crate::domain::auth::refresh_token::{hash_refresh_token, new_refresh_token};
 use crate::domain::auth::verify_user::verify_user_password;
-use crate::domain::errors::redis_error::RedisError;
+use crate::domain::errors::login_error::LoginError;
 use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use crate::infrastructure::repositories::user::get_user_by_username;
 use redis::AsyncCommands;
@@ -14,12 +14,12 @@ use uuid::Uuid;
 pub async fn login_user(
     login_info: LoginRequest,
     state: AppState,
-) -> Result<LoginResult, RedisError> {
+) -> Result<LoginResult, LoginError> {
     let client = state.pool.get().await?;
     let user = get_user_by_username(&login_info.username, &client).await?;
 
-    let user = user.ok_or(RedisError::WrongCredentials)?;
-    dbg!(&user);
+    let user = user.ok_or(LoginError::WrongCredentials)?;
+
     verify_user_password(login_info.password.as_str(), &user)?;
 
     let permissions = get_all_user_permissions(client, user.id)
@@ -48,7 +48,7 @@ pub async fn login_user(
     let rt_key = format!("rt:{}", refresh_hash);
     let session_key = format!("sid:{}", sid);
 
-    let session_json = serde_json::to_string(&session).map_err(|_| RedisError::WrongCredentials)?;
+    let session_json = serde_json::to_string(&session)?;
 
     let _: () = conn
         .set_ex(
@@ -60,7 +60,7 @@ pub async fn login_user(
     let _: () = conn
         .set_ex(rt_key, session_key, state.cfg.refresh_token_expiry_seconds)
         .await?;
-
+    // TODO pica stringy movenut do configu
     let jwt = create_jwt(
         &state.cfg.jwt_secret.into_bytes(),
         &user.id.to_string(),

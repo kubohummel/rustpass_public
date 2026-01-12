@@ -98,8 +98,8 @@ pub async fn get_all_user_permissions(
                           p.description,
                           p.created_by,
                           p.realm_id
-                        FROM main.permission p
-                        JOIN main.user_permission up
+                        FROM permission p
+                        JOIN user_permission up
                           ON up.permission_id = p.id
                         WHERE up.user_id = $1
                         UNION
@@ -109,8 +109,8 @@ pub async fn get_all_user_permissions(
                           p.description,
                           p.created_by,
                           p.realm_id
-                        FROM main.permission p
-                        JOIN main.group_permission gp
+                        FROM permission p
+                        JOIN group_permission gp
                           ON gp.permission_id = p.id
                         JOIN user_group ug
                           ON ug.group_id = gp.group_id

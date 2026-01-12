@@ -98,7 +98,7 @@ pub async fn get_user_by_username(
 ) -> Result<Option<User>, Error> {
     let row = client
         .query_opt(
-            "SELECT id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by \
+            "SELECT id, realm_id, role_id, username, email, password_hash, created_at, created_by \
              FROM \"user\" WHERE username = $1",
             &[&username],
         )

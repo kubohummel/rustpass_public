@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 #[derive(Debug, Error)]
-pub enum RedisError {
+pub enum LoginError {
     #[error("Wrong credentials provided")]
     WrongCredentials,
 

@@ -1,4 +1,4 @@
-use crate::domain::errors::redis_error::RedisError;
+use crate::domain::errors::login_error::LoginError;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -26,7 +26,7 @@ pub enum ApiError {
     NotFound(String),
 
     #[error("Login error: {0}")]
-    LoginError(#[from] RedisError),
+    LoginError(#[from] LoginError),
 }
 
 impl IntoResponse for ApiError {

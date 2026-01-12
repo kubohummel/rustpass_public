@@ -1,5 +1,6 @@
 use axum::response::IntoResponse;
 
+// TODO asi to validovat nejako
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LoginResult {
     pub token: String,
