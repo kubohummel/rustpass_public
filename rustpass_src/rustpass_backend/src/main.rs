@@ -31,15 +31,19 @@ async fn main() {
     db_cfg.host = Some(app_cfg.database.host.clone());
     db_cfg.options = Some(app_cfg.database.options.clone());
 
+    let client = redis::Client::open(app_cfg.redis.host.clone()).unwrap();
+
     let pool = db_cfg
         .create_pool(Some(Runtime::Tokio1), NoTls)
         .expect("failed to create Postgres pool");
 
     let state = app_state::AppState {
         pool,
+        redis_client: client,
         mailer,
         cfg: app_cfg.clone(),
     };
+
     let app = api::routes::create_router(state);
 
     let listener = tokio::net::TcpListener::bind(app_cfg.app.host)

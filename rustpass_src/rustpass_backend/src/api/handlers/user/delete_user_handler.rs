@@ -1,4 +1,4 @@
-use crate::api::error::ApiError;
+use crate::api::errors::api_error::ApiError;
 use crate::app_state::AppState;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;

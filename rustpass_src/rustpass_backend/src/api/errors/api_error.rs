@@ -1,3 +1,4 @@
+use crate::domain::errors::login_error::LoginError;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -24,11 +25,8 @@ pub enum ApiError {
     #[error("Resource not found: {0}")]
     NotFound(String),
 
-    #[error("Validation error: {0}")]
-    ValidationError(String),
-
-    #[error("Internal error: {0}")]
-    InternalError(String),
+    #[error("Login error: {0}")]
+    LoginError(#[from] LoginError),
 }
 
 impl IntoResponse for ApiError {
@@ -49,10 +47,9 @@ impl IntoResponse for ApiError {
                 )
             }
             ApiError::NotFound(msg) => (StatusCode::NOT_FOUND, msg.as_str()),
-            ApiError::ValidationError(msg) => (StatusCode::BAD_REQUEST, msg.as_str()),
-            ApiError::InternalError(msg) => {
-                eprintln!("Internal error: {}", msg);
-                (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error")
+            ApiError::LoginError(err) => {
+                eprintln!("Login error: {}", err);
+                (StatusCode::UNAUTHORIZED, "Login failed")
             }
             ApiError::EmailAddressError(err) => {
                 eprintln!("Email address error: {}", err);

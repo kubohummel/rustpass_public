@@ -1,5 +1,5 @@
 mod docs;
-pub mod error;
+pub mod errors;
 pub mod handlers;
 pub mod models;
 pub mod routes;
