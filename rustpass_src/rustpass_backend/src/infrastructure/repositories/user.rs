@@ -92,6 +92,24 @@ pub async fn delete_user(id: i64, client: &tokio_postgres::Client) -> Result<(),
     Ok(())
 }
 
+pub async fn get_user_by_username(
+    username: &str,
+    client: &tokio_postgres::Client,
+) -> Result<Option<User>, Error> {
+    let row = client
+        .query_opt(
+            "SELECT id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by \
+             FROM \"user\" WHERE username = $1",
+            &[&username],
+        )
+        .await?;
+
+    match row {
+        Some(row) => Ok(Some(try_from_row(&row)?)),
+        None => Ok(None),
+    }
+}
+
 fn try_from_row(row: &Row) -> Result<User, Error> {
     Ok(User {
         id: row.try_get("id")?,
@@ -100,7 +118,6 @@ fn try_from_row(row: &Row) -> Result<User, Error> {
         username: row.try_get("username")?,
         email: row.try_get("email")?,
         password_hash: row.try_get("password_hash")?,
-        password_salt: row.try_get("password_salt")?,
         created_at: row.try_get("created_at")?,
         created_by: row.try_get("created_by")?,
     })

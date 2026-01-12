@@ -8,7 +8,6 @@ pub struct User {
     pub username: String,
     pub email: String,
     pub password_hash: String,
-    pub password_salt: String,
     pub created_at: NaiveDateTime,
     pub created_by: Option<i64>,
 }

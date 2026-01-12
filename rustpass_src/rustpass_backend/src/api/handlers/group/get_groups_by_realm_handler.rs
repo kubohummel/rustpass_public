@@ -1,4 +1,4 @@
-use crate::api::error::ApiError;
+use crate::api::errors::api_error::ApiError;
 use crate::api::models::group::Group;
 use crate::app_state::AppState;
 use axum::Json;

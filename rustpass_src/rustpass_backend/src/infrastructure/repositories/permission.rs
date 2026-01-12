@@ -1,5 +1,6 @@
 use crate::domain::models::permission::Permission;
 use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
+use deadpool_postgres::Client;
 use tokio_postgres::{Error, Row};
 
 pub async fn get_permission(
@@ -85,12 +86,51 @@ pub async fn delete_permission(id: i64, client: &tokio_postgres::Client) -> Resu
     Ok(())
 }
 
+pub async fn get_all_user_permissions(
+    client: Client,
+    user_id: i64,
+) -> Result<Vec<Permission>, Error> {
+    let permission = client
+        .query(
+            "SELECT DISTINCT
+                          p.id,
+                          p.name,
+                          p.description,
+                          p.created_by,
+                          p.realm_id
+                        FROM main.permission p
+                        JOIN main.user_permission up
+                          ON up.permission_id = p.id
+                        WHERE up.user_id = $1
+                        UNION
+                        SELECT DISTINCT
+                          p.id,
+                          p.name,
+                          p.description,
+                          p.created_by,
+                          p.realm_id
+                        FROM main.permission p
+                        JOIN main.group_permission gp
+                          ON gp.permission_id = p.id
+                        JOIN user_group ug
+                          ON ug.group_id = gp.group_id
+                        WHERE ug.user_id = $1;",
+            &[&user_id],
+        )
+        .await?;
+    let mut permissions = Vec::new();
+    for row in permission {
+        permissions.push(try_from_row(&row)?);
+    }
+
+    Ok(permissions)
+}
+
 fn try_from_row(row: &Row) -> Result<Permission, Error> {
     Ok(Permission {
         id: row.try_get("id")?,
         realm_id: row.try_get("realm_id")?,
         created_by: row.try_get("created_by")?,
-        created_at: row.try_get("created_at")?,
         name: row.try_get("name")?,
         description: row.try_get("description")?,
     })

@@ -1,4 +1,4 @@
-use crate::api::error::ApiError;
+use crate::api::errors::api_error::ApiError;
 use crate::app_state::AppState;
 use crate::infrastructure::repositories::permission::delete_permission;
 use axum::extract::{Path, State};

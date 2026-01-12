@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-#[derive(Serialize, Deserialize, Debug, Clone, ToSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct Permission {
     #[schema(example = 1)]
     pub id: i64,
@@ -13,12 +13,6 @@ pub struct Permission {
     #[schema(example = 2, nullable = true)]
     pub created_by: Option<i64>,
 
-    #[schema(
-        value_type = String,
-        format = "date-time",
-        example = "2024-01-01T12:30:00"
-    )]
-    pub created_at: NaiveDateTime,
 
     #[schema(example = "File.Write")]
     pub name: String,

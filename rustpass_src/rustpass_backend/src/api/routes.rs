@@ -1,5 +1,6 @@
 use crate::api::docs::api_doc::ApiDoc;
-use crate::api::error::ApiError;
+use crate::api::errors::api_error::ApiError;
+use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::group::create_group_handler::create_group_handler;
 use crate::api::handlers::group::delete_group_handler::delete_group_handler;
 use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
@@ -56,12 +57,15 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/{group_id}", put(update_group_handler))
         .route("/{group_id}", delete(delete_group_handler));
 
+    let auth = Router::new().route("/login", post(login_handler));
+
     Router::new()
         .route("/hello", get(hello_handler))
         .route("/send-mail", post(mail_handler))
+        .nest("/permission", permission_routes)
         .nest("/user", user_routes)
         .nest("/realm", realm_routes)
-        .nest("/permission", permission_routes)
+        .nest("/auth", auth)
         .nest("/group", group_routes)
         .with_state(app_state)
         .merge(

@@ -16,6 +16,11 @@ pub struct AppConfig {
     /// Controls which address and port the application binds to.
     pub app: AppAppConfig,
     pub mail: MailConfig,
+
+    pub redis: AppRedisConfig,
+    pub jwt_secret: String,
+    pub jwt_expiry_seconds: u64,
+    pub refresh_token_expiry_seconds: u64,
 }
 
 /// Database configuration values.
@@ -61,6 +66,11 @@ pub struct AppAppConfig {
     /// This should correspond to the `host` setting. For example,
     /// `"127.0.0.1"` would be `[127, 0, 0, 1]`.
     pub addr: [u8; 4],
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AppRedisConfig {
+    pub host: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

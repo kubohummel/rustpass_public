@@ -1,3 +1,4 @@
+pub mod claim;
 pub mod group;
 pub mod permission;
 pub mod realm;

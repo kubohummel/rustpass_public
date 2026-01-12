@@ -6,4 +6,5 @@ pub struct AppState {
     pub pool: Pool,
     pub mailer: lettre::AsyncSmtpTransport<lettre::Tokio1Executor>,
     pub cfg: AppConfig,
+    pub redis_client: redis::Client,
 }
