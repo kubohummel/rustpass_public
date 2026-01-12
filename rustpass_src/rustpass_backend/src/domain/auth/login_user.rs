@@ -1,5 +1,4 @@
-use crate::api::models::auth::LoginRequest;
-use crate::api::models::login_result::LoginResult;
+use crate::api::models::auth::{LoginRequest, LoginResult};
 use crate::api::models::session::SessionValue;
 use crate::app_state::AppState;
 use crate::domain::auth::create_jwt::create_jwt;

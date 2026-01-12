@@ -5,6 +5,7 @@ use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
 use axum::Json;
 use axum::extract::State;
 use axum_macros::debug_handler;
+use crate::infrastructure::repositories::user::create_user;
 
 #[utoipa::path(
     post,
@@ -23,8 +24,7 @@ pub async fn create_user_handler(
 ) -> Result<Json<User>, ApiError> {
     let client = state.pool.get().await?;
 
-    let user =
-        crate::infrastructure::repositories::user::create_user(user_create_dto, &client).await?;
+    let user = create_user(user_create_dto, &client).await?;
 
     Ok(Json(User::from(user)))
 }

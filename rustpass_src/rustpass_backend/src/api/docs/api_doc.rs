@@ -1,4 +1,4 @@
-use crate::api::handlers::{group, permission, realm, user};
+use crate::api::handlers::{group, permission, realm, user, auth};
 use crate::api::models::group::Group;
 use crate::api::models::realm::Realm;
 use crate::api::models::user::User;
@@ -8,6 +8,7 @@ use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
 use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
+use crate::api::models::auth::{LoginRequest, LoginResult};
 
 use utoipa::OpenApi;
 
@@ -35,6 +36,9 @@ use utoipa::OpenApi;
         permission::update_permission_handler::update_permission_handler,
         permission::delete_permission_handler::delete_permission_handler,
         permission::get_permission_by_id_handler::get_permission_by_id_handler,
+        permission::get_permissions_by_realm_handler::get_permissions_by_realm_handler,
+    
+        auth::login_handler::login_handler,
 
         crate::api::routes::hello_handler,
         crate::api::routes::mail_handler),
@@ -47,6 +51,8 @@ use utoipa::OpenApi;
         Group,
         CreatePermissionDto,
         Permission,
+        LoginRequest,
+        LoginResult,
         SendEmailDto,
     )),
     tags(

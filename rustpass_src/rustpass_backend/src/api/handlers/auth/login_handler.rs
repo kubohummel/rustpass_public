@@ -2,10 +2,22 @@ use axum::{Json, extract::State};
 use axum_macros::debug_handler;
 
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::login_result::LoginResult;
 use crate::domain::auth::login_user::login_user;
 use crate::{api::models::auth::LoginRequest, app_state::AppState};
+use crate::api::models::auth::LoginResult;
 
+#[utoipa::path(
+    post,
+    path = "/auth/login",
+    request_body = LoginRequest,
+    responses(
+        (status = 200, description = "User logged in successfully", body = LoginResult),
+        (status = 400, description = "Invalid request payload"),
+        (status = 401, description = "Authentication failed"),
+        (status = 500, description = "Internal server error"),
+    ),
+    tag = "auth"
+)]
 #[debug_handler]
 pub async fn login_handler(
     State(state): State<AppState>,

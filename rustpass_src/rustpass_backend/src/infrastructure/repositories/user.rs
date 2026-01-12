@@ -5,8 +5,8 @@ use tokio_postgres::{Error, Row};
 pub async fn get_user(id: i64, client: &tokio_postgres::Client) -> Result<Option<User>, Error> {
     let row = client
         .query_opt(
-            "SELECT id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by \
-             FROM \"user\" WHERE id = $1",
+            "SELECT id, realm_id, role_id, username, email, password_hash, first_name, last_name, created_at, created_by \
+             FROM \"user\" WHERE id = $1 AND delete_flag = false",
             &[&id],
         )
         .await?;
@@ -23,8 +23,8 @@ pub async fn get_users_by_realm(
 ) -> Result<Vec<User>, Error> {
     let rows = client
         .query(
-            "SELECT id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by \
-             FROM \"user\" WHERE realm_id = $1",
+            "SELECT id, realm_id, role_id, username, email, password_hash, first_name, last_name, created_at, created_by \
+             FROM \"user\" WHERE realm_id = $1 AND delete_flag = false",
             &[&realm_id],
         )
         .await?;
@@ -42,16 +42,17 @@ pub async fn create_user(
 ) -> Result<User, Error> {
     let row = client
         .query_one(
-            "INSERT INTO \"user\" (realm_id, role_id, username, email, password_hash, password_salt, created_by) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7) \
-             RETURNING id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by",
+            "INSERT INTO \"user\" (realm_id, role_id, username, email, password_hash, first_name, last_name, created_by) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, &8) \
+             RETURNING id, realm_id, role_id, username, email, password_hash, first_name, last_name, created_at, created_by",
             &[
                 &user.realm_id,
                 &user.role_id,
                 &user.username,
                 &user.email,
                 &user.password_hash,
-                &user.password_salt,
+                &user.first_name,
+                &user.last_name,
                 &user.created_by,
             ],
         )
@@ -68,7 +69,7 @@ pub async fn update_user(
     let row = client
         .query_one(
             "UPDATE \"user\" SET realm_id = $1, role_id = $2, username = $3, email = $4, \
-             password_hash = $5, password_salt = $6 WHERE id = $7 \
+             password_hash = $5, first_name = $6, last_name = &7 WHERE id = $7 AND delete_flag = false  \
              RETURNING id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by",
             &[
                 &user.realm_id,
@@ -76,7 +77,8 @@ pub async fn update_user(
                 &user.username,
                 &user.email,
                 &user.password_hash,
-                &user.password_salt,
+                &user.first_name,
+                &user.last_name,
                 &id,
             ],
         )
@@ -87,7 +89,7 @@ pub async fn update_user(
 
 pub async fn delete_user(id: i64, client: &tokio_postgres::Client) -> Result<(), Error> {
     client
-        .execute("DELETE FROM \"user\" WHERE id = $1", &[&id])
+        .execute("UPDATE \"user\" SET delete_flag = true WHERE id = $1", &[&id])
         .await?;
     Ok(())
 }
@@ -98,7 +100,7 @@ pub async fn get_user_by_username(
 ) -> Result<Option<User>, Error> {
     let row = client
         .query_opt(
-            "SELECT id, realm_id, role_id, username, email, password_hash, created_at, created_by \
+            "SELECT id, realm_id, role_id, username, email, password_hash, first_name, last_name, created_at, created_by \
              FROM \"user\" WHERE username = $1",
             &[&username],
         )
@@ -118,6 +120,8 @@ fn try_from_row(row: &Row) -> Result<User, Error> {
         username: row.try_get("username")?,
         email: row.try_get("email")?,
         password_hash: row.try_get("password_hash")?,
+        first_name: row.try_get("first_name")?,
+        last_name: row.try_get("last_name")?,
         created_at: row.try_get("created_at")?,
         created_by: row.try_get("created_by")?,
     })
