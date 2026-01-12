@@ -13,7 +13,6 @@ pub struct Permission {
     #[schema(example = 2, nullable = true)]
     pub created_by: Option<i64>,
 
-
     #[schema(example = "File.Write")]
     pub name: String,
 

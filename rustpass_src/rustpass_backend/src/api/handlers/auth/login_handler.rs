@@ -2,9 +2,9 @@ use axum::{Json, extract::State};
 use axum_macros::debug_handler;
 
 use crate::api::errors::api_error::ApiError;
+use crate::api::models::login_result::LoginResult;
 use crate::domain::auth::login_user::login_user;
 use crate::{api::models::auth::LoginRequest, app_state::AppState};
-use crate::api::models::login_result::LoginResult;
 
 #[debug_handler]
 pub async fn login_handler(

@@ -1,4 +1,5 @@
 use crate::api::models::auth::LoginRequest;
+use crate::api::models::login_result::LoginResult;
 use crate::api::models::session::SessionValue;
 use crate::app_state::AppState;
 use crate::domain::auth::create_jwt::create_jwt;
@@ -9,7 +10,6 @@ use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use crate::infrastructure::repositories::user::get_user_by_username;
 use redis::AsyncCommands;
 use uuid::Uuid;
-use crate::api::models::login_result::LoginResult;
 
 pub async fn login_user(
     login_info: LoginRequest,
@@ -71,9 +71,9 @@ pub async fn login_user(
         state.cfg.jwt_expiry_seconds,
     )?;
 
-    Ok(LoginResult{
+    Ok(LoginResult {
         token: jwt,
         refresh_token,
-        ttl: state.cfg.jwt_expiry_seconds
+        ttl: state.cfg.jwt_expiry_seconds,
     })
 }
