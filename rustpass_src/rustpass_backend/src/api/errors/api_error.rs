@@ -4,29 +4,48 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 use thiserror::Error;
+use utoipa::ToSchema;
 
-#[derive(Debug, Error)]
+#[derive(Debug, Error, ToSchema)]
 pub enum ApiError {
     #[error("Database connection error: {0}")]
+    #[schema(value_type = String)]
     DatabaseConnection(#[from] deadpool_postgres::PoolError),
 
     #[error("Database query error: {0}")]
+    #[schema(value_type = String)]
     DatabaseQuery(#[from] tokio_postgres::Error),
 
     #[error("Email address error: {0}")]
+    #[schema(value_type = String)]
     EmailAddressError(#[from] lettre::address::AddressError),
 
     #[error("Email sending error: {0}")]
+    #[schema(value_type = String)]
     EmailSendingError(#[from] lettre::transport::smtp::Error),
 
     #[error("Email building error: {0}")]
+    #[schema(value_type = String)]
     EmailBuildingError(#[from] lettre::error::Error),
 
     #[error("Resource not found: {0}")]
+    #[schema(value_type = String)]
     NotFound(String),
 
     #[error("Login error: {0}")]
+    #[schema(value_type = String)]
     LoginError(#[from] LoginError),
+
+    #[error("User already exists")]
+    UserAlreadyExists,
+
+    #[error("Redis connection error: {0}")]
+    #[schema(value_type = String)]
+    RedisConnection(#[from] redis::RedisError),
+
+    #[error("Serialization/Deserialization error: {0}")]
+    #[schema(value_type = String)]
+    SerdeError(#[from] serde_json::Error),
 }
 
 impl IntoResponse for ApiError {
@@ -62,6 +81,18 @@ impl IntoResponse for ApiError {
             ApiError::EmailBuildingError(err) => {
                 eprintln!("Email building error: {}", err);
                 (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
+            }
+            ApiError::UserAlreadyExists => (StatusCode::CONFLICT, "User already exists"),
+            ApiError::RedisConnection(err) => {
+                eprintln!("Redis connection error: {}", err);
+                (StatusCode::SERVICE_UNAVAILABLE, "Redis connection failed")
+            }
+            ApiError::SerdeError(err) => {
+                eprintln!("Serialization/Deserialization error: {}", err);
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Data serialization/deserialization failed",
+                )
             }
         };
 

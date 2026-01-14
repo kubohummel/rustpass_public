@@ -1,15 +1,16 @@
 use crate::api::errors::api_error::ApiError;
 use crate::app_state::AppState;
 use lettre::{AsyncTransport, Message};
+use uuid::Uuid;
 
-pub async fn send_token_email(
-    state: AppState,
-    to_email: &str,
-    token: &str,
-) -> Result<(), ApiError> {
+pub async fn send_invite(state: &AppState, to_email: &str, token: &Uuid) -> Result<(), ApiError> {
+    let from = state.cfg.mail.account.parse()?;
+
+    let to = to_email.parse()?;
+
     let email = Message::builder()
-        .from(state.cfg.mail.account.parse()?)
-        .to(to_email.parse()?)
+        .from(from)
+        .to(to)
         .subject("RustPass token")
         .body(format!("Hello,\n\nHere is your token: {}\n\nBest", token))?;
 

@@ -6,9 +6,9 @@ use crate::api::models::user::User;
 use crate::domain::models::permission::Permission;
 use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
-use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
 use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
+use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 
 use utoipa::OpenApi;
 
@@ -20,6 +20,7 @@ use utoipa::OpenApi;
         user::delete_user_handler::delete_user_handler,
         user::get_users_by_realm_handler::get_users_by_realm_handler,
         user::update_user_handler::update_user_handler,
+        user::invite_user_handler::invite_user_handler,
 
         realm::get_realm_by_id_handler::get_realm_by_id_handler,
         realm::create_realm_handler::create_realm_handler,
