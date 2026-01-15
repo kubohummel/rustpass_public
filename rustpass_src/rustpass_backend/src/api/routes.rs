@@ -20,6 +20,7 @@ use crate::api::handlers::user::delete_user_handler::delete_user_handler;
 use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler;
 use crate::api::handlers::user::invite_user_handler::invite_user_handler;
+use crate::api::handlers::user::register_user_handler::register_user_handler;
 use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
@@ -44,7 +45,8 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/create", post(create_user_handler))
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
-        .route("/invite", post(invite_user_handler));
+        .route("/invite", post(invite_user_handler))
+        .route("/register", post(register_user_handler));
 
     let realm_routes = Router::new()
         .route("/{realm_id}", get(get_realm_by_id_handler))

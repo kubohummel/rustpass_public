@@ -21,6 +21,7 @@ use utoipa::OpenApi;
         user::get_users_by_realm_handler::get_users_by_realm_handler,
         user::update_user_handler::update_user_handler,
         user::invite_user_handler::invite_user_handler,
+        user::register_user_handler::register_user_handler,
 
         realm::get_realm_by_id_handler::get_realm_by_id_handler,
         realm::create_realm_handler::create_realm_handler,

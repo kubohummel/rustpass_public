@@ -7,6 +7,7 @@ use crate::infrastructure::repositories::user::get_user_by_email;
 use crate::services::mail_service;
 use axum::Json;
 use axum::extract::State;
+use axum_macros::debug_handler;
 use redis::AsyncTypedCommands;
 use uuid::Uuid;
 
@@ -22,13 +23,14 @@ use uuid::Uuid;
     ),
     tag = "user"
 )]
+#[debug_handler]
 pub async fn invite_user_handler(
     State(state): State<AppState>,
-    Json(user): Json<InviteUserDto>,
+    Json(data): Json<InviteUserDto>,
 ) -> Result<(), ApiError> {
     let client = state.pool.get().await?;
 
-    let existing_user = get_user_by_email(&user.email, &client).await?;
+    let existing_user = get_user_by_email(&data.email, &client).await?;
     if existing_user.is_some() {
         return Err(ApiError::UserAlreadyExists);
     }
@@ -41,9 +43,11 @@ pub async fn invite_user_handler(
         .await?;
 
     let redis_invite_dto = RedisInvite {
-        email: user.email.clone(),
-        realm_id: user.realm_id,
+        email: data.email.clone(),
+        realm_id: data.realm_id,
         token: invite_code.to_string(),
+        role_id: data.role,
+        invited_by: data.user_id,
     };
 
     let _: () = redis
@@ -54,6 +58,6 @@ pub async fn invite_user_handler(
         )
         .await?;
 
-    mail_service::send_invite(&state, &user.email, &invite_code).await?;
+    mail_service::send_invite(&state, &data.email, &invite_code).await?;
     Ok(())
 }
