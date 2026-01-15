@@ -9,7 +9,7 @@ use axum_macros::debug_handler;
 
 #[utoipa::path(
     post,
-    path = "/api/user/register",
+    path = "/user/register",
     request_body = RegisterUserRequest,
     responses(
         (status = 200, description = "User registered successfully", body = RegisterUserResponse),
