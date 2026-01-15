@@ -1,0 +1,59 @@
+use crate::api::errors::api_error::ApiError;
+use crate::api::models::redis::invite::RedisInvite;
+use crate::app_state::AppState;
+use crate::domain::constants::redis_constants;
+use crate::infrastructure::dtos::user::invite_user_dto::InviteUserDto;
+use crate::infrastructure::repositories::user::get_user_by_email;
+use crate::services::mail_service;
+use axum::Json;
+use axum::extract::State;
+use redis::AsyncTypedCommands;
+use uuid::Uuid;
+
+#[utoipa::path(
+    post,
+    path = "/user/invite",
+    request_body = InviteUserDto,
+    responses(
+        (status = 200, description = "User invited successfully"),
+        (status = 400, description = "Bad Request", body = ApiError),
+        (status = 409, description = "User already exists", body = ApiError),
+        (status = 500, description = "Internal Server Error", body = ApiError),
+    ),
+    tag = "user"
+)]
+pub async fn invite_user_handler(
+    State(state): State<AppState>,
+    Json(user): Json<InviteUserDto>,
+) -> Result<(), ApiError> {
+    let client = state.pool.get().await?;
+
+    let existing_user = get_user_by_email(&user.email, &client).await?;
+    if existing_user.is_some() {
+        return Err(ApiError::UserAlreadyExists);
+    }
+
+    let invite_code = Uuid::new_v4();
+
+    let mut redis = state
+        .redis_client
+        .get_multiplexed_async_connection()
+        .await?;
+
+    let redis_invite_dto = RedisInvite {
+        email: user.email.clone(),
+        realm_id: user.realm_id,
+        token: invite_code.to_string(),
+    };
+
+    let _: () = redis
+        .set_ex(
+            redis_constants::invite_key(&invite_code),
+            serde_json::to_string(&redis_invite_dto)?,
+            60 * 60 * 24 * 7, // 7 days expiration
+        )
+        .await?;
+
+    mail_service::send_invite(&state, &user.email, &invite_code).await?;
+    Ok(())
+}
