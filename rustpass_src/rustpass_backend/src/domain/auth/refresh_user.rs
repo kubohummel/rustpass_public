@@ -1,5 +1,5 @@
 use crate::api::models::auth::{AuthResult, RefreshRequest};
-use crate::api::models::session::SessionValue;
+use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
 use crate::domain::auth::jwt::create_jwt::create_jwt;
 use crate::domain::auth::refresh_token::{hash_refresh_token, new_refresh_token};

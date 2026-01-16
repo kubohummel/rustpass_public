@@ -23,8 +23,6 @@ impl FromRequestParts<AppState> for AuthenticatedUser {
 
         let claims = validate_jwt(token, &state.cfg.jwt_secret.clone().into_bytes()).await?;
 
-        Ok(AuthenticatedUser {
-            id: claims.sub,
-        })
+        Ok(AuthenticatedUser { id: claims.sub })
     }
 }
