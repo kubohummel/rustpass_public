@@ -1,11 +1,12 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::users::register_user_request::RegisterUserRequest;
-use crate::api::models::users::register_user_response::RegisterUserResponse;
+use crate::api::models::user::register_user_request::RegisterUserRequest;
+use crate::api::models::user::register_user_response::RegisterUserResponse;
 use crate::app_state::AppState;
 use crate::domain::services::user;
 use axum::Json;
 use axum::extract::State;
 use axum_macros::debug_handler;
+use std::sync::Arc;
 
 #[utoipa::path(
     post,
@@ -20,7 +21,7 @@ use axum_macros::debug_handler;
 )]
 #[debug_handler]
 pub async fn register_user_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Json(user_data): Json<RegisterUserRequest>,
 ) -> Result<Json<RegisterUserResponse>, ApiError> {
     let user = user::register_user::register_user(state, user_data).await?;

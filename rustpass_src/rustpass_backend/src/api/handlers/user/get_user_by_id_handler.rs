@@ -1,5 +1,5 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::user::User;
+use crate::api::models::user::user::User;
 use crate::app_state::AppState;
 use axum::Json;
 use axum::extract::{Path, State};

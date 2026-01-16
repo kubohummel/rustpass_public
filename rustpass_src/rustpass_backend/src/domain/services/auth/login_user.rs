@@ -1,16 +1,16 @@
-use crate::api::models::auth::{AuthResult, LoginRequest};
+use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
-use crate::domain::auth::jwt::create_jwt::create_jwt;
-use crate::domain::auth::refresh_token::{hash_refresh_token, new_refresh_token};
-use crate::domain::auth::verify_user::verify_user_password;
-use crate::domain::constants::redis_constants;
+use crate::domain::services::auth::jwt::create_jwt::create_jwt;
+use crate::domain::services::auth::refresh_token::{hash_refresh_token, new_refresh_token};
+use crate::domain::services::auth::verify_user::verify_user_password;
 use crate::domain::errors::auth_error::AuthError;
 use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use crate::infrastructure::repositories::user::get_user_by_username;
 use redis::AsyncCommands;
 use std::sync::Arc;
 use uuid::Uuid;
+use crate::domain::services::redis::redis_keys;
 
 pub async fn login_user(
     login_info: LoginRequest,
@@ -48,14 +48,14 @@ pub async fn login_user(
 
     let _: () = conn
         .set_ex(
-            redis_constants::session_key(&sid),
+            redis_keys::session_key(&sid),
             session_json,
             state.cfg.refresh_token_expiry_seconds,
         )
         .await?;
     let _: () = conn
         .set_ex(
-            redis_constants::refresh_token_key(&refresh_hash),
+            redis_keys::refresh_token_key(&refresh_hash),
             sid.to_string(),
             state.cfg.refresh_token_expiry_seconds,
         )

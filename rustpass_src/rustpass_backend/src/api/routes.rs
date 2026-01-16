@@ -24,9 +24,9 @@ use crate::api::handlers::user::invite_user_handler::invite_user_handler;
 use crate::api::handlers::user::register_user_handler::register_user_handler;
 use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
-use crate::domain::auth::authentication::AuthenticatedUser;
+use crate::domain::services::auth::authentication::AuthenticatedUser;
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
-use crate::services::mail_service;
+use crate::domain::services::mail::send_invite_mail;
 use axum::extract::State;
 use axum::middleware::from_extractor_with_state;
 use axum::routing::{delete, post, put};
@@ -56,8 +56,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
         .route("/invite", post(invite_user_handler))
-        .route("/register", post(register_user_handler));
-        .route("/invite", post(invite_user_handler))
+        .route("/register", post(register_user_handler))
         .layer(
             from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
         );
@@ -124,5 +123,5 @@ async fn mail_handler(
     State(state): State<Arc<AppState>>,
     Json(body): Json<SendEmailDto>,
 ) -> Result<(), ApiError> {
-    mail_service::send_invite(state.as_ref(), &body.to, &body.token).await
+    send_invite_mail::send_invite_mail(state.as_ref(), &body.to, &body.token).await
 }

@@ -1,5 +1,5 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::group::Group;
+use crate::api::models::group::group::Group;
 use crate::app_state::AppState;
 use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
 use axum::Json;

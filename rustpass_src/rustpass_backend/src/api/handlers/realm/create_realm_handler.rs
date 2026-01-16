@@ -1,5 +1,5 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::realm::Realm;
+use crate::api::models::realm::realm::Realm;
 use crate::app_state::AppState;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 use axum::Json;

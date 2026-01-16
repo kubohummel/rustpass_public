@@ -1,16 +1,17 @@
 use crate::api::models::redis::invite::RedisInvite;
-use crate::api::models::users::register_user_request::RegisterUserRequest;
-use crate::api::models::users::register_user_response::RegisterUserResponse;
+use crate::api::models::user::register_user_request::RegisterUserRequest;
+use crate::api::models::user::register_user_response::RegisterUserResponse;
 use crate::app_state::AppState;
-use crate::domain::constants::redis_constants;
 use crate::domain::errors::register_user_error::RegisterUserError;
 use crate::domain::services::auth::hash_password::hash_password;
 use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 use crate::infrastructure::repositories;
 use redis::AsyncTypedCommands;
+use std::sync::Arc;
+use crate::domain::services::redis::redis_keys;
 
 pub async fn register_user(
-    state: AppState,
+    state: Arc<AppState>,
     user_data: RegisterUserRequest,
 ) -> Result<RegisterUserResponse, RegisterUserError> {
     let mut redis = state
@@ -19,7 +20,7 @@ pub async fn register_user(
         .await?;
 
     let redis_registration = redis
-        .get(redis_constants::invite_key(&user_data.token))
+        .get(redis_keys::invite_key(&user_data.token))
         .await?
         .ok_or(RegisterUserError::RegistrationNotValid)?;
 

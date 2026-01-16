@@ -1,16 +1,16 @@
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::redis::invite::RedisInvite;
 use crate::app_state::AppState;
-use crate::domain::constants::redis_constants;
 use crate::infrastructure::dtos::user::invite_user_dto::InviteUserDto;
 use crate::infrastructure::repositories::user::get_user_by_email;
-use crate::services::mail_service;
+use crate::domain::services::mail::send_invite_mail;
 use axum::Json;
 use axum::extract::State;
 use axum_macros::debug_handler;
 use redis::AsyncTypedCommands;
 use std::sync::Arc;
 use uuid::Uuid;
+use crate::domain::services::redis::redis_keys;
 
 #[utoipa::path(
     post,
@@ -56,12 +56,12 @@ pub async fn invite_user_handler(
 
     let _: () = redis
         .set_ex(
-            redis_constants::invite_key(&invite_code),
+            redis_keys::invite_key(&invite_code),
             serde_json::to_string(&redis_invite_dto)?,
             60 * 60 * 24 * 7, // 7 days expiration
         )
         .await?;
 
-    mail_service::send_invite(&state, &data.email, &invite_code).await?;
+    send_invite_mail::send_invite_mail(&state, &data.email, &invite_code).await?;
     Ok(())
 }

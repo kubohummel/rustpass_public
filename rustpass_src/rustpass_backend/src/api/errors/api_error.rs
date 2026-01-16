@@ -1,7 +1,6 @@
 use crate::api::errors::register_user_error::register_user_error;
-use crate::domain::errors::login_error::LoginError;
-use crate::domain::errors::register_user_error::RegisterUserError;
 use crate::domain::errors::auth_error::AuthError;
+use crate::domain::errors::register_user_error::RegisterUserError;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
