@@ -10,7 +10,7 @@ pub struct InviteUserDto {
 
     #[schema(example = 3)]
     #[validate(range(min = 1, max = 3))]
-    pub role: u8,
+    pub role: i64,
 
     #[schema(example = 1)]
     pub user_id: i64,

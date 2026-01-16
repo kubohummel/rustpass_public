@@ -1,4 +1,6 @@
-use crate::domain::errors::login_error::LoginError;
+use crate::api::errors::register_user_error::register_user_error;
+use crate::domain::errors::auth_error::AuthError;
+use crate::domain::errors::register_user_error::RegisterUserError;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -34,7 +36,7 @@ pub enum ApiError {
 
     #[error("Login error: {0}")]
     #[schema(value_type = String)]
-    LoginError(#[from] LoginError),
+    LoginError(#[from] AuthError),
 
     #[error("User already exists")]
     UserAlreadyExists,
@@ -46,6 +48,10 @@ pub enum ApiError {
     #[error("Serialization/Deserialization error: {0}")]
     #[schema(value_type = String)]
     SerdeError(#[from] serde_json::Error),
+
+    #[error("Register user error: {0}")]
+    #[schema(value_type = String)]
+    RegisterUser(#[from] RegisterUserError),
 }
 
 impl IntoResponse for ApiError {
@@ -93,6 +99,10 @@ impl IntoResponse for ApiError {
                     StatusCode::INTERNAL_SERVER_ERROR,
                     "Data serialization/deserialization failed",
                 )
+            }
+            ApiError::RegisterUser(err) => {
+                eprintln!("Register user error: {}", err);
+                register_user_error(err)
             }
         };
 

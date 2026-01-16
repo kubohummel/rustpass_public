@@ -1,25 +1,24 @@
-use crate::api::models::auth::{LoginRequest, LoginResult};
+use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
-use crate::domain::auth::create_jwt::create_jwt;
-use crate::domain::auth::refresh_token::{hash_refresh_token, new_refresh_token};
-use crate::domain::auth::verify_user::verify_user_password;
-use crate::domain::constants::redis_constants;
-use crate::domain::errors::login_error::LoginError;
+use crate::domain::errors::auth_error::AuthError;
+use crate::domain::services::auth::jwt::create_jwt::create_jwt;
+use crate::domain::services::auth::refresh_token::{hash_refresh_token, new_refresh_token};
+use crate::domain::services::auth::verify_user::verify_user_password;
+use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use crate::infrastructure::repositories::user::get_user_by_username;
 use redis::AsyncCommands;
+use std::sync::Arc;
 use uuid::Uuid;
 
 pub async fn login_user(
     login_info: LoginRequest,
-    state: AppState,
-) -> Result<LoginResult, LoginError> {
+    state: Arc<AppState>,
+) -> Result<AuthResult, AuthError> {
     let client = state.pool.get().await?;
     let user = get_user_by_username(&login_info.username, &client).await?;
-
-    let user = user.ok_or(LoginError::WrongCredentials)?;
-
+    let user = user.ok_or(AuthError::WrongCredentials)?;
     verify_user_password(login_info.password.as_str(), &user)?;
 
     let permissions = get_all_user_permissions(client, user.id)
@@ -49,22 +48,21 @@ pub async fn login_user(
 
     let _: () = conn
         .set_ex(
-            redis_constants::session_key(&sid),
+            redis_keys::session_key(&sid),
             session_json,
             state.cfg.refresh_token_expiry_seconds,
         )
         .await?;
     let _: () = conn
         .set_ex(
-            redis_constants::refresh_token_key(&refresh_hash),
+            redis_keys::refresh_token_key(&refresh_hash),
             sid.to_string(),
             state.cfg.refresh_token_expiry_seconds,
         )
         .await?;
 
-    // TODO pica stringy movenut do configu
     let jwt = create_jwt(
-        &state.cfg.jwt_secret.into_bytes(),
+        &state.cfg.jwt_secret.clone().into_bytes(),
         &user.id.to_string(),
         &sid.to_string(),
         "rustpass_audience",
@@ -73,7 +71,7 @@ pub async fn login_user(
         state.cfg.jwt_expiry_seconds,
     )?;
 
-    Ok(LoginResult {
+    Ok(AuthResult {
         token: jwt,
         refresh_token,
         ttl: state.cfg.jwt_expiry_seconds,

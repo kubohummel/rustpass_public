@@ -18,6 +18,6 @@ pub struct CreateGroupDto {
     ))]
     pub name: String,
 
-    #[schema(example = "Regular users group with standard permissions")]
+    #[schema(example = "Regular user group with standard permissions")]
     pub description: String,
 }

@@ -1,8 +1,8 @@
 use crate::api::handlers::{auth, group, permission, realm, user};
-use crate::api::models::auth::{LoginRequest, LoginResult};
-use crate::api::models::group::Group;
-use crate::api::models::realm::Realm;
-use crate::api::models::user::User;
+use crate::api::models::auth::auth::{AuthResult, LoginRequest};
+use crate::api::models::group::group::Group;
+use crate::api::models::realm::realm::Realm;
+use crate::api::models::user::user::User;
 use crate::domain::models::permission::Permission;
 use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
@@ -10,7 +10,8 @@ use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermis
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
 use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 
-use utoipa::OpenApi;
+use utoipa::openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme};
+use utoipa::{Modify, OpenApi};
 
 #[derive(OpenApi)]
 #[openapi(
@@ -21,6 +22,7 @@ use utoipa::OpenApi;
         user::get_users_by_realm_handler::get_users_by_realm_handler,
         user::update_user_handler::update_user_handler,
         user::invite_user_handler::invite_user_handler,
+        user::register_user_handler::register_user_handler,
 
         realm::get_realm_by_id_handler::get_realm_by_id_handler,
         realm::create_realm_handler::create_realm_handler,
@@ -40,6 +42,7 @@ use utoipa::OpenApi;
         permission::get_permissions_by_realm_handler::get_permissions_by_realm_handler,
 
         auth::login_handler::login_handler,
+        auth::refresh_handler::refresh_handler,
 
         crate::api::routes::hello_handler,
         crate::api::routes::mail_handler),
@@ -53,7 +56,7 @@ use utoipa::OpenApi;
         CreatePermissionDto,
         Permission,
         LoginRequest,
-        LoginResult,
+        AuthResult,
         SendEmailDto,
     )),
     tags(
@@ -62,6 +65,24 @@ use utoipa::OpenApi;
         (name = "realm", description = "realm controller"),
         (name = "group", description = "group controller"),
         (name = "permission", description = "permission controller"),
-    )
+    ),
+    modifiers(&SecurityAddon)
 )]
 pub struct ApiDoc;
+
+struct SecurityAddon;
+
+impl Modify for SecurityAddon {
+    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
+        let components = openapi.components.as_mut().unwrap();
+        components.add_security_scheme(
+            "bearer_auth",
+            SecurityScheme::Http(
+                HttpBuilder::new()
+                    .scheme(HttpAuthScheme::Bearer)
+                    .bearer_format("JWT")
+                    .build(),
+            ),
+        );
+    }
+}

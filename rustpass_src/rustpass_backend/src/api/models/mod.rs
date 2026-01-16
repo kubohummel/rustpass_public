@@ -1,5 +1,5 @@
-pub mod auth;
-pub mod group;
-pub mod realm;
+pub(crate) mod auth;
+pub(crate) mod group;
+pub(crate) mod realm;
 pub mod redis;
 pub mod user;
