@@ -1,5 +1,6 @@
 use crate::api::handlers::{auth, group, permission, realm, user};
-use crate::api::models::auth::{LoginRequest, LoginResult};
+use crate::api::models::auth::AuthResult;
+use crate::api::models::auth::LoginRequest;
 use crate::api::models::group::Group;
 use crate::api::models::realm::Realm;
 use crate::api::models::user::User;
@@ -55,7 +56,7 @@ use utoipa::openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme};
         CreatePermissionDto,
         Permission,
         LoginRequest,
-        LoginResult,
+        AuthResult,
         SendEmailDto,
     )),
     tags(

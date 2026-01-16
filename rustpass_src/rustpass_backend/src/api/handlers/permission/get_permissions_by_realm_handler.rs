@@ -5,6 +5,7 @@ use crate::infrastructure::repositories::permission::get_permissions_by_realm;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
+use std::sync::Arc;
 
 #[utoipa::path(
     get,
@@ -21,7 +22,7 @@ use axum_macros::debug_handler;
 #[debug_handler]
 pub async fn get_permissions_by_realm_handler(
     Path(realm_id): Path<i64>,
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
 ) -> Result<Json<Vec<Permission>>, ApiError> {
     let client = state.pool.get().await?;
 

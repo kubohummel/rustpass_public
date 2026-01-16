@@ -5,6 +5,7 @@ use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
 use axum::Json;
 use axum::extract::State;
 use axum_macros::debug_handler;
+use std::sync::Arc;
 
 #[utoipa::path(
     post,
@@ -18,7 +19,7 @@ use axum_macros::debug_handler;
 )]
 #[debug_handler]
 pub async fn create_group_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Json(group_create_dto): Json<CreateGroupDto>,
 ) -> Result<Json<Group>, ApiError> {
     let client = state.pool.get().await?;

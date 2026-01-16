@@ -9,6 +9,7 @@ use axum::Json;
 use axum::extract::State;
 use axum_macros::debug_handler;
 use redis::AsyncTypedCommands;
+use std::sync::Arc;
 use uuid::Uuid;
 
 #[utoipa::path(
@@ -28,7 +29,7 @@ use uuid::Uuid;
 )]
 #[debug_handler]
 pub async fn invite_user_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Json(data): Json<InviteUserDto>,
 ) -> Result<(), ApiError> {
     let client = state.pool.get().await?;

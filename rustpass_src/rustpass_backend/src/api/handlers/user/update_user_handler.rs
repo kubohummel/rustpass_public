@@ -5,6 +5,7 @@ use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
+use std::sync::Arc;
 
 #[utoipa::path(
     put,
@@ -20,7 +21,7 @@ use axum_macros::debug_handler;
 )]
 #[debug_handler]
 pub async fn update_user_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Path(user_id): Path<i64>,
     Json(user_update_dto): Json<CreateUserDto>,
 ) -> Result<Json<User>, ApiError> {

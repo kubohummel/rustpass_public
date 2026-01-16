@@ -1,12 +1,14 @@
 use crate::api::errors::register_user_error::register_user_error;
 use crate::domain::errors::login_error::LoginError;
 use crate::domain::errors::register_user_error::RegisterUserError;
+use crate::domain::errors::auth_error::AuthError;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 use thiserror::Error;
 use utoipa::ToSchema;
+
 #[derive(Debug, Error, ToSchema)]
 pub enum ApiError {
     #[error("Database connection error: {0}")]
@@ -35,7 +37,7 @@ pub enum ApiError {
 
     #[error("Login error: {0}")]
     #[schema(value_type = String)]
-    LoginError(#[from] LoginError),
+    LoginError(#[from] AuthError),
 
     #[error("User already exists")]
     UserAlreadyExists,

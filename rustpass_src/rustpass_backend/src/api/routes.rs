@@ -1,6 +1,7 @@
-use crate::api::docs::api_doc::ApiDoc;
+use crate::api::api_doc::ApiDoc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::handlers::auth::login_handler::login_handler;
+use crate::api::handlers::auth::refresh_handler::refresh_handler;
 use crate::api::handlers::group::create_group_handler::create_group_handler;
 use crate::api::handlers::group::delete_group_handler::delete_group_handler;
 use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
@@ -23,21 +24,30 @@ use crate::api::handlers::user::invite_user_handler::invite_user_handler;
 use crate::api::handlers::user::register_user_handler::register_user_handler;
 use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
+use crate::domain::auth::authentication::AuthenticatedUser;
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
 use crate::services::mail_service;
 use axum::extract::State;
+use axum::middleware::from_extractor_with_state;
 use axum::routing::{delete, post, put};
 use axum::{Json, Router, routing::get};
+use std::sync::Arc;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
-pub fn create_router(app_state: AppState) -> Router {
+pub fn create_router(app_state: Arc<AppState>) -> Router {
+    // clone the state for the middleware because with_state will move the original
+    let middleware_state = app_state.clone();
+
     let permission_routes = Router::new()
         .route("/{permission_id}", get(get_permission_by_id_handler))
         .route("/realm/{realm_id}", get(get_permissions_by_realm_handler))
         .route("/create", post(create_permission_handler))
         .route("/{permission_id}", put(update_permission_handler))
-        .route("/{permission_id}", delete(delete_permission_handler));
+        .route("/{permission_id}", delete(delete_permission_handler))
+        .layer(
+            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
+        );
 
     let user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))
@@ -47,21 +57,33 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/{user_id}", delete(delete_user_handler))
         .route("/invite", post(invite_user_handler))
         .route("/register", post(register_user_handler));
+        .route("/invite", post(invite_user_handler))
+        .layer(
+            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
+        );
 
     let realm_routes = Router::new()
         .route("/{realm_id}", get(get_realm_by_id_handler))
         .route("/create", post(create_realm_handler))
         .route("/{realm_id}", delete(delete_realm_handler))
-        .route("/{realm_id}", put(update_realm_handler));
+        .route("/{realm_id}", put(update_realm_handler))
+        .layer(
+            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
+        );
 
     let group_routes = Router::new()
         .route("/{group_id}", get(get_group_by_id_handler))
         .route("/realm/{realm_id}", get(get_groups_by_realm_handler))
         .route("/create", post(create_group_handler))
         .route("/{group_id}", put(update_group_handler))
-        .route("/{group_id}", delete(delete_group_handler));
+        .route("/{group_id}", delete(delete_group_handler))
+        .layer(
+            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
+        );
 
-    let auth = Router::new().route("/login", post(login_handler));
+    let auth = Router::new()
+        .route("/login", post(login_handler))
+        .route("/refresh", post(refresh_handler));
 
     Router::new()
         .route("/hello", get(hello_handler))
@@ -71,7 +93,7 @@ pub fn create_router(app_state: AppState) -> Router {
         .nest("/realm", realm_routes)
         .nest("/auth", auth)
         .nest("/group", group_routes)
-        .with_state(app_state)
+        .with_state(app_state.clone())
         .merge(
             SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),
         )
@@ -99,8 +121,8 @@ async fn hello_handler() -> &'static str {
     tag = "hello"
 )]
 async fn mail_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Json(body): Json<SendEmailDto>,
 ) -> Result<(), ApiError> {
-    mail_service::send_invite(&state, &body.to, &body.token).await
+    mail_service::send_invite(state.as_ref(), &body.to, &body.token).await
 }
