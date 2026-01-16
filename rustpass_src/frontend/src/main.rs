@@ -1,19 +1,11 @@
-use yew::prelude::*;
-use yew_router::prelude::*;
-
 mod pages;
 mod router;
+mod components;
+mod app;
+mod models;
 
-use crate::router::Route;
+use app::App;
 
-#[component]
-fn App() -> Html {
-    html! {
-        <BrowserRouter>
-            <Switch<Route> render={router::switch} />
-        </BrowserRouter>
-    }
-}
 
 fn main() {
     yew::Renderer::<App>::new().render();

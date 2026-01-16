@@ -8,14 +8,17 @@ pub enum Route {
     #[at("/")]
     Start,
 
-    #[at("/vault")]
-    Vault,
-
-    #[at("/generator")]
-    Generator,
-
     #[at("/settings")]
     Settings,
+
+    #[at("/users")]
+    Users,
+
+    #[at("/groups")]
+    Groups,
+
+    #[at("/permissions")]
+    Permissions,
 
     #[not_found]
     #[at("/404")]
@@ -25,9 +28,10 @@ pub enum Route {
 pub fn switch(route: Route) -> Html {
     match route {
         Route::Start => html! { <pages::StartPage /> },
-        Route::Vault => html! { <pages::VaultPage /> },
-        Route::Generator => html! { <pages::GeneratorPage /> },
         Route::Settings => html! { <pages::SettingsPage /> },
+        Route::Users => html! { <pages::UsersPage current_admin_id={-1} /> },
+        Route::Groups => html! { <pages::GroupsPage /> },
+        Route::Permissions => html! { <pages::PermissionsPage /> },
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }
 }

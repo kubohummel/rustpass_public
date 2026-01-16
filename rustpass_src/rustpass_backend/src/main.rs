@@ -11,6 +11,7 @@ use lettre::{AsyncSmtpTransport, Tokio1Executor};
 use std::net::SocketAddr;
 use tokio::task;
 use tokio_postgres::NoTls;
+use tower_http::cors::{Any, CorsLayer};
 
 #[tokio::main]
 async fn main() {
@@ -23,6 +24,11 @@ async fn main() {
             .expect("Failed to connect to smtp server")
             .credentials(creds)
             .build();
+
+    let cors = CorsLayer::new()
+        .allow_origin(Any)
+        .allow_methods(Any)
+        .allow_headers(Any);
 
     db_cfg.port = Some(app_cfg.database.port);
     db_cfg.user = Some(app_cfg.database.user.clone());
@@ -44,7 +50,8 @@ async fn main() {
         cfg: app_cfg.clone(),
     };
 
-    let app = api::routes::create_router(state);
+    let app = api::routes::create_router(state)
+        .layer(cors);
 
     let listener = tokio::net::TcpListener::bind(app_cfg.app.host)
         .await

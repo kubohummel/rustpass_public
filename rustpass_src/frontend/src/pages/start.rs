@@ -1,49 +1,44 @@
 use yew::prelude::*;
-use yew_router::prelude::Link;
-
-use crate::router::Route;
 
 #[component]
 pub fn StartPage() -> Html {
     html! {
-        <main class="page page--center">
-            <section class="card hero">
-                <header class="hero__header">
-                    <h1 class="hero__title">{ "RustPass" }</h1>
-                    <p class="hero__subtitle">
-                        { "A password manager UI that doesn't hate your eyes." }
-                    </p>
-                </header>
+        <div class="space-y-8 animate-in fade-in duration-500">
+            <div>
+                <h2 class="text-3xl font-bold">{"Dashboard Overview"}</h2>
+                <p class="text-gray-400">{"Welcome back, Commander."}</p>
+            </div>
 
-                <div class="grid">
-                    <Link<Route> to={Route::Vault} classes="btn btn--primary">
-                        { "Open Vault" }
-                    </Link<Route>>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <StatCard title="Total Items" value="1,248" delta="+12" />
+                <StatCard title="Security Score" value="98%" delta="Solid" />
+                <StatCard title="Users Active" value="42" delta="Live" />
+            </div>
 
-                    <Link<Route> to={Route::Generator} classes="btn btn--secondary">
-                        { "Generate Password" }
-                    </Link<Route>>
-
-                    <Link<Route> to={Route::Settings} classes="btn btn--ghost">
-                        { "Settings" }
-                    </Link<Route>>
-
-                    <a
-                        class="btn btn--danger"
-                        href="https://github.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        { "Panic Button" }
-                    </a>
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-2xl">
+                <h3 class="text-xl font-semibold mb-4">{"Recent Activity"}</h3>
+                <div class="space-y-4 text-sm text-gray-400">
+                    <p>{"• User 'admin' updated realm settings"}</p>
+                    <p>{"• New vault item created in 'Finance'"}</p>
+                    <p>{"• 3 failed login attempts blocked from IP 192.168.1.1"}</p>
                 </div>
+            </div>
+        </div>
+    }
+}
 
-                <footer class="hero__footer">
-                    <p class="muted">
-                        { "Buttons go somewhere. Features will follow. Probably." }
-                    </p>
-                </footer>
-            </section>
-        </main>
+#[derive(Properties, PartialEq)]
+struct StatProps { title: String, value: String, delta: String }
+
+#[component]
+fn StatCard(props: &StatProps) -> Html {
+    html! {
+        <div class="bg-gray-900 border border-gray-800 p-6 rounded-2xl hover:border-blue-500/50 transition-colors group">
+            <p class="text-sm text-gray-500 font-medium">{&props.title}</p>
+            <div class="flex items-baseline gap-2 mt-2">
+                <h4 class="text-3xl font-bold group-hover:text-blue-400 transition-colors">{&props.value}</h4>
+                <span class="text-xs text-green-500 font-mono">{&props.delta}</span>
+            </div>
+        </div>
     }
 }
