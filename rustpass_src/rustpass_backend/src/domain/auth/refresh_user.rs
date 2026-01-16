@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use crate::api::models::auth::{AuthResult, RefreshRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
@@ -7,6 +6,7 @@ use crate::domain::auth::refresh_token::{hash_refresh_token, new_refresh_token};
 use crate::domain::errors::auth_error::AuthError;
 use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use redis::AsyncCommands;
+use std::sync::Arc;
 
 pub async fn refresh_user(
     state: Arc<AppState>,

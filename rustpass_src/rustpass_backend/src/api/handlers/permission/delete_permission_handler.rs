@@ -1,10 +1,10 @@
-use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::app_state::AppState;
 use crate::infrastructure::repositories::permission::delete_permission;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum_macros::debug_handler;
+use std::sync::Arc;
 
 #[utoipa::path(
     delete,

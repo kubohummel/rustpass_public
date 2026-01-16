@@ -1,14 +1,14 @@
-use std::sync::Arc;
 use crate::app_state::AppState;
 use crate::domain::auth::jwt::validate_jwt::validate_jwt;
 use crate::domain::errors::auth_error::AuthError;
 use axum::{extract::FromRequestParts, http::request::Parts};
+use std::sync::Arc;
 
 pub struct AuthenticatedUser {
     pub id: String,
 }
 
-impl FromRequestParts< Arc<AppState>> for AuthenticatedUser {
+impl FromRequestParts<Arc<AppState>> for AuthenticatedUser {
     type Rejection = AuthError;
 
     async fn from_request_parts(

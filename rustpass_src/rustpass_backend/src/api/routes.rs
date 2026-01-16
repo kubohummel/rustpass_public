@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use crate::api::api_doc::ApiDoc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::handlers::auth::login_handler::login_handler;
@@ -31,6 +30,7 @@ use axum::extract::State;
 use axum::middleware::from_extractor_with_state;
 use axum::routing::{delete, post, put};
 use axum::{Json, Router, routing::get};
+use std::sync::Arc;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
@@ -44,9 +44,9 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/create", post(create_permission_handler))
         .route("/{permission_id}", put(update_permission_handler))
         .route("/{permission_id}", delete(delete_permission_handler))
-        .layer(from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(
-            middleware_state.clone(),
-        ));
+        .layer(
+            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
+        );
 
     let user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))
@@ -55,18 +55,18 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
         .route("/invite", post(invite_user_handler))
-        .layer(from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(
-            middleware_state.clone(),
-        ));
+        .layer(
+            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
+        );
 
     let realm_routes = Router::new()
         .route("/{realm_id}", get(get_realm_by_id_handler))
         .route("/create", post(create_realm_handler))
         .route("/{realm_id}", delete(delete_realm_handler))
         .route("/{realm_id}", put(update_realm_handler))
-        .layer(from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(
-            middleware_state.clone(),
-        ));
+        .layer(
+            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
+        );
 
     let group_routes = Router::new()
         .route("/{group_id}", get(get_group_by_id_handler))
@@ -74,9 +74,9 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/create", post(create_group_handler))
         .route("/{group_id}", put(update_group_handler))
         .route("/{group_id}", delete(delete_group_handler))
-        .layer(from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(
-            middleware_state.clone(),
-        ));
+        .layer(
+            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
+        );
 
     let auth = Router::new()
         .route("/login", post(login_handler))

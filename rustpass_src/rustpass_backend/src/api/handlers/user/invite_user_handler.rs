@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::redis::invite::RedisInvite;
 use crate::app_state::AppState;
@@ -9,6 +8,7 @@ use crate::services::mail_service;
 use axum::Json;
 use axum::extract::State;
 use redis::AsyncTypedCommands;
+use std::sync::Arc;
 use uuid::Uuid;
 
 #[utoipa::path(

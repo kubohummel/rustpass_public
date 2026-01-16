@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::app_state::AppState;
 use crate::domain::models::permission::Permission;
@@ -7,6 +6,7 @@ use crate::infrastructure::repositories::permission::update_permission;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
+use std::sync::Arc;
 
 #[utoipa::path(
     put,

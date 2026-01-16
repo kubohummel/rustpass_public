@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::group::Group;
 use crate::app_state::AppState;
@@ -6,6 +5,7 @@ use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
+use std::sync::Arc;
 
 #[utoipa::path(
     put,

@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use crate::api::models::auth::{AuthResult, LoginRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
@@ -10,6 +9,7 @@ use crate::domain::errors::auth_error::AuthError;
 use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use crate::infrastructure::repositories::user::get_user_by_username;
 use redis::AsyncCommands;
+use std::sync::Arc;
 use uuid::Uuid;
 
 pub async fn login_user(

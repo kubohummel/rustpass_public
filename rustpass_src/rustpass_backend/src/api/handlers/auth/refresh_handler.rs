@@ -1,6 +1,6 @@
-use std::sync::Arc;
 use axum::{Json, extract::State};
 use axum_macros::debug_handler;
+use std::sync::Arc;
 
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::auth::{AuthResult, RefreshRequest};
