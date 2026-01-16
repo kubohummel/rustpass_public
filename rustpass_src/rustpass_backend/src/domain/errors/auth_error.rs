@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 #[derive(Debug, Error)]
-pub enum LoginError {
+pub enum AuthError {
     #[error("Wrong credentials provided")]
     WrongCredentials,
 
@@ -22,4 +22,27 @@ pub enum LoginError {
 
     #[error("Json Web Token error: {0}")]
     JwtError(#[from] jsonwebtoken::errors::Error),
+}
+
+use axum::{
+    http::StatusCode,
+    response::{IntoResponse, Response},
+};
+
+impl IntoResponse for AuthError {
+    fn into_response(self) -> Response {
+        let status = match self {
+            AuthError::WrongCredentials => StatusCode::UNAUTHORIZED,
+
+            AuthError::JwtError(_) => StatusCode::UNAUTHORIZED,
+
+            AuthError::RedisConnectionError(_)
+            | AuthError::DatabaseConnectionError(_)
+            | AuthError::DatabaseQueryError(_)
+            | AuthError::SerdeError(_)
+            | AuthError::PasswordHashCreationError => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+
+        (status, self.to_string()).into_response()
+    }
 }

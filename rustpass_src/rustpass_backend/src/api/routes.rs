@@ -1,6 +1,7 @@
-use crate::api::docs::api_doc::ApiDoc;
+use crate::api::api_doc::ApiDoc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::handlers::auth::login_handler::login_handler;
+use crate::api::handlers::auth::refresh_handler::refresh_handler;
 use crate::api::handlers::group::create_group_handler::create_group_handler;
 use crate::api::handlers::group::delete_group_handler::delete_group_handler;
 use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
@@ -21,15 +22,20 @@ use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler;
 use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
+use crate::domain::auth::authentication::AuthenticatedUser;
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
 use crate::services::mail_service::send_token_email;
 use axum::extract::State;
+use axum::middleware::from_extractor_with_state;
 use axum::routing::{delete, post, put};
 use axum::{Json, Router, routing::get};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
 pub fn create_router(app_state: AppState) -> Router {
+    // clone the state for the middleware because with_state will move the original
+    let middleware_state = app_state.clone();
+
     let permission_routes = Router::new()
         .route("/{permission_id}", get(get_permission_by_id_handler))
         .route("/realm/{realm_id}", get(get_permissions_by_realm_handler))
@@ -57,7 +63,9 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/{group_id}", put(update_group_handler))
         .route("/{group_id}", delete(delete_group_handler));
 
-    let auth = Router::new().route("/login", post(login_handler));
+    let auth = Router::new()
+        .route("/login", post(login_handler))
+        .route("/refresh", post(refresh_handler));
 
     Router::new()
         .route("/hello", get(hello_handler))
@@ -68,6 +76,9 @@ pub fn create_router(app_state: AppState) -> Router {
         .nest("/auth", auth)
         .nest("/group", group_routes)
         .with_state(app_state)
+        .layer(from_extractor_with_state::<AuthenticatedUser, AppState>(
+            middleware_state,
+        ))
         .merge(
             SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),
         )
