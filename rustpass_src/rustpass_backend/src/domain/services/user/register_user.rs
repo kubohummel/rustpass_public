@@ -4,11 +4,11 @@ use crate::api::models::user::register_user_response::RegisterUserResponse;
 use crate::app_state::AppState;
 use crate::domain::errors::register_user_error::RegisterUserError;
 use crate::domain::services::auth::hash_password::hash_password;
+use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 use crate::infrastructure::repositories;
 use redis::AsyncTypedCommands;
 use std::sync::Arc;
-use crate::domain::services::redis::redis_keys;
 
 pub async fn register_user(
     state: Arc<AppState>,

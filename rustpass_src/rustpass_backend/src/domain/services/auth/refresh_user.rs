@@ -1,15 +1,15 @@
 use crate::api::models::auth::auth::{AuthResult, RefreshRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
+use crate::domain::errors::auth_error::AuthError;
 use crate::domain::services::auth::jwt::create_jwt::create_jwt;
 use crate::domain::services::auth::refresh_token::{hash_refresh_token, new_refresh_token};
-use crate::domain::errors::auth_error::AuthError;
+use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use redis::AsyncTypedCommands;
 use std::str::FromStr;
 use std::sync::Arc;
 use uuid::Uuid;
-use crate::domain::services::redis::redis_keys;
 
 pub async fn refresh_user(
     state: Arc<AppState>,

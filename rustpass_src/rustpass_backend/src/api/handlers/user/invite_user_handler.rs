@@ -1,16 +1,16 @@
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::redis::invite::RedisInvite;
 use crate::app_state::AppState;
+use crate::domain::services::mail::send_invite_mail;
+use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::dtos::user::invite_user_dto::InviteUserDto;
 use crate::infrastructure::repositories::user::get_user_by_email;
-use crate::domain::services::mail::send_invite_mail;
 use axum::Json;
 use axum::extract::State;
 use axum_macros::debug_handler;
 use redis::AsyncTypedCommands;
 use std::sync::Arc;
 use uuid::Uuid;
-use crate::domain::services::redis::redis_keys;
 
 #[utoipa::path(
     post,

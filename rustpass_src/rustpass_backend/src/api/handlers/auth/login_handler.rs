@@ -1,11 +1,11 @@
-use axum::{extract::State, Json};
+use axum::{Json, extract::State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
 
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
-use crate::domain::services::auth::login_user::login_user;
 use crate::app_state::AppState;
+use crate::domain::services::auth::login_user::login_user;
 
 #[utoipa::path(
     post,

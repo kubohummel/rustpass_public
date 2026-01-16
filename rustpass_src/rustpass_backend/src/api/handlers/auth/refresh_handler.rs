@@ -7,7 +7,6 @@ use crate::api::models::auth::auth::{AuthResult, RefreshRequest};
 use crate::app_state::AppState;
 use crate::domain::services::auth::refresh_user::refresh_user;
 
-
 #[utoipa::path(
     post,
     path = "/auth/refresh",

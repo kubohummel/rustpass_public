@@ -1,16 +1,16 @@
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
+use crate::domain::errors::auth_error::AuthError;
 use crate::domain::services::auth::jwt::create_jwt::create_jwt;
 use crate::domain::services::auth::refresh_token::{hash_refresh_token, new_refresh_token};
 use crate::domain::services::auth::verify_user::verify_user_password;
-use crate::domain::errors::auth_error::AuthError;
+use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use crate::infrastructure::repositories::user::get_user_by_username;
 use redis::AsyncCommands;
 use std::sync::Arc;
 use uuid::Uuid;
-use crate::domain::services::redis::redis_keys;
 
 pub async fn login_user(
     login_info: LoginRequest,

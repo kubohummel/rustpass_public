@@ -11,4 +11,3 @@ pub fn session_key(session_id: &Uuid) -> String {
 pub fn refresh_token_key(token: &str) -> String {
     format!("RefreshTokenService:refresh_token:{}", token)
 }
-
