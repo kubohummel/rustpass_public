@@ -1,33 +1,95 @@
 use yew::prelude::*;
+use serde::{Deserialize, Serialize};
 use crate::components::{DeleteConfirm, GroupForm, Modal};
+use crate::utils::api::{api_get, api_delete};
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct GroupData {
     id: i64,
     name: String,
     description: String,
+    realm_id: i64,
+    created_by: i64,
 }
 
 #[component]
 pub fn GroupsPage() -> Html {
+    let groups = use_state(|| Vec::<GroupData>::new());
+    let loading = use_state(|| true);
     let is_create_open = use_state(|| false);
     let group_to_edit = use_state(|| None::<GroupData>);
     let group_to_delete = use_state(|| None::<GroupData>);
+
+    // Fetch groups on mount
+    {
+        let groups = groups.clone();
+        let loading = loading.clone();
+        use_effect_with((), move |_| {
+            wasm_bindgen_futures::spawn_local(async move {
+                if let Ok(response) = api_get("http://127.0.0.1:8888/group/realm/-1").await {
+                    if response.ok() {
+                        if let Ok(data) = response.json::<Vec<GroupData>>().await {
+                            groups.set(data);
+                        }
+                    }
+                }
+                loading.set(false);
+            });
+            || ()
+        });
+    }
+
+    let refresh_groups = {
+        let groups = groups.clone();
+        let loading = loading.clone();
+        Callback::from(move |_| {
+            let groups = groups.clone();
+            let loading = loading.clone();
+            loading.set(true);
+            wasm_bindgen_futures::spawn_local(async move {
+                if let Ok(response) = api_get("http://127.0.0.1:8888/group/realm/-1").await {
+                    if response.ok() {
+                        if let Ok(data) = response.json::<Vec<GroupData>>().await {
+                            groups.set(data);
+                        }
+                    }
+                }
+                loading.set(false);
+            });
+        })
+    };
 
     let on_close_all = {
         let is_create_open = is_create_open.clone();
         let group_to_edit = group_to_edit.clone();
         let group_to_delete = group_to_delete.clone();
+        let refresh = refresh_groups.clone();
         Callback::from(move |_: ()| {
             is_create_open.set(false);
             group_to_edit.set(None);
             group_to_delete.set(None);
+            refresh.emit(());
         })
     };
 
     let on_close_modal = {
         let on_close_all = on_close_all.clone();
         Callback::from(move |_: MouseEvent| on_close_all.emit(()))
+    };
+
+    let on_confirm_delete = {
+        let group_to_delete = group_to_delete.clone();
+        let on_close_all = on_close_all.clone();
+        Callback::from(move |_: MouseEvent| {
+            if let Some(group) = (*group_to_delete).as_ref() {
+                let group_id = group.id;
+                let on_close_all = on_close_all.clone();
+                wasm_bindgen_futures::spawn_local(async move {
+                    let _ = api_delete(&format!("http://127.0.0.1:8888/group/{}", group_id)).await;
+                    on_close_all.emit(());
+                });
+            }
+        })
     };
 
     html! {
@@ -56,20 +118,48 @@ pub fn GroupsPage() -> Html {
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-800/50">
-                        <GroupRow
-                            name="BigBoss"
-                            desc="group with elevated permissions"
-                            id={1}
-                            on_edit={let s = group_to_edit.clone(); Callback::from(move |g| s.set(Some(g)))}
-                            on_delete={let s = group_to_delete.clone(); Callback::from(move |g| s.set(Some(g)))}
-                        />
-                        <GroupRow
-                            name="Users"
-                            desc="Regular users group with standard permissions"
-                            id={2}
-                            on_edit={let s = group_to_edit.clone(); Callback::from(move |g| s.set(Some(g)))}
-                            on_delete={let s = group_to_delete.clone(); Callback::from(move |g| s.set(Some(g)))}
-                        />
+                        {
+                            if *loading {
+                                html! {
+                                    <tr>
+                                        <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                                            {"Loading groups..."}
+                                        </td>
+                                    </tr>
+                                }
+                            } else if groups.is_empty() {
+                                html! {
+                                    <tr>
+                                        <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                                            {"No groups found. Create one to get started."}
+                                        </td>
+                                    </tr>
+                                }
+                            } else {
+                                html! {
+                                    <>
+                                        { for (*groups).iter().map(|group| {
+                                            html! {
+                                                <GroupRow
+                                                    key={group.id}
+                                                    id={group.id}
+                                                    name={group.name.clone()}
+                                                    desc={group.description.clone()}
+                                                    on_edit={
+                                                        let s = group_to_edit.clone();
+                                                        Callback::from(move |g| s.set(Some(g)))
+                                                    }
+                                                    on_delete={
+                                                        let s = group_to_delete.clone();
+                                                        Callback::from(move |g| s.set(Some(g)))
+                                                    }
+                                                />
+                                            }
+                                        })}
+                                    </>
+                                }
+                            }
+                        }
                     </tbody>
                 </table>
             </div>
@@ -105,9 +195,10 @@ pub fn GroupsPage() -> Html {
             if let Some(group) = &*group_to_delete {
                 <Modal title="Confirm Deletion" on_close={on_close_modal.clone()}>
                     <DeleteConfirm
-                        email={group.name.clone()}
+                        name={group.name.clone()}
+                        entity_type="Group"
                         on_cancel={on_close_modal.clone()}
-                        on_confirm={on_close_modal.clone()}
+                        on_confirm={on_confirm_delete.clone()}
                     />
                 </Modal>
             }
@@ -117,9 +208,9 @@ pub fn GroupsPage() -> Html {
 
 #[derive(Properties, PartialEq)]
 struct GroupRowProps {
+    pub id: i64,
     pub name: String,
     pub desc: String,
-    pub id: i64,
     pub on_edit: Callback<GroupData>,
     pub on_delete: Callback<GroupData>,
 }
@@ -136,6 +227,8 @@ fn GroupRow(props: &GroupRowProps) -> Html {
                 id,
                 name: name.clone(),
                 description: desc.clone(),
+                realm_id: -1,
+                created_by: -1,
             });
         })
     };
@@ -150,6 +243,8 @@ fn GroupRow(props: &GroupRowProps) -> Html {
                 id,
                 name: name.clone(),
                 description: desc.clone(),
+                realm_id: -1,
+                created_by: -1,
             });
         })
     };

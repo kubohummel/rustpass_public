@@ -16,6 +16,7 @@ struct LoginRequest {
 struct LoginResponse {
     token: String,
     refresh_token: String,
+    #[allow(dead_code)]
     ttl: u64,
 }
 
@@ -78,8 +79,12 @@ pub fn LoginPage() -> Html {
                                     // Store token in local storage
                                     if let Some(window) = web_sys::window() {
                                         if let Ok(Some(storage)) = window.local_storage() {
-                                            let _ = storage.set_item("auth_token", &login_data.token);
-                                            let _ = storage.set_item("refresh_token", &login_data.refresh_token);
+                                            let _ =
+                                                storage.set_item("auth_token", &login_data.token);
+                                            let _ = storage.set_item(
+                                                "refresh_token",
+                                                &login_data.refresh_token,
+                                            );
                                         }
                                     }
                                     // Navigate to start page - auth check will show sidebar
@@ -94,7 +99,8 @@ pub fn LoginPage() -> Html {
                         }
                     }
                     Err(_) => {
-                        error_message.set(Some("Network error. Is the backend running?".to_string()));
+                        error_message
+                            .set(Some("Network error. Is the backend running?".to_string()));
                     }
                 }
             });
@@ -154,7 +160,7 @@ pub fn LoginPage() -> Html {
                                 { if *loading { "Authenticating..." } else { "Login" } }
                             </button>
 
-                            <Link<Route> 
+                            <Link<Route>
                                 to={Route::Start}
                                 classes="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 px-5 py-3 rounded-xl font-bold transition-all active:scale-95 text-center"
                             >

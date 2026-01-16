@@ -39,4 +39,3 @@ pub fn switch(route: Route) -> Html {
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }
 }
-

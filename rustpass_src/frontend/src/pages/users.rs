@@ -1,31 +1,102 @@
 use yew::prelude::*;
+use serde::{Deserialize, Serialize};
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
+use crate::utils::api::{api_get, api_delete};
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct UsersPageProps {
     pub current_admin_id: i64,
 }
 
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+struct UserData {
+    id: i64,
+    realm_id: i64,
+    role_id: i64,
+    username: String,
+    email: String,
+    first_name: String,
+    last_name: String,
+}
+
 #[component]
 pub fn UsersPage(props: &UsersPageProps) -> Html {
+    let users = use_state(|| Vec::<UserData>::new());
+    let loading = use_state(|| true);
     let is_invite_open = use_state(|| false);
     let user_to_edit = use_state(|| None::<UserRowProps>);
     let user_to_delete = use_state(|| None::<UserRowProps>);
+
+    // Fetch users on mount
+    {
+        let users = users.clone();
+        let loading = loading.clone();
+        use_effect_with((), move |_| {
+            wasm_bindgen_futures::spawn_local(async move {
+                if let Ok(response) = api_get("http://127.0.0.1:8888/user/realm/-1").await {
+                    if response.ok() {
+                        if let Ok(data) = response.json::<Vec<UserData>>().await {
+                            users.set(data);
+                        }
+                    }
+                }
+                loading.set(false);
+            });
+            || ()
+        });
+    }
+
+    let refresh_users = {
+        let users = users.clone();
+        let loading = loading.clone();
+        Callback::from(move |_| {
+            let users = users.clone();
+            let loading = loading.clone();
+            loading.set(true);
+            wasm_bindgen_futures::spawn_local(async move {
+                if let Ok(response) = api_get("http://127.0.0.1:8888/user/realm/-1").await {
+                    if response.ok() {
+                        if let Ok(data) = response.json::<Vec<UserData>>().await {
+                            users.set(data);
+                        }
+                    }
+                }
+                loading.set(false);
+            });
+        })
+    };
 
     let on_close_all = {
         let is_invite_open = is_invite_open.clone();
         let user_to_edit = user_to_edit.clone();
         let user_to_delete = user_to_delete.clone();
+        let refresh = refresh_users.clone();
         Callback::from(move |_: ()| {
             is_invite_open.set(false);
             user_to_edit.set(None);
             user_to_delete.set(None);
+            refresh.emit(());
         })
     };
 
     let on_close_modal = {
         let on_close_all = on_close_all.clone();
         Callback::from(move |_: MouseEvent| on_close_all.emit(()))
+    };
+
+    let on_confirm_delete = {
+        let user_to_delete = user_to_delete.clone();
+        let on_close_all = on_close_all.clone();
+        Callback::from(move |_: MouseEvent| {
+            if let Some(user) = (*user_to_delete).as_ref() {
+                let user_id = user.id;
+                let on_close_all = on_close_all.clone();
+                wasm_bindgen_futures::spawn_local(async move {
+                    let _ = api_delete(&format!("http://127.0.0.1:8888/user/{}", user_id)).await;
+                    on_close_all.emit(());
+                });
+            }
+        })
     };
 
     html! {
@@ -55,11 +126,50 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-800/50">
-                        <UserRow
-                            email="test@user.sk" first="Jan" last="Hrasko" role_id={3}
-                            on_edit={let s = user_to_edit.clone(); Callback::from(move |p| s.set(Some(p)))}
-                            on_delete={let s = user_to_delete.clone(); Callback::from(move |p| s.set(Some(p)))}
-                        />
+                        {
+                            if *loading {
+                                html! {
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                                            {"Loading users..."}
+                                        </td>
+                                    </tr>
+                                }
+                            } else if users.is_empty() {
+                                html! {
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                                            {"No users found. Invite someone to get started."}
+                                        </td>
+                                    </tr>
+                                }
+                            } else {
+                                html! {
+                                    <>
+                                        { for (*users).iter().map(|user| {
+                                            html! {
+                                                <UserRow
+                                                    key={user.id}
+                                                    id={user.id}
+                                                    email={user.email.clone()}
+                                                    first={user.first_name.clone()}
+                                                    last={user.last_name.clone()}
+                                                    role_id={user.role_id}
+                                                    on_edit={
+                                                        let s = user_to_edit.clone();
+                                                        Callback::from(move |u| s.set(Some(u)))
+                                                    }
+                                                    on_delete={
+                                                        let s = user_to_delete.clone();
+                                                        Callback::from(move |u| s.set(Some(u)))
+                                                    }
+                                                />
+                                            }
+                                        })}
+                                    </>
+                                }
+                            }
+                        }
                     </tbody>
                 </table>
             </div>
@@ -78,7 +188,12 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
 
             if let Some(user) = &*user_to_delete {
                 <Modal title="Confirm Deletion" on_close={on_close_modal.clone()}>
-                    <DeleteConfirm email={user.email.clone()} on_cancel={on_close_modal.clone()} on_confirm={on_close_modal.clone()} />
+                    <DeleteConfirm
+                        name={user.email.clone()}
+                        entity_type="User"
+                        on_cancel={on_close_modal.clone()}
+                        on_confirm={on_confirm_delete.clone()}
+                    />
                 </Modal>
             }
         </div>
@@ -87,6 +202,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct UserRowProps {
+    pub id: i64,
     pub first: String,
     pub last: String,
     pub email: String,
@@ -99,6 +215,16 @@ pub struct UserRowProps {
 fn UserRow(props: &UserRowProps) -> Html {
     let role = UserRole::from(props.role_id);
     let (label, classes) = role.to_config();
+
+    let on_edit = {
+        let props = props.clone();
+        Callback::from(move |_: MouseEvent| props.on_edit.emit(props.clone()))
+    };
+
+    let on_delete = {
+        let props = props.clone();
+        Callback::from(move |_: MouseEvent| props.on_delete.emit(props.clone()))
+    };
 
     html! {
         <tr class="border-b border-gray-800/50 hover:bg-blue-500/[0.03] transition-colors">
@@ -119,8 +245,8 @@ fn UserRow(props: &UserRowProps) -> Html {
             </td>
             <td class="px-6 py-4 text-right">
                 <div class="flex justify-end items-center gap-3">
-                    <button onclick={let p = props.clone(); move |_| p.on_edit.emit(p.clone())} class="text-gray-600 hover:text-blue-400 transition-colors px-2">{"Edit"}</button>
-                    <button onclick={let p = props.clone(); move |_| p.on_delete.emit(p.clone())} class="text-gray-600 hover:text-red-500 transition-colors px-2">{"Delete"}</button>
+                    <button onclick={on_edit} class="text-gray-600 hover:text-blue-400 transition-colors px-2">{"Edit"}</button>
+                    <button onclick={on_delete} class="text-gray-600 hover:text-red-500 transition-colors px-2">{"Delete"}</button>
                 </div>
             </td>
         </tr>

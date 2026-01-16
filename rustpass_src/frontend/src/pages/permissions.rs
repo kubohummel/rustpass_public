@@ -1,33 +1,95 @@
 use yew::prelude::*;
+use serde::{Deserialize, Serialize};
 use crate::components::{DeleteConfirm, Modal, PermissionForm};
+use crate::utils::api::{api_get, api_delete};
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct PermissionData {
     id: i64,
     name: String,
     description: String,
+    realm_id: i64,
+    created_by: Option<i64>,
 }
 
 #[component]
 pub fn PermissionsPage() -> Html {
+    let permissions = use_state(|| Vec::<PermissionData>::new());
+    let loading = use_state(|| true);
     let is_create_open = use_state(|| false);
     let perm_to_edit = use_state(|| None::<PermissionData>);
     let perm_to_delete = use_state(|| None::<PermissionData>);
+
+    // Fetch permissions on mount
+    {
+        let permissions = permissions.clone();
+        let loading = loading.clone();
+        use_effect_with((), move |_| {
+            wasm_bindgen_futures::spawn_local(async move {
+                if let Ok(response) = api_get("http://127.0.0.1:8888/permission/realm/-1").await {
+                    if response.ok() {
+                        if let Ok(data) = response.json::<Vec<PermissionData>>().await {
+                            permissions.set(data);
+                        }
+                    }
+                }
+                loading.set(false);
+            });
+            || ()
+        });
+    }
+
+    let refresh_permissions = {
+        let permissions = permissions.clone();
+        let loading = loading.clone();
+        Callback::from(move |_| {
+            let permissions = permissions.clone();
+            let loading = loading.clone();
+            loading.set(true);
+            wasm_bindgen_futures::spawn_local(async move {
+                if let Ok(response) = api_get("http://127.0.0.1:8888/permission/realm/-1").await {
+                    if response.ok() {
+                        if let Ok(data) = response.json::<Vec<PermissionData>>().await {
+                            permissions.set(data);
+                        }
+                    }
+                }
+                loading.set(false);
+            });
+        })
+    };
 
     let on_close_all = {
         let is_create_open = is_create_open.clone();
         let perm_to_edit = perm_to_edit.clone();
         let perm_to_delete = perm_to_delete.clone();
+        let refresh = refresh_permissions.clone();
         Callback::from(move |_: ()| {
             is_create_open.set(false);
             perm_to_edit.set(None);
             perm_to_delete.set(None);
+            refresh.emit(());
         })
     };
 
     let on_close_modal = {
         let on_close_all = on_close_all.clone();
         Callback::from(move |_: MouseEvent| on_close_all.emit(()))
+    };
+
+    let on_confirm_delete = {
+        let perm_to_delete = perm_to_delete.clone();
+        let on_close_all = on_close_all.clone();
+        Callback::from(move |_: MouseEvent| {
+            if let Some(perm) = (*perm_to_delete).as_ref() {
+                let perm_id = perm.id;
+                let on_close_all = on_close_all.clone();
+                wasm_bindgen_futures::spawn_local(async move {
+                    let _ = api_delete(&format!("http://127.0.0.1:8888/permission/{}", perm_id)).await;
+                    on_close_all.emit(());
+                });
+            }
+        })
     };
 
     html! {
@@ -56,33 +118,50 @@ pub fn PermissionsPage() -> Html {
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-800/50">
-                        <PermissionRow
-                            id={1}
-                            name="manage_users"
-                            desc="Permission to manage users"
-                            groups=1
-                            users=1
-                            on_edit={let s = perm_to_edit.clone(); Callback::from(move |p| s.set(Some(p)))}
-                            on_delete={let s = perm_to_delete.clone(); Callback::from(move |p| s.set(Some(p)))}
-                        />
-                        <PermissionRow
-                            id={2}
-                            name="view_reports"
-                            desc="Permission to view reports"
-                            groups=2
-                            users=1
-                            on_edit={let s = perm_to_edit.clone(); Callback::from(move |p| s.set(Some(p)))}
-                            on_delete={let s = perm_to_delete.clone(); Callback::from(move |p| s.set(Some(p)))}
-                        />
-                        <PermissionRow
-                            id={3}
-                            name="edit_settings"
-                            desc="Permission to edit settings"
-                            groups=1
-                            users=1
-                            on_edit={let s = perm_to_edit.clone(); Callback::from(move |p| s.set(Some(p)))}
-                            on_delete={let s = perm_to_delete.clone(); Callback::from(move |p| s.set(Some(p)))}
-                        />
+                        {
+                            if *loading {
+                                html! {
+                                    <tr>
+                                        <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                                            {"Loading permissions..."}
+                                        </td>
+                                    </tr>
+                                }
+                            } else if permissions.is_empty() {
+                                html! {
+                                    <tr>
+                                        <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                                            {"No permissions found. Create one to get started."}
+                                        </td>
+                                    </tr>
+                                }
+                            } else {
+                                html! {
+                                    <>
+                                        { for (*permissions).iter().map(|perm| {
+                                            html! {
+                                                <PermissionRow
+                                                    key={perm.id}
+                                                    id={perm.id}
+                                                    name={perm.name.clone()}
+                                                    desc={perm.description.clone()}
+                                                    groups=0
+                                                    users=0
+                                                    on_edit={
+                                                        let s = perm_to_edit.clone();
+                                                        Callback::from(move |p| s.set(Some(p)))
+                                                    }
+                                                    on_delete={
+                                                        let s = perm_to_delete.clone();
+                                                        Callback::from(move |p| s.set(Some(p)))
+                                                    }
+                                                />
+                                            }
+                                        })}
+                                    </>
+                                }
+                            }
+                        }
                     </tbody>
                 </table>
             </div>
@@ -118,9 +197,10 @@ pub fn PermissionsPage() -> Html {
             if let Some(perm) = &*perm_to_delete {
                 <Modal title="Confirm Deletion" on_close={on_close_modal.clone()}>
                     <DeleteConfirm
-                        email={perm.name.clone()}
+                        name={perm.name.clone()}
+                        entity_type="Permission"
                         on_cancel={on_close_modal.clone()}
-                        on_confirm={on_close_modal.clone()}
+                        on_confirm={on_confirm_delete.clone()}
                     />
                 </Modal>
             }
@@ -151,6 +231,8 @@ fn PermissionRow(props: &PermRowProps) -> Html {
                 id,
                 name: name.clone(),
                 description: desc.clone(),
+                realm_id: -1,
+                created_by: None,
             });
         })
     };
@@ -165,6 +247,8 @@ fn PermissionRow(props: &PermRowProps) -> Html {
                 id,
                 name: name.clone(),
                 description: desc.clone(),
+                realm_id: -1,
+                created_by: None,
             });
         })
     };

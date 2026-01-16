@@ -1,16 +1,16 @@
 mod generator;
+pub mod groups;
 mod login;
 mod not_found;
+pub mod permissions;
 mod settings;
 mod start;
 pub mod users;
-pub mod groups;
-pub mod permissions;
 
+pub use groups::GroupsPage;
 pub use login::LoginPage;
 pub use not_found::NotFoundPage;
+pub use permissions::PermissionsPage;
 pub use settings::SettingsPage;
 pub use start::StartPage;
 pub use users::UsersPage;
-pub use groups::GroupsPage;
-pub use permissions::PermissionsPage;
