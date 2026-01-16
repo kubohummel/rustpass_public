@@ -1,4 +1,4 @@
-use axum::response::IntoResponse;
+use axum::response::{IntoResponse, Response};
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -30,7 +30,7 @@ pub struct RefreshRequest {
 }
 
 impl IntoResponse for AuthResult {
-    fn into_response(self) -> axum::response::Response {
+    fn into_response(self) -> Response {
         axum::Json(self).into_response()
     }
 }

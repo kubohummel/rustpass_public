@@ -1,5 +1,5 @@
 use crate::domain::models::user::User;
-use crate::infrastructure::dtos::create_user_dto::CreateUserDto;
+use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 use tokio_postgres::{Error, Row};
 
 pub async fn get_user(id: i64, client: &tokio_postgres::Client) -> Result<Option<User>, Error> {
@@ -106,6 +106,24 @@ pub async fn get_user_by_username(
             "SELECT id, realm_id, role_id, username, email, password_hash, first_name, last_name, created_at, created_by \
              FROM \"user\" WHERE username = $1",
             &[&username],
+        )
+        .await?;
+
+    match row {
+        Some(row) => Ok(Some(try_from_row(&row)?)),
+        None => Ok(None),
+    }
+}
+
+pub async fn get_user_by_email(
+    email: &str,
+    client: &tokio_postgres::Client,
+) -> Result<Option<User>, Error> {
+    let row = client
+        .query_opt(
+            "SELECT id, realm_id, role_id, username, email, password_hash, first_name, last_name, created_at, created_by \
+             FROM \"user\" WHERE email = $1 AND delete_flag = false",
+            &[&email],
         )
         .await?;
 

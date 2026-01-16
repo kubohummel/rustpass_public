@@ -1,10 +1,10 @@
-use crate::api::models::auth::{AuthResult, LoginRequest};
+use crate::api::models::auth::{LoginRequest, LoginResult};
 use crate::api::models::session::SessionValue;
 use crate::app_state::AppState;
-use crate::domain::auth::jwt::create_jwt::create_jwt;
+use crate::domain::auth::create_jwt::create_jwt;
 use crate::domain::auth::refresh_token::{hash_refresh_token, new_refresh_token};
 use crate::domain::auth::verify_user::verify_user_password;
-use crate::domain::errors::auth_error::AuthError;
+use crate::domain::errors::login_error::LoginError;
 use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use crate::infrastructure::repositories::user::get_user_by_username;
 use redis::AsyncCommands;
@@ -42,20 +42,21 @@ pub async fn login_user(
         created_at,
     };
 
-    let rt_key = format!("rt:{}", refresh_hash);
-    let session_key = format!("sid:{}", sid);
-
     let session_json = serde_json::to_string(&session)?;
 
     let _: () = conn
         .set_ex(
-            session_key.clone(),
+            redis_constants::session_key(&sid),
             session_json,
             state.cfg.refresh_token_expiry_seconds,
         )
         .await?;
     let _: () = conn
-        .set_ex(rt_key, session_key, state.cfg.refresh_token_expiry_seconds)
+        .set_ex(
+            redis_constants::refresh_token_key(&refresh_hash),
+            sid.to_string(),
+            state.cfg.refresh_token_expiry_seconds,
+        )
         .await?;
 
     let jwt = create_jwt(

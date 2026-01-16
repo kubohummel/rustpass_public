@@ -20,11 +20,12 @@ use crate::api::handlers::user::create_user_handler::create_user_handler;
 use crate::api::handlers::user::delete_user_handler::delete_user_handler;
 use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler;
+use crate::api::handlers::user::invite_user_handler::invite_user_handler;
 use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
 use crate::domain::auth::authentication::AuthenticatedUser;
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
-use crate::services::mail_service::send_token_email;
+use crate::services::mail_service;
 use axum::extract::State;
 use axum::middleware::from_extractor_with_state;
 use axum::routing::{delete, post, put};
@@ -48,7 +49,8 @@ pub fn create_router(app_state: AppState) -> Router {
         .route("/realm/{realm_id}", get(get_users_by_realm_handler))
         .route("/create", post(create_user_handler))
         .route("/{user_id}", put(update_user_handler))
-        .route("/{user_id}", delete(delete_user_handler));
+        .route("/{user_id}", delete(delete_user_handler))
+        .route("/invite", post(invite_user_handler));
 
     let realm_routes = Router::new()
         .route("/{realm_id}", get(get_realm_by_id_handler))
@@ -109,5 +111,5 @@ async fn mail_handler(
     State(state): State<AppState>,
     Json(body): Json<SendEmailDto>,
 ) -> Result<(), ApiError> {
-    send_token_email(state, &body.to, &body.token).await
+    mail_service::send_invite(&state, &body.to, &body.token).await
 }
