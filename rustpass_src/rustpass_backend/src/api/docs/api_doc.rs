@@ -10,7 +10,8 @@ use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermis
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
 use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 
-use utoipa::OpenApi;
+use utoipa::{Modify, OpenApi};
+use utoipa::openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme};
 
 #[derive(OpenApi)]
 #[openapi(
@@ -63,6 +64,24 @@ use utoipa::OpenApi;
         (name = "realm", description = "realm controller"),
         (name = "group", description = "group controller"),
         (name = "permission", description = "permission controller"),
-    )
+    ),
+    modifiers(&SecurityAddon)
 )]
 pub struct ApiDoc;
+
+struct SecurityAddon;
+
+impl Modify for SecurityAddon {
+    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
+        let components = openapi.components.as_mut().unwrap();
+        components.add_security_scheme(
+            "bearer_auth",
+            SecurityScheme::Http(
+                HttpBuilder::new()
+                    .scheme(HttpAuthScheme::Bearer)
+                    .bearer_format("JWT")
+                    .build(),
+            ),
+        );
+    }
+}

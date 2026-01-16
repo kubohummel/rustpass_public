@@ -21,7 +21,10 @@ use uuid::Uuid;
         (status = 409, description = "User already exists", body = ApiError),
         (status = 500, description = "Internal Server Error", body = ApiError),
     ),
-    tag = "user"
+    tag = "user",
+    security(
+        ("bearer_auth" = [])
+    )
 )]
 #[debug_handler]
 pub async fn invite_user_handler(
