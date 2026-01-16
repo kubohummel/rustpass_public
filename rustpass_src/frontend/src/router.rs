@@ -8,6 +8,9 @@ pub enum Route {
     #[at("/")]
     Start,
 
+    #[at("/login")]
+    Login,
+
     #[at("/settings")]
     Settings,
 
@@ -28,6 +31,7 @@ pub enum Route {
 pub fn switch(route: Route) -> Html {
     match route {
         Route::Start => html! { <pages::StartPage /> },
+        Route::Login => html! { <pages::LoginPage /> },
         Route::Settings => html! { <pages::SettingsPage /> },
         Route::Users => html! { <pages::UsersPage current_admin_id={-1} /> },
         Route::Groups => html! { <pages::GroupsPage /> },
