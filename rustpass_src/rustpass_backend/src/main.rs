@@ -3,7 +3,6 @@ mod app_config;
 mod app_state;
 mod domain;
 mod infrastructure;
-mod services;
 
 use deadpool_postgres::{Config, Runtime};
 use lettre::transport::smtp::authentication::Credentials;

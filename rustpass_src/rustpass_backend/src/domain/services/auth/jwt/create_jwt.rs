@@ -1,5 +1,5 @@
 use crate::domain::models::claim::Claims;
-use chrono::{Duration, Utc};
+use chrono::Utc;
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use uuid::Uuid;
 

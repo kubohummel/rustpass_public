@@ -10,7 +10,7 @@ use std::sync::Arc;
     path = "/realm/{realm_id}",
     params(("realm_id" = i64, Path, description = "The ID of the realm to delete", example = 1)),
     responses(
-        (status = 204, description = "Realm deleted successfully with all users, permissions and groups"),
+        (status = 204, description = "Realm deleted successfully with all user, permissions and group"),
         (status = 404, description = "Realm not found")
     ),
     tag = "realm"

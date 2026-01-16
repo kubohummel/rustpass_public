@@ -1,12 +1,15 @@
-use crate::api::models::auth::{AuthResult, RefreshRequest};
+use crate::api::models::auth::auth::{AuthResult, RefreshRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
-use crate::domain::auth::jwt::create_jwt::create_jwt;
-use crate::domain::auth::refresh_token::{hash_refresh_token, new_refresh_token};
 use crate::domain::errors::auth_error::AuthError;
+use crate::domain::services::auth::jwt::create_jwt::create_jwt;
+use crate::domain::services::auth::refresh_token::{hash_refresh_token, new_refresh_token};
+use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::repositories::permission::get_all_user_permissions;
-use redis::AsyncCommands;
+use redis::AsyncTypedCommands;
+use std::str::FromStr;
 use std::sync::Arc;
+use uuid::Uuid;
 
 pub async fn refresh_user(
     state: Arc<AppState>,
@@ -16,55 +19,51 @@ pub async fn refresh_user(
     let raw = refresh_request.refresh_token;
     let refresh_hash = hash_refresh_token(&raw);
 
-    let mut conn = state
+    let mut redis_conn = state
         .redis_client
         .get_multiplexed_async_connection()
         .await?;
 
-    let rt_key_old = format!("rt:{}", refresh_hash);
+    let session_key = redis_conn
+        .get(redis_keys::refresh_token_key(&refresh_hash))
+        .await?
+        .ok_or(AuthError::WrongCredentials)?;
 
-    let session_key: Option<String> = conn.get(&rt_key_old).await?;
-
-    if session_key.is_none() {
-        //todo chek if this is the right error to return
-        return Err(AuthError::WrongCredentials);
-    }
-    let session_key = session_key.unwrap();
-
-    let session_json: Option<String> = conn.get(&session_key).await?;
-    if session_json.is_none() {
-        // Session missing/expired
-        let _: () = conn.del(&rt_key_old).await?;
-        return Err(AuthError::WrongCredentials);
-    }
+    let session_json = redis_conn
+        .get(&session_key)
+        .await?
+        .ok_or(AuthError::WrongCredentials)?;
 
     let mut session: SessionValue =
-        serde_json::from_str(&session_json.unwrap()).map_err(|e| AuthError::SerdeError(e))?;
+        serde_json::from_str(&session_json).map_err(AuthError::SerdeError)?;
 
     // rotate refresh token
     let new_raw = new_refresh_token();
-    let new_hash = hash_refresh_token(&new_raw);
+    let new_refresh_hash = hash_refresh_token(&new_raw);
 
-    session.refresh_hash = new_hash.clone();
+    session.refresh_hash = new_refresh_hash.clone();
 
     let session_json_new = serde_json::to_string(&session)?;
-    let rt_key_new = format!("rt:{}", new_hash);
 
-    let _: () = conn
+    let session_uuid = Uuid::from_str(&session_key).map_err(|_| AuthError::WrongCredentials)?;
+
+    let _: () = redis_conn
         .set_ex(
-            session_key.clone(), // todo do i have to clone this?
+            redis_keys::session_key(&session_uuid),
             session_json_new,
             state.cfg.refresh_token_expiry_seconds,
         )
         .await?;
-    let _: () = conn
+    let _: () = redis_conn
         .set_ex(
-            rt_key_new,
+            redis_keys::refresh_token_key(&new_refresh_hash),
             &session_key, //todo why am i not sending &session_key here
             state.cfg.refresh_token_expiry_seconds,
         )
         .await?;
-    let _: () = conn.del(&rt_key_old).await?;
+    redis_conn
+        .del(redis_keys::refresh_token_key(&refresh_hash))
+        .await?;
 
     // new jwt
     let client = state.pool.get().await?;

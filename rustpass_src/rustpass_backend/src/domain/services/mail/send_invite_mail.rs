@@ -3,7 +3,11 @@ use crate::app_state::AppState;
 use lettre::{AsyncTransport, Message};
 use uuid::Uuid;
 
-pub async fn send_invite(state: &AppState, to_email: &str, token: &Uuid) -> Result<(), ApiError> {
+pub async fn send_invite_mail(
+    state: &AppState,
+    to_email: &str,
+    token: &Uuid,
+) -> Result<(), ApiError> {
     let from = state.cfg.mail.account.parse()?;
 
     let to = to_email.parse()?;

@@ -1,12 +1,13 @@
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::redis::invite::RedisInvite;
 use crate::app_state::AppState;
-use crate::domain::constants::redis_constants;
+use crate::domain::services::mail::send_invite_mail;
+use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::dtos::user::invite_user_dto::InviteUserDto;
 use crate::infrastructure::repositories::user::get_user_by_email;
-use crate::services::mail_service;
 use axum::Json;
 use axum::extract::State;
+use axum_macros::debug_handler;
 use redis::AsyncTypedCommands;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -21,15 +22,19 @@ use uuid::Uuid;
         (status = 409, description = "User already exists", body = ApiError),
         (status = 500, description = "Internal Server Error", body = ApiError),
     ),
-    tag = "user"
+    tag = "user",
+    security(
+        ("bearer_auth" = [])
+    )
 )]
+#[debug_handler]
 pub async fn invite_user_handler(
     State(state): State<Arc<AppState>>,
-    Json(user): Json<InviteUserDto>,
+    Json(data): Json<InviteUserDto>,
 ) -> Result<(), ApiError> {
     let client = state.pool.get().await?;
 
-    let existing_user = get_user_by_email(&user.email, &client).await?;
+    let existing_user = get_user_by_email(&data.email, &client).await?;
     if existing_user.is_some() {
         return Err(ApiError::UserAlreadyExists);
     }
@@ -42,19 +47,21 @@ pub async fn invite_user_handler(
         .await?;
 
     let redis_invite_dto = RedisInvite {
-        email: user.email.clone(),
-        realm_id: user.realm_id,
+        email: data.email.clone(),
+        realm_id: data.realm_id,
         token: invite_code.to_string(),
+        role_id: data.role,
+        invited_by: data.user_id,
     };
 
     let _: () = redis
         .set_ex(
-            redis_constants::invite_key(&invite_code),
+            redis_keys::invite_key(&invite_code),
             serde_json::to_string(&redis_invite_dto)?,
             60 * 60 * 24 * 7, // 7 days expiration
         )
         .await?;
 
-    mail_service::send_invite(&state, &user.email, &invite_code).await?;
+    send_invite_mail::send_invite_mail(&state, &data.email, &invite_code).await?;
     Ok(())
 }

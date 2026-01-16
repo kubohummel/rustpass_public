@@ -1,4 +1,3 @@
-use crate::app_state::AppState;
 use crate::domain::errors::auth_error::AuthError;
 use crate::domain::models::claim::Claims;
 use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode};
