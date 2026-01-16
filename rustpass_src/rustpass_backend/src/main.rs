@@ -9,6 +9,7 @@ use deadpool_postgres::{Config, Runtime};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, Tokio1Executor};
 use std::net::SocketAddr;
+use std::sync::Arc;
 use tokio::task;
 use tokio_postgres::NoTls;
 
@@ -37,12 +38,12 @@ async fn main() {
         .create_pool(Some(Runtime::Tokio1), NoTls)
         .expect("failed to create Postgres pool");
 
-    let state = app_state::AppState {
+    let state = Arc::new(app_state::AppState {
         pool,
         redis_client: client,
         mailer,
         cfg: app_cfg.clone(),
-    };
+    });
 
     let app = api::routes::create_router(state);
 

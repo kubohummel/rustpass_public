@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::app_state::AppState;
 use crate::domain::models::permission::Permission;
@@ -21,7 +22,7 @@ use axum_macros::debug_handler;
 #[debug_handler]
 pub async fn get_permissions_by_realm_handler(
     Path(realm_id): Path<i64>,
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
 ) -> Result<Json<Vec<Permission>>, ApiError> {
     let client = state.pool.get().await?;
 

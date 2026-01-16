@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use crate::api::models::auth::{AuthResult, LoginRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
@@ -13,7 +14,7 @@ use uuid::Uuid;
 
 pub async fn login_user(
     login_info: LoginRequest,
-    state: AppState,
+    state: Arc<AppState>,
 ) -> Result<AuthResult, AuthError> {
     let client = state.pool.get().await?;
     let user = get_user_by_username(&login_info.username, &client).await?;
@@ -61,7 +62,7 @@ pub async fn login_user(
         .await?;
 
     let jwt = create_jwt(
-        &state.cfg.jwt_secret.into_bytes(),
+        &state.cfg.jwt_secret.clone().into_bytes(),
         &user.id.to_string(),
         &sid.to_string(),
         "rustpass_audience",

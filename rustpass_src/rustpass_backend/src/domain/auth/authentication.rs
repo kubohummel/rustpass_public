@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use crate::app_state::AppState;
 use crate::domain::auth::jwt::validate_jwt::validate_jwt;
 use crate::domain::errors::auth_error::AuthError;
@@ -7,12 +8,12 @@ pub struct AuthenticatedUser {
     pub id: String,
 }
 
-impl FromRequestParts<AppState> for AuthenticatedUser {
+impl FromRequestParts< Arc<AppState>> for AuthenticatedUser {
     type Rejection = AuthError;
 
     async fn from_request_parts(
         parts: &mut Parts,
-        state: &AppState,
+        state: &Arc<AppState>,
     ) -> Result<Self, Self::Rejection> {
         let token = parts
             .headers

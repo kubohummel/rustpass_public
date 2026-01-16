@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use axum::{Json, extract::State};
 use axum_macros::debug_handler;
 
@@ -20,7 +21,7 @@ use crate::{api::models::auth::LoginRequest, app_state::AppState};
 )]
 #[debug_handler]
 pub async fn login_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Json(payload): Json<LoginRequest>,
 ) -> Result<AuthResult, ApiError> {
     Ok(login_user(payload, state).await?)

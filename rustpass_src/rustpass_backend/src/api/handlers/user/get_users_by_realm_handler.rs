@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::user::User;
 use crate::app_state::AppState;
@@ -18,7 +19,7 @@ use axum_macros::debug_handler;
 #[debug_handler]
 pub async fn get_users_by_realm_handler(
     Path(realm_id): Path<i64>,
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
 ) -> Result<Json<Vec<User>>, ApiError> {
     let client = state.pool.get().await?;
 

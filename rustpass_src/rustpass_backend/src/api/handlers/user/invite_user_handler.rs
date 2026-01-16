@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::redis::invite::RedisInvite;
 use crate::app_state::AppState;
@@ -23,7 +24,7 @@ use uuid::Uuid;
     tag = "user"
 )]
 pub async fn invite_user_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Json(user): Json<InviteUserDto>,
 ) -> Result<(), ApiError> {
     let client = state.pool.get().await?;

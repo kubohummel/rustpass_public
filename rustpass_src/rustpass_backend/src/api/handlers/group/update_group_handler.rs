@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::group::Group;
 use crate::app_state::AppState;
@@ -20,7 +21,7 @@ use axum_macros::debug_handler;
 )]
 #[debug_handler]
 pub async fn update_group_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Path(group_id): Path<i64>,
     Json(group_update_dto): Json<CreateGroupDto>,
 ) -> Result<Json<Group>, ApiError> {

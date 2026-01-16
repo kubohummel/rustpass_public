@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use crate::api::models::auth::{AuthResult, RefreshRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
@@ -8,7 +9,7 @@ use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use redis::AsyncCommands;
 
 pub async fn refresh_user(
-    state: AppState,
+    state: Arc<AppState>,
     refresh_request: RefreshRequest,
 ) -> Result<AuthResult, AuthError> {
     //todo check if the result will be LoginResult

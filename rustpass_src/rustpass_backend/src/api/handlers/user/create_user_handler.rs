@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::user::User;
 use crate::app_state::AppState;
@@ -19,7 +20,7 @@ use axum_macros::debug_handler;
 )]
 #[debug_handler]
 pub async fn create_user_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Json(user_create_dto): Json<CreateUserDto>,
 ) -> Result<Json<User>, ApiError> {
     let client = state.pool.get().await?;

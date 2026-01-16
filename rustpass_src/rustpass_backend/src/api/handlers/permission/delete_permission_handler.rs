@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::app_state::AppState;
 use crate::infrastructure::repositories::permission::delete_permission;
@@ -19,7 +20,7 @@ use axum_macros::debug_handler;
 )]
 #[debug_handler]
 pub async fn delete_permission_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Path(permission_id): Path<i64>,
 ) -> Result<StatusCode, ApiError> {
     let client = state.pool.get().await?;
