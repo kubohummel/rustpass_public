@@ -1,4 +1,5 @@
 use crate::domain::models::claim::Claims;
+use chrono::{Duration, Utc};
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use uuid::Uuid;
 
@@ -11,7 +12,7 @@ pub fn create_jwt(
     issuer: &str,
     refresh_secs: u64,
 ) -> Result<String, jsonwebtoken::errors::Error> {
-    let iat = chrono::Utc::now().timestamp() as u64;
+    let iat = Utc::now().timestamp() as u64;
     let exp = iat + refresh_secs;
     let claims = Claims {
         iss: issuer.to_string(),

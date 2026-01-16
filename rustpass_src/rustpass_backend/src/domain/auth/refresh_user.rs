@@ -1,0 +1,93 @@
+use crate::api::models::auth::{AuthResult, RefreshRequest};
+use crate::api::models::redis::session::SessionValue;
+use crate::app_state::AppState;
+use crate::domain::auth::jwt::create_jwt::create_jwt;
+use crate::domain::auth::refresh_token::{hash_refresh_token, new_refresh_token};
+use crate::domain::errors::auth_error::AuthError;
+use crate::infrastructure::repositories::permission::get_all_user_permissions;
+use redis::AsyncCommands;
+use std::sync::Arc;
+
+pub async fn refresh_user(
+    state: Arc<AppState>,
+    refresh_request: RefreshRequest,
+) -> Result<AuthResult, AuthError> {
+    //todo check if the result will be LoginResult
+    let raw = refresh_request.refresh_token;
+    let refresh_hash = hash_refresh_token(&raw);
+
+    let mut conn = state
+        .redis_client
+        .get_multiplexed_async_connection()
+        .await?;
+
+    let rt_key_old = format!("rt:{}", refresh_hash);
+
+    let session_key: Option<String> = conn.get(&rt_key_old).await?;
+
+    if session_key.is_none() {
+        //todo chek if this is the right error to return
+        return Err(AuthError::WrongCredentials);
+    }
+    let session_key = session_key.unwrap();
+
+    let session_json: Option<String> = conn.get(&session_key).await?;
+    if session_json.is_none() {
+        // Session missing/expired
+        let _: () = conn.del(&rt_key_old).await?;
+        return Err(AuthError::WrongCredentials);
+    }
+
+    let mut session: SessionValue =
+        serde_json::from_str(&session_json.unwrap()).map_err(|e| AuthError::SerdeError(e))?;
+
+    // rotate refresh token
+    let new_raw = new_refresh_token();
+    let new_hash = hash_refresh_token(&new_raw);
+
+    session.refresh_hash = new_hash.clone();
+
+    let session_json_new = serde_json::to_string(&session)?;
+    let rt_key_new = format!("rt:{}", new_hash);
+
+    let _: () = conn
+        .set_ex(
+            session_key.clone(), // todo do i have to clone this?
+            session_json_new,
+            state.cfg.refresh_token_expiry_seconds,
+        )
+        .await?;
+    let _: () = conn
+        .set_ex(
+            rt_key_new,
+            &session_key, //todo why am i not sending &session_key here
+            state.cfg.refresh_token_expiry_seconds,
+        )
+        .await?;
+    let _: () = conn.del(&rt_key_old).await?;
+
+    // new jwt
+    let client = state.pool.get().await?;
+    let user_id_i64: i64 = session.user_id.parse().unwrap_or_default();
+    let permissions = get_all_user_permissions(client, user_id_i64)
+        .await?
+        .iter()
+        .map(|p| p.name.clone())
+        .collect::<Vec<String>>();
+
+    let jwt = create_jwt(
+        &state.cfg.jwt_secret.clone().into_bytes(),
+        &session.user_id,
+        &session_key.replace("sid:", ""),
+        "rustpass_audience",
+        permissions,
+        "rustpass_issuer",
+        state.cfg.jwt_expiry_seconds,
+    )?;
+
+    Ok(AuthResult {
+        token: jwt,
+        refresh_token: new_raw,
+        ttl: state.cfg.jwt_expiry_seconds,
+    })
+}

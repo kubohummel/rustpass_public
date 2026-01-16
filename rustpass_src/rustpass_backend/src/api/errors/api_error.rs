@@ -1,4 +1,4 @@
-use crate::domain::errors::login_error::LoginError;
+use crate::domain::errors::auth_error::AuthError;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -34,7 +34,7 @@ pub enum ApiError {
 
     #[error("Login error: {0}")]
     #[schema(value_type = String)]
-    LoginError(#[from] LoginError),
+    LoginError(#[from] AuthError),
 
     #[error("User already exists")]
     UserAlreadyExists,

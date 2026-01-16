@@ -4,6 +4,7 @@ use crate::infrastructure::repositories::permission::delete_permission;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum_macros::debug_handler;
+use std::sync::Arc;
 
 #[utoipa::path(
     delete,
@@ -19,7 +20,7 @@ use axum_macros::debug_handler;
 )]
 #[debug_handler]
 pub async fn delete_permission_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Path(permission_id): Path<i64>,
 ) -> Result<StatusCode, ApiError> {
     let client = state.pool.get().await?;

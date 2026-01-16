@@ -4,6 +4,7 @@ use crate::app_state::AppState;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
+use std::sync::Arc;
 
 #[utoipa::path(
     get,
@@ -17,7 +18,7 @@ use axum_macros::debug_handler;
 )]
 #[debug_handler]
 pub async fn get_realm_by_id_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Path(realm_id): Path<i64>,
 ) -> Result<Json<Realm>, ApiError> {
     let client = state.pool.get().await?;

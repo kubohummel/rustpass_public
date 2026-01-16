@@ -8,6 +8,7 @@ use crate::services::mail_service;
 use axum::Json;
 use axum::extract::State;
 use redis::AsyncTypedCommands;
+use std::sync::Arc;
 use uuid::Uuid;
 
 #[utoipa::path(
@@ -23,7 +24,7 @@ use uuid::Uuid;
     tag = "user"
 )]
 pub async fn invite_user_handler(
-    State(state): State<AppState>,
+    State(state): State<Arc<AppState>>,
     Json(user): Json<InviteUserDto>,
 ) -> Result<(), ApiError> {
     let client = state.pool.get().await?;

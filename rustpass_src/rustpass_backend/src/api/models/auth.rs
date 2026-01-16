@@ -12,7 +12,7 @@ pub struct LoginRequest {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, ToSchema)]
-pub struct LoginResult {
+pub struct AuthResult {
     #[schema(example = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")]
     pub token: String,
 
@@ -23,7 +23,13 @@ pub struct LoginResult {
     pub ttl: u64,
 }
 
-impl IntoResponse for LoginResult {
+#[derive(Debug, Clone, serde::Deserialize, ToSchema)]
+pub struct RefreshRequest {
+    #[schema(example = "dGhpcy1pcz1hLXJlZnJlc2gtdG9rZW4tZXhhbXBsZQ==")]
+    pub refresh_token: String,
+}
+
+impl IntoResponse for AuthResult {
     fn into_response(self) -> Response {
         axum::Json(self).into_response()
     }
