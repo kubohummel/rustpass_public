@@ -31,10 +31,10 @@ pub async fn register_user(
         email: registration.email,
         role_id: registration.role_id,
         created_by: Some(registration.invited_by),
-        username: user_data.username,
+        username: registration.username,
         password_hash: hash_password(&user_data.password)?,
-        first_name: user_data.first_name,
-        last_name: user_data.last_name,
+        first_name: registration.first_name,
+        last_name: registration.last_name,
     };
 
     let client = state.pool.get().await?;
