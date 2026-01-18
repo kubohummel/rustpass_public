@@ -23,6 +23,9 @@ pub enum Route {
     #[at("/permissions")]
     Permissions,
 
+    #[at("/register/:token")]
+    Register { token: String },
+
     #[not_found]
     #[at("/404")]
     NotFound,
@@ -36,6 +39,7 @@ pub fn switch(route: Route) -> Html {
         Route::Users => html! { <pages::UsersPage current_admin_id={-1} /> },
         Route::Groups => html! { <pages::GroupsPage /> },
         Route::Permissions => html! { <pages::PermissionsPage /> },
+        Route::Register { token } => html! { <pages::RegisterPage token={token} /> },
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }
 }

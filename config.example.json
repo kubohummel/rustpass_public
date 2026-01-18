@@ -1,5 +1,5 @@
 {
-  "database" : {
+  "database": {
     "host": "localhost",
     "port": 5432,
     "user": "postgres",
@@ -10,7 +10,12 @@
   "app": {
     "host": "127.0.0.1:8888",
     "port": 8888,
-    "addr": [127, 0, 0, 1]
+    "addr": [
+      127,
+      0,
+      0,
+      1
+    ]
   },
   "mail": {
     "smtp_server": "smtp.gmail.com",
@@ -22,5 +27,6 @@
   },
   "jwt_secret": "your_jwt_secret_key_here",
   "jwt_expiry_seconds": 3600,
-  "refresh_token_expiry_seconds": 86400
+  "refresh_token_expiry_seconds": 86400,
+  "frontend_url": "http://localhost:8080"
 }
