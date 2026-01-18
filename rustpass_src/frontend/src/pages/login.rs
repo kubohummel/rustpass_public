@@ -99,7 +99,6 @@ pub fn LoginPage() -> Html {
                                     refresh_token,
                                     ..
                                 }) => {
-                                    web_sys::console::log_1(&"Login success".into());
                                     // Store token in local storage
                                     if let Some(window) = web_sys::window()
                                         && let Ok(Some(storage)) = window.local_storage()
