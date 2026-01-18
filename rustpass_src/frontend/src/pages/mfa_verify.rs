@@ -177,14 +177,6 @@ pub fn MfaVerifyPage(props: &MfaVerifyProps) -> Html {
 
                 <div class="mt-6 text-center text-sm text-gray-500">
                     <p>{"Didn't receive the code?"}</p>
-                    <button
-                        class="text-blue-400 hover:text-blue-300 mt-1 transition-colors"
-                        onclick={Callback::from(|_| {
-                            // Implement resend functionality if needed
-                        })}
-                    >
-                        {"Resend code"}
-                    </button>
                 </div>
             </div>
         </div>
