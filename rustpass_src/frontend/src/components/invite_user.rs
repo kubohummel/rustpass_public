@@ -1,5 +1,4 @@
 use crate::{models::user::InviteUserDto, utils::api::api_post};
-use gloo_net::http::Request;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
@@ -73,10 +72,10 @@ pub fn UserInviteForm(props: &UserInviteFormProps) -> Html {
                 let resp = api_post("http://127.0.0.1:8888/user/invite", &dto).await;
 
                 is_loading.set(false);
-                if let Ok(r) = resp {
-                    if r.ok() {
-                        on_success.emit(());
-                    }
+                if let Ok(r) = resp
+                    && r.ok()
+                {
+                    on_success.emit(());
                 }
             });
         })

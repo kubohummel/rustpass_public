@@ -28,7 +28,11 @@ pub fn StartPage() -> Html {
 }
 
 #[derive(Properties, PartialEq)]
-struct StatProps { title: String, value: String, delta: String }
+struct StatProps {
+    title: String,
+    value: String,
+    delta: String,
+}
 
 #[component]
 fn StatCard(props: &StatProps) -> Html {

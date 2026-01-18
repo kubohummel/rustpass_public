@@ -50,8 +50,7 @@ async fn main() {
         cfg: app_cfg.clone(),
     });
 
-    let app = api::routes::create_router(state)
-        .layer(cors);
+    let app = api::routes::create_router(state).layer(cors);
 
     let listener = tokio::net::TcpListener::bind(app_cfg.app.host)
         .await

@@ -1,7 +1,7 @@
-use yew::prelude::*;
-use serde::{Deserialize, Serialize};
 use crate::components::{DeleteConfirm, GroupForm, Modal};
-use crate::utils::api::{api_get, api_delete};
+use crate::utils::api::{api_delete, api_get};
+use serde::{Deserialize, Serialize};
+use yew::prelude::*;
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct GroupData {
@@ -14,7 +14,7 @@ struct GroupData {
 
 #[component]
 pub fn GroupsPage() -> Html {
-    let groups = use_state(|| Vec::<GroupData>::new());
+    let groups = use_state(Vec::<GroupData>::new);
     let loading = use_state(|| true);
     let is_create_open = use_state(|| false);
     let group_to_edit = use_state(|| None::<GroupData>);
@@ -26,12 +26,10 @@ pub fn GroupsPage() -> Html {
         let loading = loading.clone();
         use_effect_with((), move |_| {
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/group/realm/-1").await {
-                    if response.ok() {
-                        if let Ok(data) = response.json::<Vec<GroupData>>().await {
-                            groups.set(data);
-                        }
-                    }
+                if let Ok(response) = api_get("http://127.0.0.1:8888/group/realm/-1").await
+                    && let Ok(data) = response.json::<Vec<GroupData>>().await
+                {
+                    groups.set(data);
                 }
                 loading.set(false);
             });
@@ -47,12 +45,10 @@ pub fn GroupsPage() -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/group/realm/-1").await {
-                    if response.ok() {
-                        if let Ok(data) = response.json::<Vec<GroupData>>().await {
-                            groups.set(data);
-                        }
-                    }
+                if let Ok(response) = api_get("http://127.0.0.1:8888/group/realm/-1").await
+                    && let Ok(data) = response.json::<Vec<GroupData>>().await
+                {
+                    groups.set(data);
                 }
                 loading.set(false);
             });

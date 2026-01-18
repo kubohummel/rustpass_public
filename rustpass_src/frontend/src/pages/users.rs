@@ -1,7 +1,7 @@
-use yew::prelude::*;
-use serde::{Deserialize, Serialize};
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
-use crate::utils::api::{api_get, api_delete};
+use crate::utils::api::{api_delete, api_get};
+use serde::{Deserialize, Serialize};
+use yew::prelude::*;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct UsersPageProps {
@@ -21,7 +21,7 @@ struct UserData {
 
 #[component]
 pub fn UsersPage(props: &UsersPageProps) -> Html {
-    let users = use_state(|| Vec::<UserData>::new());
+    let users = use_state(Vec::<UserData>::new);
     let loading = use_state(|| true);
     let is_invite_open = use_state(|| false);
     let user_to_edit = use_state(|| None::<UserRowProps>);
@@ -33,13 +33,12 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
         let loading = loading.clone();
         use_effect_with((), move |_| {
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/user/realm/-1").await {
-                    if response.ok() {
-                        if let Ok(data) = response.json::<Vec<UserData>>().await {
-                            users.set(data);
-                        }
-                    }
+                if let Ok(response) = api_get("http://127.0.0.1:8888/user/realm/-1").await
+                    && let Ok(data) = response.json::<Vec<UserData>>().await
+                {
+                    users.set(data);
                 }
+
                 loading.set(false);
             });
             || ()
@@ -54,13 +53,12 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/user/realm/-1").await {
-                    if response.ok() {
-                        if let Ok(data) = response.json::<Vec<UserData>>().await {
-                            users.set(data);
-                        }
-                    }
+                if let Ok(response) = api_get("http://127.0.0.1:8888/user/realm/-1").await
+                    && let Ok(data) = response.json::<Vec<UserData>>().await
+                {
+                    users.set(data);
                 }
+
                 loading.set(false);
             });
         })
@@ -277,11 +275,17 @@ impl From<i64> for UserRole {
 impl UserRole {
     pub fn to_config(&self) -> (&'static str, &'static str) {
         match self {
-            Self::Superuser => ("SUPERUSER", "text-purple-400 border-purple-900/50 bg-purple-950/30"),
+            Self::Superuser => (
+                "SUPERUSER",
+                "text-purple-400 border-purple-900/50 bg-purple-950/30",
+            ),
             Self::Owner => ("OWNER", "text-red-400 border-red-900/50 bg-red-950/30"),
             Self::Admin => ("ADMIN", "text-blue-400 border-blue-900/50 bg-blue-950/30"),
             Self::User => ("USER", "text-gray-400 border-gray-800 bg-gray-900/30"),
-            Self::Unknown(_) => ("UNKNOWN", "text-yellow-600 border-yellow-900/20 bg-yellow-950/10"),
+            Self::Unknown(_) => (
+                "UNKNOWN",
+                "text-yellow-600 border-yellow-900/20 bg-yellow-950/10",
+            ),
         }
     }
 }

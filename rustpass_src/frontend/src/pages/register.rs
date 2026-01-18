@@ -1,8 +1,8 @@
-use yew::prelude::*;
+use crate::router::Route;
 use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
+use yew::prelude::*;
 use yew_router::prelude::*;
-use crate::router::Route;
 
 #[derive(Properties, PartialEq)]
 pub struct RegisterProps {
@@ -32,8 +32,8 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
     let navigator = use_navigator().unwrap();
     let loading = use_state(|| true);
     let invite_details = use_state(|| None::<InviteDetails>);
-    let password = use_state(|| String::new());
-    let password_confirm = use_state(|| String::new());
+    let password = use_state(String::new);
+    let password_confirm = use_state(String::new);
     let error_message = use_state(|| None::<String>);
     let submitting = use_state(|| false);
 
@@ -45,19 +45,20 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
         let error_message = error_message.clone();
         use_effect_with((), move |_| {
             wasm_bindgen_futures::spawn_local(async move {
-                let response = Request::get(&format!("http://127.0.0.1:8888/user/invite/{}", token))
-                    .send()
-                    .await;
+                let response =
+                    Request::get(&format!("http://127.0.0.1:8888/user/invite/{}", token))
+                        .send()
+                        .await;
 
                 loading.set(false);
 
                 match response {
-                    Ok(resp) if resp.ok() => {
-                        match resp.json::<InviteDetails>().await {
-                            Ok(details) => invite_details.set(Some(details)),
-                            Err(_) => error_message.set(Some("Failed to parse invite details".to_string())),
+                    Ok(resp) if resp.ok() => match resp.json::<InviteDetails>().await {
+                        Ok(details) => invite_details.set(Some(details)),
+                        Err(_) => {
+                            error_message.set(Some("Failed to parse invite details".to_string()))
                         }
-                    }
+                    },
                     _ => error_message.set(Some("Invalid or expired invitation link".to_string())),
                 }
             });
@@ -73,10 +74,10 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
         let submitting = submitting.clone();
         let navigator = navigator.clone();
         let invite_details = invite_details.clone();
-        
+
         Callback::from(move |e: SubmitEvent| {
             e.prevent_default();
-            
+
             if *submitting {
                 return;
             }
@@ -134,7 +135,8 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
                         navigator.push(&Route::Login);
                     }
                     _ => {
-                        error_message.set(Some("Registration failed. Please try again.".to_string()));
+                        error_message
+                            .set(Some("Registration failed. Please try again.".to_string()));
                     }
                 }
             });

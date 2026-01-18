@@ -37,9 +37,7 @@ async fn refresh_token() -> Result<String, String> {
         .map_err(|_| "Failed to parse response".to_string())?;
 
     // Store new tokens
-    if let Some(storage) = web_sys::window()
-        .and_then(|w| w.local_storage().ok().flatten())
-    {
+    if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
         let _ = storage.set_item("auth_token", &auth_result.token);
         let _ = storage.set_item("refresh_token", &auth_result.refresh_token);
     }
@@ -62,13 +60,13 @@ pub async fn api_get(url: &str) -> Result<gloo_net::http::Response, String> {
     // If 401, try to refresh token and retry
     if response.status() == 401 {
         let new_token = refresh_token().await?;
-        
+
         let retry_response = Request::get(url)
             .header("Authorization", &format!("Bearer {}", new_token))
             .send()
             .await
             .map_err(|_| "Failed to send retry request".to_string())?;
-        
+
         return Ok(retry_response);
     }
 
@@ -76,7 +74,10 @@ pub async fn api_get(url: &str) -> Result<gloo_net::http::Response, String> {
 }
 
 #[allow(dead_code)]
-pub async fn api_post(url: &str, body: &impl Serialize) -> Result<gloo_net::http::Response, String> {
+pub async fn api_post(
+    url: &str,
+    body: &impl Serialize,
+) -> Result<gloo_net::http::Response, String> {
     let token = web_sys::window()
         .and_then(|w| w.local_storage().ok().flatten())
         .and_then(|s| s.get_item("auth_token").ok().flatten())
@@ -93,7 +94,7 @@ pub async fn api_post(url: &str, body: &impl Serialize) -> Result<gloo_net::http
     // If 401, try to refresh token and retry
     if response.status() == 401 {
         let new_token = refresh_token().await?;
-        
+
         let retry_response = Request::post(url)
             .header("Authorization", &format!("Bearer {}", new_token))
             .json(body)
@@ -101,7 +102,7 @@ pub async fn api_post(url: &str, body: &impl Serialize) -> Result<gloo_net::http
             .send()
             .await
             .map_err(|_| "Failed to send retry request".to_string())?;
-        
+
         return Ok(retry_response);
     }
 
@@ -126,7 +127,7 @@ pub async fn api_put(url: &str, body: &impl Serialize) -> Result<gloo_net::http:
     // If 401, try to refresh token and retry
     if response.status() == 401 {
         let new_token = refresh_token().await?;
-        
+
         let retry_response = Request::put(url)
             .header("Authorization", &format!("Bearer {}", new_token))
             .json(body)
@@ -134,7 +135,7 @@ pub async fn api_put(url: &str, body: &impl Serialize) -> Result<gloo_net::http:
             .send()
             .await
             .map_err(|_| "Failed to send retry request".to_string())?;
-        
+
         return Ok(retry_response);
     }
 
@@ -157,13 +158,13 @@ pub async fn api_delete(url: &str) -> Result<gloo_net::http::Response, String> {
     // If 401, try to refresh token and retry
     if response.status() == 401 {
         let new_token = refresh_token().await?;
-        
+
         let retry_response = Request::delete(url)
             .header("Authorization", &format!("Bearer {}", new_token))
             .send()
             .await
             .map_err(|_| "Failed to send retry request".to_string())?;
-        
+
         return Ok(retry_response);
     }
 

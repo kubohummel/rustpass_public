@@ -1,7 +1,7 @@
-use yew::prelude::*;
-use web_sys::HtmlInputElement;
-use serde::{Deserialize, Serialize};
 use gloo_net::http::Request;
+use serde::{Deserialize, Serialize};
+use web_sys::HtmlInputElement;
+use yew::prelude::*;
 
 #[derive(Serialize, Deserialize, Clone)]
 struct CreatePermissionDto {
@@ -53,7 +53,9 @@ pub fn PermissionForm(props: &PermissionFormProps) -> Html {
                 .unwrap_or_default();
 
             if name.len() < 3 {
-                error.set(Some("Permission name must be at least 3 characters".to_string()));
+                error.set(Some(
+                    "Permission name must be at least 3 characters".to_string(),
+                ));
                 return;
             }
 

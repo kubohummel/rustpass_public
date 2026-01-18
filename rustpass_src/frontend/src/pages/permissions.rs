@@ -1,7 +1,7 @@
-use yew::prelude::*;
-use serde::{Deserialize, Serialize};
 use crate::components::{DeleteConfirm, Modal, PermissionForm};
-use crate::utils::api::{api_get, api_delete};
+use crate::utils::api::{api_delete, api_get};
+use serde::{Deserialize, Serialize};
+use yew::prelude::*;
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct PermissionData {
@@ -14,7 +14,7 @@ struct PermissionData {
 
 #[component]
 pub fn PermissionsPage() -> Html {
-    let permissions = use_state(|| Vec::<PermissionData>::new());
+    let permissions = use_state(Vec::<PermissionData>::new);
     let loading = use_state(|| true);
     let is_create_open = use_state(|| false);
     let perm_to_edit = use_state(|| None::<PermissionData>);
@@ -26,12 +26,10 @@ pub fn PermissionsPage() -> Html {
         let loading = loading.clone();
         use_effect_with((), move |_| {
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/permission/realm/-1").await {
-                    if response.ok() {
-                        if let Ok(data) = response.json::<Vec<PermissionData>>().await {
-                            permissions.set(data);
-                        }
-                    }
+                if let Ok(response) = api_get("http://127.0.0.1:8888/permission/realm/-1").await
+                    && let Ok(data) = response.json::<Vec<PermissionData>>().await
+                {
+                    permissions.set(data);
                 }
                 loading.set(false);
             });
@@ -47,13 +45,12 @@ pub fn PermissionsPage() -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/permission/realm/-1").await {
-                    if response.ok() {
-                        if let Ok(data) = response.json::<Vec<PermissionData>>().await {
-                            permissions.set(data);
-                        }
-                    }
+                if let Ok(response) = api_get("http://127.0.0.1:8888/permission/realm/-1").await
+                    && let Ok(data) = response.json::<Vec<PermissionData>>().await
+                {
+                    permissions.set(data);
                 }
+
                 loading.set(false);
             });
         })
@@ -85,7 +82,8 @@ pub fn PermissionsPage() -> Html {
                 let perm_id = perm.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let _ = api_delete(&format!("http://127.0.0.1:8888/permission/{}", perm_id)).await;
+                    let _ =
+                        api_delete(&format!("http://127.0.0.1:8888/permission/{}", perm_id)).await;
                     on_close_all.emit(());
                 });
             }

@@ -77,15 +77,12 @@ pub fn LoginPage() -> Html {
                             match resp.json::<LoginResponse>().await {
                                 Ok(login_data) => {
                                     // Store token in local storage
-                                    if let Some(window) = web_sys::window() {
-                                        if let Ok(Some(storage)) = window.local_storage() {
-                                            let _ =
-                                                storage.set_item("auth_token", &login_data.token);
-                                            let _ = storage.set_item(
-                                                "refresh_token",
-                                                &login_data.refresh_token,
-                                            );
-                                        }
+                                    if let Some(window) = web_sys::window()
+                                        && let Ok(Some(storage)) = window.local_storage()
+                                    {
+                                        let _ = storage.set_item("auth_token", &login_data.token);
+                                        let _ = storage
+                                            .set_item("refresh_token", &login_data.refresh_token);
                                     }
                                     // Navigate to start page - auth check will show sidebar
                                     navigator.push(&Route::Start);
