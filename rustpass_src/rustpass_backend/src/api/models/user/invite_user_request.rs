@@ -17,4 +17,13 @@ pub struct InviteUserRequest {
 
     #[schema(example = 1)]
     pub realm_id: i64,
+
+    #[schema(example = "Joe")]
+    pub first_name: String,
+
+    #[schema(example = "Mama")]
+    pub last_name: String,
+    
+    #[schema(example = "joemama")]
+    pub username: String,
 }
