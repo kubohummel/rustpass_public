@@ -92,8 +92,23 @@ pub fn MfaVerifyPage(props: &MfaVerifyProps) -> Html {
                             error_message.set(Some("Failed to process response".to_string()));
                         }
                     },
-                    Ok(_) => {
-                        error_message.set(Some("Invalid verification code".to_string()));
+                    Ok(resp) => {
+                        let status = resp.status();
+                        let message = match status {
+                            400 | 422 => "Invalid or expired verification code".to_string(),
+                            401 | 403 => {
+                                "You are not authorized to verify this code".to_string()
+                            }
+                            500..=599 => {
+                                "Server error while verifying code. Please try again later."
+                                    .to_string()
+                            }
+                            _ => format!(
+                                "Failed to verify code (server returned status {}).",
+                                status
+                            ),
+                        };
+                        error_message.set(Some(message));
                         code.set(String::new());
                     }
                     Err(_) => {
