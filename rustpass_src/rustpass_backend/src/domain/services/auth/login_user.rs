@@ -71,7 +71,11 @@ fn mask_email(email: &str) -> String {
     let domain = parts[1];
 
     let masked_local = if local.len() <= 8 {
-        format!("{}*****", &local[..local.len().min(1)])
+        if local.len() <= 1 {
+            "*****".to_string()
+        } else {
+            format!("{}*****", &local[..1])
+        }
     } else {
         format!("{}*****{}", &local[..5], &local[local.len() - 3..])
     };
