@@ -11,3 +11,7 @@ pub fn session_key(session_id: &Uuid) -> String {
 pub fn refresh_token_key(token: &str) -> String {
     format!("RefreshTokenService:refresh_token:{}", token)
 }
+
+pub fn mfa_code_key(user_id: i64) -> String {
+    format!("MfaService:mfa_code:{}", user_id)
+}

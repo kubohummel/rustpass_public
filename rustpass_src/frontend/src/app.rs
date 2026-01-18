@@ -38,7 +38,13 @@ fn AppContent() -> Html {
             let authenticated = is_authenticated();
             is_auth.set(authenticated);
 
-            if !authenticated && *route != Route::Login {
+            // Allow access to Login, Register, and MFA verify pages without authentication
+            let is_public_route = matches!(
+                route,
+                Route::Login | Route::Register { .. } | Route::MfaVerify { .. }
+            );
+
+            if !authenticated && !is_public_route {
                 navigator.push(&Route::Login);
             }
             || ()

@@ -13,11 +13,18 @@ struct LoginRequest {
 }
 
 #[derive(Deserialize)]
-struct LoginResponse {
-    token: String,
-    refresh_token: String,
-    #[allow(dead_code)]
-    ttl: u64,
+#[serde(untagged)]
+enum LoginResponse {
+    MfaRequired {
+        masked_email: String,
+        user_id: i64,
+    },
+    Success {
+        token: String,
+        refresh_token: String,
+        #[allow(dead_code)]
+        ttl: u64,
+    },
 }
 
 #[component]
@@ -73,18 +80,40 @@ pub fn LoginPage() -> Html {
 
                 match response {
                     Ok(resp) => {
-                        if resp.ok() {
+                        if resp.ok() || resp.status() == 202 {
                             match resp.json::<LoginResponse>().await {
-                                Ok(login_data) => {
+                                Ok(LoginResponse::MfaRequired {
+                                    masked_email,
+                                    user_id,
+                                }) => {
+                                    web_sys::console::log_1(
+                                        &format!(
+                                            "MFA required for user {} email {}",
+                                            user_id, masked_email
+                                        )
+                                        .into(),
+                                    );
+                                    let encoded_email =
+                                        urlencoding::encode(&masked_email).to_string();
+                                    let route = Route::MfaVerify {
+                                        user_id,
+                                        masked_email: encoded_email.clone(),
+                                    };
+                                    navigator.push(&route);
+                                }
+                                Ok(LoginResponse::Success {
+                                    token,
+                                    refresh_token,
+                                    ..
+                                }) => {
+                                    web_sys::console::log_1(&"Login success".into());
                                     // Store token in local storage
                                     if let Some(window) = web_sys::window()
                                         && let Ok(Some(storage)) = window.local_storage()
                                     {
-                                        let _ = storage.set_item("auth_token", &login_data.token);
-                                        let _ = storage
-                                            .set_item("refresh_token", &login_data.refresh_token);
+                                        let _ = storage.set_item("auth_token", &token);
+                                        let _ = storage.set_item("refresh_token", &refresh_token);
                                     }
-                                    // Navigate to start page - auth check will show sidebar
                                     navigator.push(&Route::Start);
                                 }
                                 Err(_) => {

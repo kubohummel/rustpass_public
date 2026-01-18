@@ -1,79 +1,80 @@
-use crate::api::models::auth::auth::{AuthResult, LoginRequest};
-use crate::api::models::redis::session::SessionValue;
+use crate::api::models::auth::auth::{LoginRequest, MfaRequiredResponse};
+use crate::api::models::redis::mfa::RedisMfaCode;
 use crate::app_state::AppState;
 use crate::domain::errors::auth_error::AuthError;
-use crate::domain::services::auth::jwt::create_jwt::create_jwt;
-use crate::domain::services::auth::refresh_token::{hash_refresh_token, new_refresh_token};
 use crate::domain::services::auth::verify_user::verify_user_password;
+use crate::domain::services::mail::send_mfa_code_mail::send_mfa_code_mail;
 use crate::domain::services::redis::redis_keys;
-use crate::infrastructure::repositories::permission::get_all_user_permissions;
 use crate::infrastructure::repositories::user::get_user_by_username;
 use redis::AsyncCommands;
 use std::sync::Arc;
-use uuid::Uuid;
+
+pub enum LoginResponse {
+    MfaRequired(MfaRequiredResponse),
+}
 
 pub async fn login_user(
     login_info: LoginRequest,
     state: Arc<AppState>,
-) -> Result<AuthResult, AuthError> {
+) -> Result<LoginResponse, AuthError> {
     let client = state.pool.get().await?;
     let user = get_user_by_username(&login_info.username, &client).await?;
     let user = user.ok_or(AuthError::WrongCredentials)?;
     verify_user_password(login_info.password.as_str(), &user)?;
 
-    let permissions = get_all_user_permissions(client, user.id)
-        .await?
-        .iter()
-        .map(|p| p.name.clone())
-        .collect::<Vec<String>>();
-
-    let sid = Uuid::new_v4();
-    let refresh_token = new_refresh_token();
-    let refresh_hash = hash_refresh_token(&refresh_token);
-
-    let created_at = chrono::Utc::now().timestamp();
+    let code: u32 = {
+        use rand::Rng;
+        let mut rng = rand::rng();
+        rng.random_range(100_000..1_000_000)
+    };
+    let code_str = code.to_string();
 
     let mut conn = state
         .redis_client
         .get_multiplexed_async_connection()
         .await?;
 
-    let session = SessionValue {
-        user_id: user.id.to_string(),
-        refresh_hash: refresh_hash.clone(),
-        created_at,
+    let mfa_data = RedisMfaCode {
+        user_id: user.id,
+        code: code_str.clone(),
+        email: user.email.clone(),
     };
 
-    let session_json = serde_json::to_string(&session)?;
-
+    let mfa_json = serde_json::to_string(&mfa_data)?;
     let _: () = conn
         .set_ex(
-            redis_keys::session_key(&sid),
-            session_json,
-            state.cfg.refresh_token_expiry_seconds,
-        )
-        .await?;
-    let _: () = conn
-        .set_ex(
-            redis_keys::refresh_token_key(&refresh_hash),
-            sid.to_string(),
-            state.cfg.refresh_token_expiry_seconds,
+            redis_keys::mfa_code_key(user.id),
+            mfa_json,
+            300, // 5 minutes
         )
         .await?;
 
-    let jwt = create_jwt(
-        &state.cfg.jwt_secret.clone().into_bytes(),
-        &user.id.to_string(),
-        &sid.to_string(),
-        "rustpass_audience",
-        permissions,
-        "rustpass_issuer",
-        state.cfg.jwt_expiry_seconds,
-    )?;
+    send_mfa_code_mail(state.clone(), &user.email, &code_str)
+        .await
+        .map_err(|_| AuthError::WrongCredentials)?;
 
-    Ok(AuthResult {
-        token: jwt,
-        refresh_token,
-        ttl: state.cfg.jwt_expiry_seconds,
-    })
+    let masked_email = mask_email(&user.email);
+
+    Ok(LoginResponse::MfaRequired(MfaRequiredResponse {
+        masked_email,
+        user_id: user.id,
+    }))
+}
+
+fn mask_email(email: &str) -> String {
+    let parts: Vec<&str> = email.split('@').collect();
+    if parts.len() != 2 {
+        return email.to_string();
+    }
+
+    let local = parts[0];
+    let domain = parts[1];
+
+    let masked_local = if local.len() <= 8 {
+        format!("{}*****", &local[..local.len().min(1)])
+    } else {
+        format!("{}*****{}", &local[..5], &local[local.len() - 3..])
+    };
+
+    format!("{}@{}", masked_local, domain)
 }
