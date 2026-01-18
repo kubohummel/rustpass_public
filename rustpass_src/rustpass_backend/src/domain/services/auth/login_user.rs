@@ -51,7 +51,10 @@ pub async fn login_user(
 
     send_mfa_code_mail(state.clone(), &user.email, &code_str)
         .await
-        .map_err(|_| AuthError::WrongCredentials)?;
+        .map_err(|err| {
+            eprintln!("Failed to send MFA code email to {}: {}", user.email, err);
+            AuthError::WrongCredentials
+        })?;
 
     let masked_email = mask_email(&user.email);
 
