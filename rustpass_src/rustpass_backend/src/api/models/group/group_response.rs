@@ -2,7 +2,7 @@ use chrono::NaiveDateTime;
 use utoipa::ToSchema;
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, ToSchema)]
-pub struct Group {
+pub struct GroupResponse {
     #[schema(example = 1)]
     pub id: i64,
 
@@ -26,9 +26,9 @@ pub struct Group {
     pub description: String,
 }
 
-impl From<crate::domain::models::group::Group> for Group {
+impl From<crate::domain::models::group::Group> for GroupResponse {
     fn from(group: crate::domain::models::group::Group) -> Self {
-        Group {
+        GroupResponse {
             id: group.id,
             realm_id: group.realm_id,
             created_by: group.created_by,

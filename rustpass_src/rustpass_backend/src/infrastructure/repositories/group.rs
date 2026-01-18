@@ -1,5 +1,6 @@
 use crate::domain::models::group::Group;
-use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
+use crate::infrastructure::dtos::group::create_group_dto::CreateGroupDto;
+use crate::infrastructure::dtos::group::update_group_dto::UpdateGroupDto;
 use tokio_postgres::Error;
 
 pub async fn get_group(id: i64, client: &tokio_postgres::Client) -> Result<Option<Group>, Error> {
@@ -8,6 +9,25 @@ pub async fn get_group(id: i64, client: &tokio_postgres::Client) -> Result<Optio
             "SELECT id, realm_id, created_by, created_at, name, description \
             FROM \"group\" WHERE id = $1",
             &[&id],
+        )
+        .await?;
+
+    match row {
+        Some(row) => Ok(Some(try_from_row(&row)?)),
+        None => Ok(None),
+    }
+}
+
+pub async fn get_group_by_name(
+    realm_id: i64,
+    name: &str,
+    client: &tokio_postgres::Client,
+) -> Result<Option<Group>, Error> {
+    let row = client
+        .query_opt(
+            "SELECT id, realm_id, created_by, created_at, name, description \
+            FROM \"group\" WHERE realm_id = $1 AND name = $2",
+            &[&realm_id, &name],
         )
         .await?;
 
@@ -33,7 +53,7 @@ pub async fn get_groups_by_realm(
 }
 
 pub async fn create_group(
-    group: CreateGroupDto,
+    group: &CreateGroupDto,
     client: &tokio_postgres::Client,
 ) -> Result<Group, Error> {
     let row = client
@@ -54,8 +74,7 @@ pub async fn create_group(
 }
 
 pub async fn update_group(
-    id: i64,
-    group: CreateGroupDto,
+    group: &UpdateGroupDto,
     client: &tokio_postgres::Client,
 ) -> Result<Group, Error> {
     let row = client
@@ -63,7 +82,7 @@ pub async fn update_group(
             "UPDATE \"group\" SET realm_id = $1, name = $2, description = $3 \
             WHERE id = $4 \
             RETURNING id, realm_id, created_by, created_at, name, description",
-            &[&group.realm_id, &group.name, &group.description, &id],
+            &[&group.realm_id, &group.name, &group.description, &group.id],
         )
         .await?;
 

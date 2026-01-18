@@ -1,6 +1,7 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::group::group::Group;
+use crate::api::models::group::group_response::GroupResponse;
 use crate::app_state::AppState;
+use crate::domain::services;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
@@ -11,7 +12,7 @@ use std::sync::Arc;
     path = "/group/realm/{realm_id}",
     params(("realm_id" = i64, Path, description = "The ID of the realm to retrieve group from", example = 1)),
     responses(
-        (status = 200, description = "List of group in the specified realm", body = [Group]),
+        (status = 200, description = "List of group in the specified realm", body = [GroupResponse]),
         (status = 404, description = "Realm not found")
     ),
     tag = "group"
@@ -20,13 +21,10 @@ use std::sync::Arc;
 pub async fn get_groups_by_realm_handler(
     Path(realm_id): Path<i64>,
     State(state): State<Arc<AppState>>,
-) -> Result<Json<Vec<Group>>, ApiError> {
-    let client = state.pool.get().await?;
+) -> Result<Json<Vec<GroupResponse>>, ApiError> {
+    let groups = services::group::get_groups_by_realm::get_groups_by_realm(state, realm_id).await?;
 
-    let groups =
-        crate::infrastructure::repositories::group::get_groups_by_realm(realm_id, &client).await?;
-
-    let groups: Vec<Group> = groups.into_iter().map(Group::from).collect();
+    let groups = groups.into_iter().map(GroupResponse::from).collect();
 
     Ok(Json(groups))
 }

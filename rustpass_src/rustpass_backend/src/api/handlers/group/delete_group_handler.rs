@@ -1,5 +1,6 @@
 use crate::api::errors::api_error::ApiError;
 use crate::app_state::AppState;
+use crate::domain::services;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum_macros::debug_handler;
@@ -20,9 +21,6 @@ pub async fn delete_group_handler(
     State(state): State<Arc<AppState>>,
     Path(group_id): Path<i64>,
 ) -> Result<StatusCode, ApiError> {
-    let client = state.pool.get().await?;
-
-    crate::infrastructure::repositories::group::delete_group(group_id, &client).await?;
-
+    services::group::delete_group::delete_group(state, group_id).await?;
     Ok(StatusCode::NO_CONTENT)
 }

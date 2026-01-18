@@ -1,6 +1,8 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::user::user::User;
+use crate::api::models::user::user::UserResponse;
 use crate::app_state::AppState;
+use crate::domain::errors::user_error::UserError;
+use crate::domain::services;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
@@ -11,7 +13,7 @@ use std::sync::Arc;
     path = "/user/{user_id}",
     params(("user_id" = i64, Path, description = "The ID of the user to retrieve", example = 1)),
     responses(
-        (status = 200, body = User),
+        (status = 200, body = UserResponse),
         (status = 404, description = "User not found")
     ),
     tag = "user"
@@ -20,16 +22,10 @@ use std::sync::Arc;
 pub async fn get_user_by_id_handler(
     State(state): State<Arc<AppState>>,
     Path(user_id): Path<i64>,
-) -> Result<Json<User>, ApiError> {
-    let client = state.pool.get().await?;
+) -> Result<Json<UserResponse>, ApiError> {
+    let user = services::user::get_user_by_id::get_user_by_id(state, user_id)
+        .await?
+        .ok_or(UserError::UserNotFound)?;
 
-    let user = crate::infrastructure::repositories::user::get_user(user_id, &client).await?;
-
-    match user {
-        Some(user) => Ok(Json(User::from(user))),
-        None => Err(ApiError::NotFound(format!(
-            "User with id {} not found",
-            user_id
-        ))),
-    }
+    Ok(Json(UserResponse::from(user)))
 }

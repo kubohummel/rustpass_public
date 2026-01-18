@@ -1,5 +1,5 @@
-use crate::api::errors::api_error::ApiError;
 use crate::app_state::AppState;
+use crate::domain::errors::mail_error::MailError;
 use lettre::{AsyncTransport, Message};
 use uuid::Uuid;
 
@@ -7,7 +7,7 @@ pub async fn send_invite_mail(
     state: &AppState,
     to_email: &str,
     token: &Uuid,
-) -> Result<(), ApiError> {
+) -> Result<(), MailError> {
     let from = state.cfg.mail.account.parse()?;
 
     let to = to_email.parse()?;

@@ -1,7 +1,9 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::group::group::Group;
+use crate::api::models::group::group_response::GroupResponse;
+use crate::api::models::group::update_group_request::UpdateGroupRequest;
 use crate::app_state::AppState;
-use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
+use crate::domain::services;
+use crate::infrastructure::dtos::group::update_group_dto::UpdateGroupDto;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
@@ -11,9 +13,9 @@ use std::sync::Arc;
     put,
     path = "/group/{group_id}",
     params(("group_id" = i64, Path, description = "The ID of the group to update", example = 1)),
-    request_body(content = CreateGroupDto, description = "The group data to update", content_type = "application/json"),
+    request_body(content = UpdateGroupRequest, description = "The group data to update", content_type = "application/json"),
     responses(
-        (status = 200, description = "The updated group", body = Group),
+        (status = 200, description = "The updated group", body = GroupResponse),
         (status = 404, description = "Group not found"),
         (status = 400, description = "Invalid input data")
     ),
@@ -23,16 +25,11 @@ use std::sync::Arc;
 pub async fn update_group_handler(
     State(state): State<Arc<AppState>>,
     Path(group_id): Path<i64>,
-    Json(group_update_dto): Json<CreateGroupDto>,
-) -> Result<Json<Group>, ApiError> {
-    let client = state.pool.get().await?;
+    Json(group_update_dto): Json<UpdateGroupRequest>,
+) -> Result<Json<GroupResponse>, ApiError> {
+    let update_group = UpdateGroupDto::from(group_update_dto, group_id);
 
-    let group = crate::infrastructure::repositories::group::update_group(
-        group_id,
-        group_update_dto,
-        &client,
-    )
-    .await?;
+    let group = services::group::update_group::update_group(state, update_group).await?;
 
-    Ok(Json(Group::from(group)))
+    Ok(Json(GroupResponse::from(group)))
 }

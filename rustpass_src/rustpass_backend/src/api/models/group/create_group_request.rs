@@ -1,9 +1,9 @@
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use utoipa::ToSchema;
 use validator::Validate;
 
-#[derive(Serialize, Deserialize, Debug, Clone, ToSchema, Validate)]
-pub struct CreateGroupDto {
+#[derive(Debug, Clone, Deserialize, ToSchema, Validate)]
+pub struct CreateGroupRequest {
     #[schema(example = "1")]
     pub realm_id: i64,
 
