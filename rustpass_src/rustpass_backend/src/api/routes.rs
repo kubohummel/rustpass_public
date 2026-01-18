@@ -18,6 +18,7 @@ use crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handle
 use crate::api::handlers::realm::update_realm_handler::update_realm_handler;
 use crate::api::handlers::user::create_user_handler::create_user_handler;
 use crate::api::handlers::user::delete_user_handler::delete_user_handler;
+use crate::api::handlers::user::get_invite_details_handler::get_invite_details_handler;
 use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler;
 use crate::api::handlers::user::invite_user_handler::invite_user_handler;
@@ -49,14 +50,13 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
             from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
         );
 
-    let user_routes = Router::new()
+    let authenticated_user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))
         .route("/realm/{realm_id}", get(get_users_by_realm_handler))
         .route("/create", post(create_user_handler))
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
         .route("/invite", post(invite_user_handler))
-        .route("/register", post(register_user_handler))
         .layer(
             from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
         );
@@ -88,7 +88,9 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/hello", get(hello_handler))
         .route("/send-mail", post(mail_handler))
         .nest("/permission", permission_routes)
-        .nest("/user", user_routes)
+        .nest("/user", authenticated_user_routes)
+        .route("/user/invite/{token}", get(get_invite_details_handler))
+        .route("/user/register", post(register_user_handler))
         .nest("/realm", realm_routes)
         .nest("/auth", auth)
         .nest("/group", group_routes)

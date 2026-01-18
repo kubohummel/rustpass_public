@@ -4,6 +4,7 @@ use crate::domain::services::auth::jwt::validate_jwt::validate_jwt;
 use axum::{extract::FromRequestParts, http::request::Parts};
 use std::sync::Arc;
 
+#[allow(dead_code)]
 pub struct AuthenticatedUser {
     pub id: String,
 }
