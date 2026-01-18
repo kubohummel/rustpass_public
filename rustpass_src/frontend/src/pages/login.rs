@@ -86,13 +86,6 @@ pub fn LoginPage() -> Html {
                                     masked_email,
                                     user_id,
                                 }) => {
-                                    web_sys::console::log_1(
-                                        &format!(
-                                            "MFA required for user {} email {}",
-                                            user_id, masked_email
-                                        )
-                                        .into(),
-                                    );
                                     let encoded_email =
                                         urlencoding::encode(&masked_email).to_string();
                                     let route = Route::MfaVerify {
