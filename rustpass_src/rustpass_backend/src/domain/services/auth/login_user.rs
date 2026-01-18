@@ -64,12 +64,18 @@ pub async fn login_user(
 fn mask_email(email: &str) -> String {
     let parts: Vec<&str> = email.split('@').collect();
     if parts.len() != 2 {
-        return email.to_string();
+        // If the email format is unexpected, do not echo it back.
+        // Return a generic, non-identifying masked placeholder instead.
+        return "*****".to_string();
     }
 
     let local = parts[0];
     let domain = parts[1];
 
+    if local.is_empty() || domain.is_empty() {
+        // Also treat empty local or domain parts as invalid and avoid leaking the original.
+        return "*****".to_string();
+    }
     let masked_local = if local.len() <= 8 {
         if local.len() <= 1 {
             "*****".to_string()
