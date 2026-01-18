@@ -38,13 +38,31 @@ pub async fn login_with_mfa(
     let mfa_data = mfa_data.ok_or(AuthError::WrongCredentials)?;
     let mfa_code: RedisMfaCode = serde_json::from_str(&mfa_data)?;
 
-    if mfa_code.code != verify_info.code {
+    // Rate limiting: track failed MFA attempts per user in Redis
+    let attempts_key = format!("mfa_attempts:{}", verify_info.user_id);
+    let current_attempts_opt: Option<i32> = redis_conn.get(&attempts_key).await?;
+    let current_attempts = current_attempts_opt.unwrap_or(0);
+    let max_attempts: i32 = 5;
+
+    if current_attempts >= max_attempts {
+        // Do not leak that the user is locked out; keep the generic error
         return Err(AuthError::WrongCredentials);
     }
 
+    if mfa_code.code != verify_info.code {
+        let ttl_seconds: usize = 300; // lockout window for counting attempts
+        let new_attempts = current_attempts + 1;
+        let _: () = redis_conn
+            .set_ex(&attempts_key, new_attempts, ttl_seconds)
+            .await?;
+        return Err(AuthError::WrongCredentials);
+    }
+
+    // Successful verification: clear both the MFA code and the attempts counter
     let _ = redis_conn
         .del(redis_keys::mfa_code_key(verify_info.user_id))
         .await?;
+    let _ = redis_conn.del(&attempts_key).await?;
 
     let client = state.pool.get().await?;
 
