@@ -30,7 +30,9 @@ pub async fn refresh_user(
         .ok_or(AuthError::WrongCredentials)?;
 
     let session_json = redis_conn
-        .get(&session_key)
+        .get(redis_keys::session_key(
+            &Uuid::from_str(&session_key).map_err(|_| AuthError::WrongCredentials)?,
+        ))
         .await?
         .ok_or(AuthError::WrongCredentials)?;
 

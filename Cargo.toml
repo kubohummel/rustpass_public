@@ -1,5 +1,5 @@
 [workspace]
-members = ["rustpass_src/rustpass_backend"]
+members = ["rustpass_src/frontend","rustpass_src/rustpass_backend"]
 resolver = "2"
 
 [workspace.package]
