@@ -49,7 +49,7 @@ pub async fn login_user(
         )
         .await?;
 
-    send_mfa_code_mail(state.clone(), &user.email, &code_str)
+    send_mfa_code_mail(state, &user.email, &code_str)
         .await
         .map_err(|err| {
             eprintln!("Failed to send MFA code email to {}: {}", user.email, err);
