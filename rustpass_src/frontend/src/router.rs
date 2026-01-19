@@ -36,7 +36,9 @@ pub fn switch(route: Route, realm_id: i64) -> Html {
         Route::Start => html! { <pages::StartPage /> },
         Route::Login => html! { <pages::LoginPage /> },
         Route::Settings => html! { <pages::SettingsPage /> },
-        Route::Users => html! { <pages::UsersPage current_admin_id={-1} current_realm_id={realm_id} /> },
+        Route::Users => {
+            html! { <pages::UsersPage current_admin_id={-1} current_realm_id={realm_id} /> }
+        }
         Route::Groups => html! { <pages::GroupsPage current_realm_id={realm_id}  /> },
         Route::Permissions => {
             html! { <pages::PermissionsPage current_admin_id={-1} current_realm_id={realm_id} /> }

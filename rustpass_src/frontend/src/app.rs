@@ -1,10 +1,10 @@
+use crate::components::realm_management::RealmManagementModal;
+use crate::models::realm::Realm;
 use crate::router;
 use crate::router::Route;
 use crate::utils::api::api_get;
 use yew::prelude::*;
 use yew_router::prelude::*;
-use crate::components::realm_management::RealmManagementModal;
-use crate::models::realm::Realm;
 
 fn is_authenticated() -> bool {
     if let Some(window) = web_sys::window()
@@ -53,13 +53,13 @@ fn AppContent() -> Html {
                         format!("http://127.0.0.1:8888/realm/{}", user_realm_id)
                     };
 
-                    if let Ok(response) = api_get(&url).await
-                    {
+                    if let Ok(response) = api_get(&url).await {
                         if *is_superuser {
                             if let Ok(data) = response.json::<Vec<Realm>>().await {
                                 realms.set(data.clone());
                                 if let Some(current) = &*current_realm {
-                                    if let Some(updated) = data.iter().find(|r| r.id == current.id) {
+                                    if let Some(updated) = data.iter().find(|r| r.id == current.id)
+                                    {
                                         current_realm.set(Some(updated.clone()));
                                     } else {
                                         current_realm.set(data.first().cloned());

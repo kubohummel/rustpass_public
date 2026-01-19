@@ -32,12 +32,9 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
     {
         let permissions = permissions.clone();
         let loading = loading.clone();
-        use_effect_with(current_realm_id,  move |&r_id| {
+        use_effect_with(current_realm_id, move |&r_id| {
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!(
-                    "http://127.0.0.1:8888/permission/realm/{}",
-                    r_id
-                );
+                let url = format!("http://127.0.0.1:8888/permission/realm/{}", r_id);
                 if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<PermissionData>>().await
                 {

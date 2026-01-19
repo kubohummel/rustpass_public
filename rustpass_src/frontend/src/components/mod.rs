@@ -3,9 +3,9 @@ pub mod group_form;
 pub mod invite_user;
 pub mod modal;
 pub mod permission_form;
-pub mod user_form;
-pub mod realm_management;
 mod realm_form;
+pub mod realm_management;
+pub mod user_form;
 
 pub use delete_confirm::DeleteConfirm;
 pub use group_form::GroupForm;

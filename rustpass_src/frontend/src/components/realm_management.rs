@@ -1,8 +1,8 @@
-use yew::prelude::*;
 use crate::components::DeleteConfirm;
 use crate::components::realm_form::RealmForm;
 use crate::models::realm::Realm;
 use crate::utils::api::api_delete;
+use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct RealmManagementProps {

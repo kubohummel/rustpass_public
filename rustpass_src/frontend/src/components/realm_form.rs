@@ -1,7 +1,7 @@
-use yew::prelude::*;
 use crate::models::realm::Realm;
 use crate::utils::api::{api_post, api_put};
 use serde::Serialize;
+use yew::prelude::*;
 
 #[derive(Serialize)]
 struct RealmPayload {
@@ -18,8 +18,20 @@ pub struct RealmFormProps {
 
 #[component]
 pub fn RealmForm(props: &RealmFormProps) -> Html {
-    let name = use_state(|| props.realm.as_ref().map(|r| r.name.clone()).unwrap_or_default());
-    let description = use_state(|| props.realm.as_ref().map(|r| r.description.clone()).unwrap_or_default());
+    let name = use_state(|| {
+        props
+            .realm
+            .as_ref()
+            .map(|r| r.name.clone())
+            .unwrap_or_default()
+    });
+    let description = use_state(|| {
+        props
+            .realm
+            .as_ref()
+            .map(|r| r.description.clone())
+            .unwrap_or_default()
+    });
     let error = use_state(|| None::<String>);
 
     let on_submit = {
@@ -34,7 +46,7 @@ pub fn RealmForm(props: &RealmFormProps) -> Html {
 
             let payload = RealmPayload {
                 name: (*name).clone(),
-                description: (*description).clone()
+                description: (*description).clone(),
             };
 
             let on_success = on_success.clone();
