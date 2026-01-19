@@ -1,10 +1,11 @@
+use crate::domain::enums::roles::UserRole;
 use chrono::NaiveDateTime;
 
 #[derive(Debug, Clone)]
 pub struct User {
     pub id: i64,
     pub realm_id: i64,
-    pub role_id: i64,
+    pub role_id: UserRole,
     pub username: String,
     pub email: String,
     pub password_hash: String,

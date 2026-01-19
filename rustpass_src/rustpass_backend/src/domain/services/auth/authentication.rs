@@ -1,11 +1,15 @@
 use crate::app_state::AppState;
+use crate::domain::enums::roles::UserRole;
 use crate::domain::errors::auth_error::AuthError;
 use crate::domain::services::auth::jwt::validate_jwt::validate_jwt;
 use axum::{extract::FromRequestParts, http::request::Parts};
 use std::sync::Arc;
 
+#[derive(Clone)]
 pub struct AuthenticatedUser {
     pub id: String,
+    pub role: UserRole,
+    pub realm_id: i64,
 }
 
 impl FromRequestParts<Arc<AppState>> for AuthenticatedUser {
@@ -24,6 +28,13 @@ impl FromRequestParts<Arc<AppState>> for AuthenticatedUser {
 
         let claims = validate_jwt(token, &state.cfg.jwt_secret.clone().into_bytes()).await?;
 
-        Ok(AuthenticatedUser { id: claims.sub })
+        let user = AuthenticatedUser {
+            id: claims.sub,
+            role: claims.role,
+            realm_id: claims.realm_id,
+        };
+        parts.extensions.insert(user.clone());
+
+        Ok(user)
     }
 }

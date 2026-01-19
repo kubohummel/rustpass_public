@@ -6,7 +6,7 @@ use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::dtos::user::invite_user_dto::InviteUserDto;
 use crate::infrastructure::repositories::user::get_user_by_email;
 use axum::Json;
-use axum::extract::State;
+use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use redis::AsyncTypedCommands;
 use std::sync::Arc;
@@ -14,13 +14,16 @@ use uuid::Uuid;
 
 #[utoipa::path(
     post,
-    path = "/user/invite",
+    path = "/realm/{realm_id}/user/invite",
     request_body = InviteUserDto,
     responses(
         (status = 200, description = "User invited successfully"),
         (status = 400, description = "Bad Request", body = ApiError),
         (status = 409, description = "User already exists", body = ApiError),
         (status = 500, description = "Internal Server Error", body = ApiError),
+    ),
+      params(
+        ("realm_id" = i64, Path, description = "ID of the realm to invite user to")
     ),
     tag = "user",
     security(
@@ -30,6 +33,7 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn invite_user_handler(
     State(state): State<Arc<AppState>>,
+    Path(_realm_id): Path<i64>,
     Json(data): Json<InviteUserDto>,
 ) -> Result<(), ApiError> {
     let client = state.pool.get().await?;

@@ -9,12 +9,13 @@ use std::sync::Arc;
 
 #[utoipa::path(
     get,
-    path = "/permission/{permission_id}",
+    path = "/realm/{realm_id}/permission/{permission_id}",
     responses(
         (status = 200, body = Permission),
         (status = 404, description = "Permission not found")
     ),
     params(
+        ("realm_id" = i64, Path, description = "ID of the realm the permission belongs to"),
         ("permission_id" = i64, Path, description = "ID of the permission to retrieve")
     ),
     tag = "permission"
@@ -22,7 +23,7 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn get_permission_by_id_handler(
     State(state): State<Arc<AppState>>,
-    Path(permission_id): Path<i64>,
+    Path((_realm_id, permission_id)): Path<(i64, i64)>,
 ) -> Result<Json<Permission>, ApiError> {
     let client = state.pool.get().await?;
 

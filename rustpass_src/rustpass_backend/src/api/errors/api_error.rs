@@ -52,6 +52,9 @@ pub enum ApiError {
     #[error("Register user error: {0}")]
     #[schema(value_type = String)]
     RegisterUser(#[from] RegisterUserError),
+
+    #[error("Forbidden")]
+    Forbidden,
 }
 
 impl IntoResponse for ApiError {
@@ -104,6 +107,7 @@ impl IntoResponse for ApiError {
                 eprintln!("Register user error: {}", err);
                 register_user_error(err)
             }
+            ApiError::Forbidden => (StatusCode::FORBIDDEN, "Forbidden"),
         };
 
         let body = Json(json!({

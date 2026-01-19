@@ -1,3 +1,4 @@
+use crate::domain::enums::roles::UserRole;
 use crate::domain::models::claim::Claims;
 use chrono::Utc;
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
@@ -8,9 +9,10 @@ pub fn create_jwt(
     user_id: &str,
     sid: &str,
     aud: &str,
-    permissions: Vec<String>,
+    role: UserRole,
     issuer: &str,
     refresh_secs: u64,
+    realm_id: i64,
 ) -> Result<String, jsonwebtoken::errors::Error> {
     let iat = Utc::now().timestamp() as u64;
     let exp = iat + refresh_secs;
@@ -22,7 +24,8 @@ pub fn create_jwt(
         exp,
         jti: Uuid::new_v4().to_string(),
         sid: sid.to_string(),
-        permissions,
+        role,
+        realm_id,
     };
 
     let header = Header::new(Algorithm::HS256);
