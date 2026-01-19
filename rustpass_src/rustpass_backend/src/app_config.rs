@@ -21,6 +21,7 @@ pub struct AppConfig {
     pub jwt_secret: String,
     pub jwt_expiry_seconds: u64,
     pub refresh_token_expiry_seconds: u64,
+    pub frontend_url: String,
 }
 
 /// Database configuration values.

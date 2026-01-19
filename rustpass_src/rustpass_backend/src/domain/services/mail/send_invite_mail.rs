@@ -9,14 +9,18 @@ pub async fn send_invite_mail(
     token: &Uuid,
 ) -> Result<(), ApiError> {
     let from = state.cfg.mail.account.parse()?;
-
     let to = to_email.parse()?;
+
+    let registration_url = format!("{}/register/{}", state.cfg.frontend_url, token);
 
     let email = Message::builder()
         .from(from)
         .to(to)
-        .subject("RustPass token")
-        .body(format!("Hello,\n\nHere is your token: {}\n\nBest", token))?;
+        .subject("RustPass Registration Invitation")
+        .body(format!(
+            "Hello,\n\nYou have been invited to join RustPass.\n\nClick the link below to complete your registration:\n{}\n\nThis link will expire in 24 hours.\n\nBest regards,\nRustPass Team",
+            registration_url
+        ))?;
 
     state.mailer.send(email).await?;
     Ok(())

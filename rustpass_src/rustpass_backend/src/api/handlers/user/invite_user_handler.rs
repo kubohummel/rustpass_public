@@ -56,6 +56,9 @@ pub async fn invite_user_handler(
         token: invite_code.to_string(),
         role_id: data.role,
         invited_by: data.user_id,
+        first_name: data.first_name.clone(),
+        last_name: data.last_name.clone(),
+        username: data.username.clone(),
     };
 
     let _: () = redis

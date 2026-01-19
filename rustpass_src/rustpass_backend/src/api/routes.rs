@@ -18,6 +18,7 @@ use crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handle
 use crate::api::handlers::realm::update_realm_handler::update_realm_handler;
 use crate::api::handlers::user::create_user_handler::create_user_handler;
 use crate::api::handlers::user::delete_user_handler::delete_user_handler;
+use crate::api::handlers::user::get_invite_details_handler::get_invite_details_handler;
 use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler;
 use crate::api::handlers::user::invite_user_handler::invite_user_handler;
@@ -87,6 +88,8 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/send-mail", post(mail_handler))
         .route("/realm/create", post(create_realm_handler))
         .nest("/realm/{realm_id}", realm_routes)
+        .route("/user/invite/{token}", get(get_invite_details_handler))
+        .route("/user/register", post(register_user_handler))
         .nest("/auth", auth)
         .with_state(app_state.clone())
         .merge(

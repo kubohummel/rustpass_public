@@ -8,6 +8,18 @@ pub struct InviteUserDto {
     #[validate(email)]
     pub email: String,
 
+    #[schema(example = "John")]
+    #[validate(length(min = 2, max = 100))]
+    pub first_name: String,
+
+    #[schema(example = "Doe")]
+    #[validate(length(min = 2, max = 100))]
+    pub last_name: String,
+
+    #[schema(example = "johndoe")]
+    #[validate(length(min = 3, max = 50))]
+    pub username: String,
+
     #[schema(example = 3)]
     #[validate(range(min = 1, max = 3))]
     pub role: i64,
