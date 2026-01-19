@@ -57,6 +57,24 @@ pub async fn update_realm(
     try_from_row(&row)
 }
 
+pub async fn get_all_realms(client: &tokio_postgres::Client) -> Result<Vec<Realm>, Error> {
+    let rows = client
+        .query(
+            "SELECT id, created_at, name, description \
+        FROM \"realm\" \
+        ORDER BY name ASC",
+            &[],
+        )
+        .await?;
+
+    let mut realms = Vec::new();
+    for row in rows {
+        realms.push(try_from_row(&row)?);
+    }
+
+    Ok(realms)
+}
+
 fn try_from_row(row: &tokio_postgres::Row) -> Result<Realm, Error> {
     Ok(Realm {
         id: row.try_get("id")?,

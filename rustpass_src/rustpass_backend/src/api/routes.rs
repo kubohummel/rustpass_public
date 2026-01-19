@@ -14,6 +14,7 @@ use crate::api::handlers::permission::get_permissions_by_realm_handler::get_perm
 use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
+use crate::api::handlers::realm::get_all_realms_handler::get_all_realms_handler;
 use crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handler;
 use crate::api::handlers::realm::update_realm_handler::update_realm_handler;
 use crate::api::handlers::user::create_user_handler::create_user_handler;
@@ -66,6 +67,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/create", post(create_realm_handler))
         .route("/{realm_id}", delete(delete_realm_handler))
         .route("/{realm_id}", put(update_realm_handler))
+        .route("/all", get(get_all_realms_handler))
         .layer(
             from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
         );
