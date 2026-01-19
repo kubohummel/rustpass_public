@@ -56,7 +56,7 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/realm/{}/group", realm_id);
+                let url = format!("http://127.0.0.1:8888/group/realm/{}", realm_id);
                 if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<GroupData>>().await
                 {
@@ -231,13 +231,14 @@ fn GroupRow(props: &GroupRowProps) -> Html {
         let id = props.id;
         let name = props.name.clone();
         let desc = props.desc.clone();
+        let realm_id = props.realm_id;
         let callback = props.on_edit.clone();
         Callback::from(move |_| {
             callback.emit(GroupData {
                 id,
                 name: name.clone(),
                 description: desc.clone(),
-                realm_id: -1,
+                realm_id,
                 created_by: -1,
             });
         })
@@ -247,13 +248,14 @@ fn GroupRow(props: &GroupRowProps) -> Html {
         let id = props.id;
         let name = props.name.clone();
         let desc = props.desc.clone();
+        let realm_id = props.realm_id;
         let callback = props.on_delete.clone();
         Callback::from(move |_| {
             callback.emit(GroupData {
                 id,
                 name: name.clone(),
                 description: desc.clone(),
-                realm_id: -1,
+                realm_id,
                 created_by: -1,
             });
         })
