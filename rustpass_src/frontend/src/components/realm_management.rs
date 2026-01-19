@@ -2,7 +2,7 @@ use yew::prelude::*;
 use crate::components::DeleteConfirm;
 use crate::components::realm_form::RealmForm;
 use crate::models::realm::Realm;
-use crate::utils::api::{api_get, api_delete};
+use crate::utils::api::api_delete;
 
 #[derive(Properties, PartialEq)]
 pub struct RealmManagementProps {
