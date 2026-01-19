@@ -4,7 +4,7 @@ use crate::domain::models::permission::Permission;
 use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
 use crate::infrastructure::repositories::permission::create_permission;
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum_macros::debug_handler;
 use std::sync::Arc;
 
@@ -24,7 +24,6 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn create_permission_handler(
     State(state): State<Arc<AppState>>,
-    Path(_realm_id): Path<i64>,
     Json(permission_create_dto): Json<CreatePermissionDto>,
 ) -> Result<Json<Permission>, ApiError> {
     let client = state.pool.get().await?;

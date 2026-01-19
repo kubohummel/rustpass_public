@@ -41,6 +41,8 @@ pub async fn login_user(
         user_id: user.id,
         code: code_str.clone(),
         email: user.email.clone(),
+        realm_id: user.realm_id,
+        role_id: user.role_id,
     };
 
     let mfa_json = serde_json::to_string(&mfa_data)?;

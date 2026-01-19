@@ -4,6 +4,7 @@ use chrono::Utc;
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use uuid::Uuid;
 
+#[allow(clippy::too_many_arguments)]
 pub fn create_jwt(
     secret: &[u8],
     user_id: &str,

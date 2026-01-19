@@ -1,14 +1,10 @@
 use crate::api::errors::api_error::ApiError;
-use crate::app_state::AppState;
 use crate::domain::enums::roles::UserRole;
 use crate::domain::services::auth::authentication::AuthenticatedUser;
-use axum::extract::State;
 use axum::http::Method;
 use axum::{extract::Request, middleware::Next, response::Response};
-use std::sync::Arc;
 
 pub async fn authorize_user(
-    State(state): State<Arc<AppState>>,
     auth_user: AuthenticatedUser,
     request: Request,
     next: Next,
@@ -50,10 +46,11 @@ pub async fn authorize_user(
 fn is_accessing_own_realm(path: &str, user_realm_id: i64) -> bool {
     let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
 
-    if segments.len() >= 2 && segments[0] == "realm" {
-        if let Ok(path_realm_id) = segments[1].parse::<i64>() {
-            return path_realm_id == user_realm_id;
-        }
+    if segments.len() >= 2
+        && segments[0] == "realm"
+        && let Ok(path_realm_id) = segments[1].parse::<i64>()
+    {
+        return path_realm_id == user_realm_id;
     }
 
     false
@@ -68,10 +65,8 @@ fn is_realm_forbidden_operation(path: &str, method: &Method) -> bool {
     // deleting realm
     if *method == Method::DELETE {
         let segments: Vec<&str> = path.split('/').collect();
-        if segments.len() == 3 && segments[1] == "realm" {
-            if segments[2].parse::<i64>().is_ok() {
-                return true;
-            }
+        if segments.len() == 3 && segments[1] == "realm" && segments[2].parse::<i64>().is_ok() {
+            return true;
         }
     }
 

@@ -6,7 +6,7 @@ use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::dtos::user::invite_user_dto::InviteUserDto;
 use crate::infrastructure::repositories::user::get_user_by_email;
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum_macros::debug_handler;
 use redis::AsyncTypedCommands;
 use std::sync::Arc;
@@ -33,7 +33,6 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn invite_user_handler(
     State(state): State<Arc<AppState>>,
-    Path(_realm_id): Path<i64>,
     Json(data): Json<InviteUserDto>,
 ) -> Result<(), ApiError> {
     let client = state.pool.get().await?;

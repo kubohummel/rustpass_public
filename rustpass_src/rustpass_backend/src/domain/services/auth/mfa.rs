@@ -19,7 +19,6 @@ use crate::{
             redis::redis_keys,
         },
     },
-    infrastructure::repositories::permission::get_all_user_permissions,
 };
 
 pub async fn login_with_mfa(
@@ -65,14 +64,6 @@ pub async fn login_with_mfa(
         .await?;
     let _ = redis_conn.del(&attempts_key).await?;
 
-    let client = state.pool.get().await?;
-
-    let permissions = get_all_user_permissions(client, mfa_session.user_id)
-        .await?
-        .iter()
-        .map(|p| p.name.clone())
-        .collect::<Vec<String>>();
-
     let sid = Uuid::new_v4();
     let refresh_token = new_refresh_token();
     let refresh_hash = hash_refresh_token(&refresh_token);
@@ -107,10 +98,10 @@ pub async fn login_with_mfa(
         &mfa_session.user_id.to_string(),
         &sid.to_string(),
         "rustpass_audience",
-        permissions,
+        mfa_session.role_id,
         "rustpass_issuer",
         state.cfg.jwt_expiry_seconds,
-        
+        mfa_session.realm_id,
     )?;
 
     Ok(AuthResult {

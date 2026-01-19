@@ -4,7 +4,7 @@ use crate::app_state::AppState;
 use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
 use crate::infrastructure::repositories::group::create_group;
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum_macros::debug_handler;
 use std::sync::Arc;
 
@@ -24,7 +24,6 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn create_group_handler(
     State(state): State<Arc<AppState>>,
-    Path(_realm_id): Path<i64>,
     Json(group_create_dto): Json<CreateGroupDto>,
 ) -> Result<Json<Group>, ApiError> {
     let client = state.pool.get().await?;

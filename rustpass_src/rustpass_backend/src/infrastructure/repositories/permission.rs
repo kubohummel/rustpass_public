@@ -86,6 +86,8 @@ pub async fn delete_permission(id: i64, client: &tokio_postgres::Client) -> Resu
     Ok(())
 }
 
+
+#[allow(dead_code)]
 pub async fn get_all_user_permissions(
     client: Client,
     user_id: i64,

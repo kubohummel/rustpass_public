@@ -4,7 +4,7 @@ use crate::api::models::user::register_user_response::RegisterUserResponse;
 use crate::app_state::AppState;
 use crate::domain::services::user;
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum_macros::debug_handler;
 use std::sync::Arc;
 
@@ -25,7 +25,6 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn register_user_handler(
     State(state): State<Arc<AppState>>,
-    Path(_realm_id): Path<i64>,
     Json(user_data): Json<RegisterUserRequest>,
 ) -> Result<Json<RegisterUserResponse>, ApiError> {
     let user = user::register_user::register_user(state, user_data).await?;
