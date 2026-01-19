@@ -8,6 +8,7 @@ use serde::Deserialize;
 use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
+use crate::pages::users::UserRole;
 
 fn is_authenticated() -> bool {
     if let Some(window) = web_sys::window()
@@ -79,7 +80,7 @@ fn AppContent() -> Html {
                     if let Some(claims) = get_claims_from_token(&token) {
                         admin_id.set(claims.sub);
                         initial_realm_id.set(claims.realm_id);
-                        is_superuser.set(claims.role == UserRole::SuperUser);
+                        is_superuser.set(claims.role == UserRole::SystemAdmin);
                     }
                 }
             }
@@ -319,12 +320,4 @@ fn get_claims_from_token(token: &str) -> Option<JwtPayload> {
         return serde_json::from_slice(&decoded_vec).ok();
     }
     None
-}
-
-#[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub enum UserRole {
-    SuperUser = -1,
-    Admin = 1,
-    User = 2,
 }

@@ -260,10 +260,9 @@ fn UserRow(props: &UserRowProps) -> Html {
     }
 }
 
-#[derive(PartialEq, Clone)]
+#[derive(PartialEq, Clone, Serialize, Deserialize)]
 pub enum UserRole {
-    Superuser,
-    Owner,
+    SystemAdmin,
     Admin,
     User,
     Unknown(i64),
@@ -272,8 +271,7 @@ pub enum UserRole {
 impl From<i64> for UserRole {
     fn from(id: i64) -> Self {
         match id {
-            -1 => Self::Superuser,
-            1 => Self::Owner,
+            1 => Self::SystemAdmin,
             2 => Self::Admin,
             3 => Self::User,
             other => Self::Unknown(other),
@@ -284,11 +282,10 @@ impl From<i64> for UserRole {
 impl UserRole {
     pub fn to_config(&self) -> (&'static str, &'static str) {
         match self {
-            Self::Superuser => (
-                "SUPERUSER",
+            Self::SystemAdmin => (
+                "SYSTEM ADMIN",
                 "text-purple-400 border-purple-900/50 bg-purple-950/30",
             ),
-            Self::Owner => ("OWNER", "text-red-400 border-red-900/50 bg-red-950/30"),
             Self::Admin => ("ADMIN", "text-blue-400 border-blue-900/50 bg-blue-950/30"),
             Self::User => ("USER", "text-gray-400 border-gray-800 bg-gray-900/30"),
             Self::Unknown(_) => (
