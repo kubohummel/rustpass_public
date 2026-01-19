@@ -10,11 +10,14 @@ use std::sync::Arc;
 
 #[utoipa::path(
     post,
-    path = "/user/create",
+    path = "/realm/{realm_id}/user/create",
     request_body = CreateUserDto,
     responses(
         (status = 200, body = User),
         (status = 404, description = "User not found")
+    ),
+     params(
+        ("realm_id" = i64, Path, description = "ID of the realm to create user for")
     ),
     tag = "user"
 )]

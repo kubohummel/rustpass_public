@@ -10,12 +10,15 @@ use std::sync::Arc;
 
 #[utoipa::path(
     post,
-    path = "/user/register",
+    path = "/realm/{realm_id}/user/register",
     request_body = RegisterUserRequest,
     responses(
         (status = 200, description = "User registered successfully", body = RegisterUserResponse),
         (status = 400, description = "Bad Request", body = ApiError),
         (status = 500, description = "Internal Server Error", body = ApiError)
+    ),
+     params(
+        ("realm_id" = i64, Path, description = "ID of the realm to register user for")
     ),
     tag = "user"
 )]

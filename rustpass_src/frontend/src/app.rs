@@ -1,10 +1,10 @@
-use crate::components::realm_management::RealmManagementModal;
-use crate::models::realm::Realm;
 use crate::router;
 use crate::router::Route;
 use crate::utils::api::api_get;
 use yew::prelude::*;
 use yew_router::prelude::*;
+use crate::components::realm_management::RealmManagementModal;
+use crate::models::realm::Realm;
 
 fn is_authenticated() -> bool {
     if let Some(window) = web_sys::window()
@@ -37,7 +37,30 @@ fn AppContent() -> Html {
     let is_auth = use_state(is_authenticated);
     let refresh_trigger = use_state(|| 0);
 
+    let navigator = use_navigator().unwrap();
+    let current_route = use_route::<Route>().unwrap_or(Route::Start);
+
     // Check authentication on mount and route changes
+    use_effect_with(current_route.clone(), {
+        let is_auth = is_auth.clone();
+        let navigator = navigator.clone();
+        move |route| {
+            let authenticated = is_authenticated();
+            is_auth.set(authenticated);
+
+            // Allow access to Login, Register, and MFA verify pages without authentication
+            let is_public_route = matches!(
+                route,
+                Route::Login | Route::Register { .. } | Route::MfaVerify { .. }
+            );
+
+            if !authenticated && !is_public_route {
+                navigator.push(&Route::Login);
+            }
+            || ()
+        }
+    });
+
     use_effect_with((*is_auth, *refresh_trigger), {
         let realms = realms.clone();
         let current_realm = current_realm.clone();

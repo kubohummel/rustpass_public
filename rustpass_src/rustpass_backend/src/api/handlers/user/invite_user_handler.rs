@@ -14,13 +14,16 @@ use uuid::Uuid;
 
 #[utoipa::path(
     post,
-    path = "/user/invite",
+    path = "/realm/{realm_id}/user/invite",
     request_body = InviteUserDto,
     responses(
         (status = 200, description = "User invited successfully"),
         (status = 400, description = "Bad Request", body = ApiError),
         (status = 409, description = "User already exists", body = ApiError),
         (status = 500, description = "Internal Server Error", body = ApiError),
+    ),
+      params(
+        ("realm_id" = i64, Path, description = "ID of the realm to invite user to")
     ),
     tag = "user",
     security(

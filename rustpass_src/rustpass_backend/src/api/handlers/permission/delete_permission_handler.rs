@@ -8,12 +8,13 @@ use std::sync::Arc;
 
 #[utoipa::path(
     delete,
-    path = "/permission/delete/{permission_id}",
+    path = "/realm/{realm_id}/permission/delete/{permission_id}",
     responses(
         (status = 204, description = "Permission deleted successfully"),
         (status = 404, description = "Permission not found")
     ),
     params(
+        ("realm_id" = i64, Path, description = "ID of the realm to delete permissions for"),
         ("permission_id" = i64, Path, description = "ID of the permission to delete")
     ),
     tag = "permission"
@@ -21,7 +22,7 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn delete_permission_handler(
     State(state): State<Arc<AppState>>,
-    Path(permission_id): Path<i64>,
+    Path((_realm_id, permission_id)): Path<(i64, i64)>,
 ) -> Result<StatusCode, ApiError> {
     let client = state.pool.get().await?;
 
