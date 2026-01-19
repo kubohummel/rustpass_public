@@ -5,7 +5,7 @@ use crate::domain::errors::auth_error::AuthError;
 use crate::domain::services::auth::jwt::create_jwt::create_jwt;
 use crate::domain::services::auth::refresh_token::{hash_refresh_token, new_refresh_token};
 use crate::domain::services::redis::redis_keys;
-use crate::infrastructure::repositories::permission::get_all_user_permissions;
+use crate::infrastructure::repositories::user::get_user;
 use redis::AsyncTypedCommands;
 use std::str::FromStr;
 use std::sync::Arc;
@@ -70,20 +70,24 @@ pub async fn refresh_user(
     // new jwt
     let client = state.pool.get().await?;
     let user_id_i64: i64 = session.user_id.parse().unwrap_or_default();
-    let permissions = get_all_user_permissions(client, user_id_i64)
-        .await?
-        .iter()
-        .map(|p| p.name.clone())
-        .collect::<Vec<String>>();
+    let user = get_user(user_id_i64, &client).await?;
+    let user = user.ok_or(AuthError::WrongCredentials)?;
+
+    // let permissions = get_all_user_permissions(client, user_id_i64)
+    //     .await?
+    //     .iter()
+    //     .map(|p| p.name.clone())
+    //     .collect::<Vec<String>>();
 
     let jwt = create_jwt(
         &state.cfg.jwt_secret.clone().into_bytes(),
         &session.user_id,
         &session_key.replace("sid:", ""),
         "rustpass_audience",
-        permissions,
+        user.role_id,
         "rustpass_issuer",
         state.cfg.jwt_expiry_seconds,
+        user.realm_id,
     )?;
 
     Ok(AuthResult {

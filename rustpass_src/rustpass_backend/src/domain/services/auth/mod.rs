@@ -1,4 +1,5 @@
 pub mod authentication;
+pub mod authorization;
 pub mod hash_password;
 pub mod jwt;
 pub mod login_user;

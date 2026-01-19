@@ -27,12 +27,13 @@ use crate::api::handlers::user::register_user_handler::register_user_handler;
 use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
 use crate::domain::services::auth::authentication::AuthenticatedUser;
+use crate::domain::services::auth::authorization::authorize_user;
 use crate::domain::services::mail::send_invite_mail;
 use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
 use axum::extract::State;
 use axum::middleware::from_extractor_with_state;
 use axum::routing::{delete, post, put};
-use axum::{Json, Router, routing::get};
+use axum::{Json, Router, middleware, routing::get};
 use std::sync::Arc;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -46,56 +47,52 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/realm/{realm_id}", get(get_permissions_by_realm_handler))
         .route("/create", post(create_permission_handler))
         .route("/{permission_id}", put(update_permission_handler))
-        .route("/{permission_id}", delete(delete_permission_handler))
-        .layer(
-            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
-        );
+        .route("/{permission_id}", delete(delete_permission_handler));
 
-    let authenticated_user_routes = Router::new()
+    let user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))
         .route("/realm/{realm_id}", get(get_users_by_realm_handler))
         .route("/create", post(create_user_handler))
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
         .route("/invite", post(invite_user_handler))
-        .layer(
-            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
-        );
-
-    let realm_routes = Router::new()
-        .route("/{realm_id}", get(get_realm_by_id_handler))
-        .route("/create", post(create_realm_handler))
-        .route("/{realm_id}", delete(delete_realm_handler))
-        .route("/{realm_id}", put(update_realm_handler))
-        .layer(
-            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
-        );
+        .route("/register", post(register_user_handler));
 
     let group_routes = Router::new()
         .route("/{group_id}", get(get_group_by_id_handler))
         .route("/realm/{realm_id}", get(get_groups_by_realm_handler))
         .route("/create", post(create_group_handler))
         .route("/{group_id}", put(update_group_handler))
-        .route("/{group_id}", delete(delete_group_handler))
-        .layer(
-            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
-        );
+        .route("/{group_id}", delete(delete_group_handler));
 
     let auth = Router::new()
         .route("/login", post(login_handler))
         .route("/refresh", post(refresh_handler))
         .route("/mfa/verify", post(verify_mfa_handler));
 
+    let realm_routes = Router::new()
+        .nest("/user", user_routes)
+        .nest("/group", group_routes)
+        .nest("/permission", permission_routes)
+        .route("/", get(get_realm_by_id_handler))
+        .route("/", put(update_realm_handler))
+        .route("/", delete(delete_realm_handler))
+        .layer(
+            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
+        )
+        .layer(middleware::from_fn_with_state(
+            app_state.clone(),
+            authorize_user,
+        ));
+
     Router::new()
         .route("/hello", get(hello_handler))
         .route("/send-mail", post(mail_handler))
-        .nest("/permission", permission_routes)
-        .nest("/user", authenticated_user_routes)
+        .route("/realm/create", post(create_realm_handler))
+        .nest("/realm/{realm_id}", realm_routes)
         .route("/user/invite/{token}", get(get_invite_details_handler))
         .route("/user/register", post(register_user_handler))
-        .nest("/realm", realm_routes)
         .nest("/auth", auth)
-        .nest("/group", group_routes)
         .with_state(app_state.clone())
         .merge(
             SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),

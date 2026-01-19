@@ -110,6 +110,7 @@ pub async fn login_with_mfa(
         permissions,
         "rustpass_issuer",
         state.cfg.jwt_expiry_seconds,
+        
     )?;
 
     Ok(AuthResult {
