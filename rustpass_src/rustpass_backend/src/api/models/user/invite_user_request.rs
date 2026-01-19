@@ -24,7 +24,7 @@ pub struct InviteUserRequest {
 
     #[schema(example = "Mama")]
     pub last_name: String,
-    
+
     #[schema(example = "joemama")]
     pub username: String,
 }

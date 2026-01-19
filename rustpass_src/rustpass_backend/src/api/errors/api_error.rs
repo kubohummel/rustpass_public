@@ -40,9 +40,6 @@ pub enum ApiError {
     #[schema(value_type = String)]
     LoginError(#[from] AuthError),
 
-    #[error("User already exists")]
-    UserAlreadyExists,
-
     #[error("Invitation not found or expired")]
     InviteNotFound,
 
@@ -97,7 +94,6 @@ impl IntoResponse for ApiError {
                 eprintln!("Email building error: {}", err);
                 (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
             }
-            ApiError::UserAlreadyExists => (StatusCode::CONFLICT, "User already exists"),
             ApiError::InviteNotFound => (StatusCode::NOT_FOUND, "Invitation not found or expired"),
             ApiError::RedisConnection(err) => {
                 eprintln!("Redis connection error: {}", err);

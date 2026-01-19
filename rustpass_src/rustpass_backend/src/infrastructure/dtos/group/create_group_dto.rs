@@ -1,5 +1,5 @@
-use uuid::Uuid;
 use crate::api::models::group::create_group_request::CreateGroupRequest;
+use uuid::Uuid;
 
 #[derive(Debug, Clone)]
 pub struct CreateGroupDto {

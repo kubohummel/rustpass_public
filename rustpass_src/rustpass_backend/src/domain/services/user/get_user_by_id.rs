@@ -5,7 +5,10 @@ use crate::infrastructure::repositories;
 use std::sync::Arc;
 use uuid::Uuid;
 
-pub async fn get_user_by_id(state: Arc<AppState>, user_id: Uuid) -> Result<Option<User>, UserError> {
+pub async fn get_user_by_id(
+    state: Arc<AppState>,
+    user_id: Uuid,
+) -> Result<Option<User>, UserError> {
     let db_conn = state.pool.get().await?;
     let user = repositories::user::get_user(user_id, &db_conn).await?;
 

@@ -1,5 +1,5 @@
-use uuid::Uuid;
 use crate::api::models::group::update_group_request::UpdateGroupRequest;
+use uuid::Uuid;
 
 #[derive(Debug, Clone)]
 pub struct UpdateGroupDto {
