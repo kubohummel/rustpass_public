@@ -141,7 +141,6 @@ fn AppContent() -> Html {
                     Callback::from(move |_| s.set(false))
                 }
                 on_refresh={
-                    let is_auth = is_auth.clone();
                     let rt = refresh_trigger.clone();
                     Callback::from(move |_| rt.set(*rt + 1))
                 }
