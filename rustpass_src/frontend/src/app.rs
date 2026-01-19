@@ -118,7 +118,7 @@ fn AppContent() -> Html {
                                         <div class="flex justify-between items-start">
                                             <div>
                                                 <div class="font-bold text-gray-200 group-hover:text-white">{&realm.name}</div>
-                                                <div class="text-sm text-gray-400 group-hover:text-gray-300">
+                                                <div class="text-sm text-gray-400 italic group-hover:text-gray-300">
                                                     {&realm.description}
                                                 </div>
                                             </div>
