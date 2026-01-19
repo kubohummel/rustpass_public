@@ -1,13 +1,14 @@
 use chrono::NaiveDateTime;
 use utoipa::ToSchema;
+use uuid::Uuid;
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, ToSchema)]
 pub struct UserResponse {
-    #[schema(example = 1)]
-    pub id: i64,
+    #[schema(example = "")]
+    pub id: Uuid,
 
-    #[schema(example = 1)]
-    pub realm_id: i64,
+    #[schema(example = "")]
+    pub realm_id: Uuid,
 
     #[schema(example = 2)]
     pub role_id: i64,
@@ -31,8 +32,8 @@ pub struct UserResponse {
     )]
     pub created_at: NaiveDateTime,
 
-    #[schema(example = 1)]
-    pub created_by: Option<i64>,
+    #[schema(example = "")]
+    pub created_by: Option<Uuid>,
 }
 
 impl From<crate::domain::models::user::User> for UserResponse {

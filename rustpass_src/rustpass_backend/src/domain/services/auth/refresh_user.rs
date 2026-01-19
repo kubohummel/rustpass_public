@@ -69,8 +69,8 @@ pub async fn refresh_user(
 
     // new jwt
     let client = state.pool.get().await?;
-    let user_id_i64: i64 = session.user_id.parse().unwrap_or_default();
-    let permissions = get_all_user_permissions(client, user_id_i64)
+    let user_id_uuid: Uuid = session.user_id;
+    let permissions = get_all_user_permissions(client, user_id_uuid)
         .await?
         .iter()
         .map(|p| p.name.clone())
@@ -78,7 +78,7 @@ pub async fn refresh_user(
 
     let jwt = create_jwt(
         &state.cfg.jwt_secret.clone().into_bytes(),
-        &session.user_id,
+        session.user_id,
         &session_key.replace("sid:", ""),
         "rustpass_audience",
         permissions,

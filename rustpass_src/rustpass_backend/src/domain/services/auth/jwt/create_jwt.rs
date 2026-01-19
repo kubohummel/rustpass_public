@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 pub fn create_jwt(
     secret: &[u8],
-    user_id: &str,
+    user_id: Uuid,
     sid: &str,
     aud: &str,
     permissions: Vec<String>,

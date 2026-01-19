@@ -8,11 +8,12 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     put,
     path = "/group/{group_id}",
-    params(("group_id" = i64, Path, description = "The ID of the group to update", example = 1)),
+    params(("group_id" = Uuid, Path, description = "The ID of the group to update", example = "")),
     request_body(content = UpdateGroupRequest, description = "The group data to update", content_type = "application/json"),
     responses(
         (status = 200, description = "The updated group", body = GroupResponse),
@@ -24,7 +25,7 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn update_group_handler(
     State(state): State<Arc<AppState>>,
-    Path(group_id): Path<i64>,
+    Path(group_id): Path<Uuid>,
     Json(group_update_dto): Json<UpdateGroupRequest>,
 ) -> Result<Json<GroupResponse>, ApiError> {
     let update_group = UpdateGroupDto::from(group_update_dto, group_id);

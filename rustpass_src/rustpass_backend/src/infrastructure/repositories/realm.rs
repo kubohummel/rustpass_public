@@ -1,8 +1,9 @@
 use crate::domain::models::realm::Realm;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 use tokio_postgres::Error;
+use uuid::Uuid;
 
-pub async fn get_realm(id: i64, client: &tokio_postgres::Client) -> Result<Option<Realm>, Error> {
+pub async fn get_realm(id: Uuid, client: &tokio_postgres::Client) -> Result<Option<Realm>, Error> {
     let row = client
         .query_opt(
             "SELECT id, created_at, name, description \
@@ -33,7 +34,7 @@ pub async fn create_realm(
     try_from_row(&row)
 }
 
-pub async fn delete_realm(id: i64, client: &tokio_postgres::Client) -> Result<(), Error> {
+pub async fn delete_realm(id: Uuid, client: &tokio_postgres::Client) -> Result<(), Error> {
     client
         .execute("DELETE FROM \"realm\" WHERE id = $1", &[&id])
         .await?;
@@ -41,7 +42,7 @@ pub async fn delete_realm(id: i64, client: &tokio_postgres::Client) -> Result<()
 }
 
 pub async fn update_realm(
-    id: i64,
+    id: Uuid,
     realm: CreateRealmDto,
     client: &tokio_postgres::Client,
 ) -> Result<Realm, Error> {

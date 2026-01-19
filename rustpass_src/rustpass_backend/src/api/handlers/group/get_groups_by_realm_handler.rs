@@ -6,11 +6,12 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     get,
     path = "/group/realm/{realm_id}",
-    params(("realm_id" = i64, Path, description = "The ID of the realm to retrieve group from", example = 1)),
+    params(("realm_id" = Uuid, Path, description = "The ID of the realm to retrieve group from", example = "")),
     responses(
         (status = 200, description = "List of group in the specified realm", body = [GroupResponse]),
         (status = 404, description = "Realm not found")
@@ -19,7 +20,7 @@ use std::sync::Arc;
 )]
 #[debug_handler]
 pub async fn get_groups_by_realm_handler(
-    Path(realm_id): Path<i64>,
+    Path(realm_id): Path<Uuid>,
     State(state): State<Arc<AppState>>,
 ) -> Result<Json<Vec<GroupResponse>>, ApiError> {
     let groups = services::group::get_groups_by_realm::get_groups_by_realm(state, realm_id).await?;

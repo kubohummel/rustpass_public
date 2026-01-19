@@ -7,11 +7,12 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     get,
     path = "/group/{group_id}",
-    params(("group_id" = i64, Path, description = "The ID of the group to retrieve", example = 1)),
+    params(("group_id" = Uuid, Path, description = "The ID of the group to retrieve", example = "")),
     responses(
         (status = 200, body = GroupResponse),
         (status = 404, description = "Group not found")
@@ -21,7 +22,7 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn get_group_by_id_handler(
     State(state): State<Arc<AppState>>,
-    Path(group_id): Path<i64>,
+    Path(group_id): Path<Uuid>,
 ) -> Result<Json<GroupResponse>, ApiError> {
     let group = services::group::get_group_by_id::get_group_by_id(state, group_id)
         .await?

@@ -1,14 +1,15 @@
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
+use uuid::Uuid;
 use validator::Validate;
 
 #[derive(Serialize, Deserialize, Debug, Clone, ToSchema, Validate)]
 pub struct CreatePermissionDto {
-    #[schema(example = 1)]
-    pub realm_id: i64,
+    #[schema(example = "")]
+    pub realm_id: Uuid,
 
-    #[schema(example = 2)]
-    pub created_by: i64,
+    #[schema(example = "")]
+    pub created_by: Uuid,
 
     #[schema(example = "File.Write")]
     #[validate(length(

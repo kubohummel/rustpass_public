@@ -1,16 +1,17 @@
 use chrono::NaiveDateTime;
 use utoipa::ToSchema;
+use uuid::Uuid;
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, ToSchema)]
 pub struct GroupResponse {
-    #[schema(example = 1)]
-    pub id: i64,
+    #[schema(example = "")]
+    pub id: Uuid,
 
-    #[schema(example = 2)]
-    pub realm_id: i64,
+    #[schema(example = "")]
+    pub realm_id: Uuid,
 
-    #[schema(example = 3)]
-    pub created_by: i64,
+    #[schema(example = "")]
+    pub created_by: Uuid,
 
     #[schema(
         value_type = String,

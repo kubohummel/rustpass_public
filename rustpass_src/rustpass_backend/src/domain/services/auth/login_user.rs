@@ -39,7 +39,7 @@ pub async fn login_user(
         .await?;
 
     let session = SessionValue {
-        user_id: user.id.to_string(),
+        user_id: user.id,
         refresh_hash: refresh_hash.clone(),
         created_at,
     };
@@ -63,7 +63,7 @@ pub async fn login_user(
 
     let jwt = create_jwt(
         &state.cfg.jwt_secret.clone().into_bytes(),
-        &user.id.to_string(),
+        user.id,
         &sid.to_string(),
         "rustpass_audience",
         permissions,

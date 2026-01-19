@@ -6,11 +6,12 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     put,
     path = "/user/{user_id}",
-    params(("user_id" = i64, Path, description = "The ID of the user to update", example = 1)),
+    params(("user_id" = Uuid, Path, description = "The ID of the user to update", example = "")),
     request_body(content = CreateUserDto, description = "The user data to update", content_type = "application/json"),
     responses(
         (status = 200, description = "The updated user", body = UserResponse),
@@ -23,7 +24,7 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn update_user_handler(
     State(state): State<Arc<AppState>>,
-    Path(user_id): Path<i64>,
+    Path(user_id): Path<Uuid>,
     Json(user_update_dto): Json<CreateUserDto>,
 ) -> Result<Json<UserResponse>, ApiError> {
     let client = state.pool.get().await?;

@@ -2,9 +2,10 @@ use crate::domain::models::permission::Permission;
 use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
 use deadpool_postgres::Client;
 use tokio_postgres::{Error, Row};
+use uuid::Uuid;
 
 pub async fn get_permission(
-    id: i64,
+    id: Uuid,
     client: &tokio_postgres::Client,
 ) -> Result<Option<Permission>, Error> {
     let row = client
@@ -22,7 +23,7 @@ pub async fn get_permission(
 }
 
 pub async fn get_permissions_by_realm(
-    realm_id: i64,
+    realm_id: Uuid,
     client: &tokio_postgres::Client,
 ) -> Result<Vec<Permission>, Error> {
     let rows = client
@@ -62,7 +63,7 @@ pub async fn create_permission(
 }
 
 pub async fn update_permission(
-    id: i64,
+    id: Uuid,
     permission: CreatePermissionDto,
     client: &tokio_postgres::Client,
 ) -> Result<Permission, Error> {
@@ -79,7 +80,7 @@ pub async fn update_permission(
     try_from_row(&row)
 }
 
-pub async fn delete_permission(id: i64, client: &tokio_postgres::Client) -> Result<(), Error> {
+pub async fn delete_permission(id: Uuid, client: &tokio_postgres::Client) -> Result<(), Error> {
     client
         .execute("DELETE FROM permission WHERE id = $1", &[&id])
         .await?;
@@ -88,7 +89,7 @@ pub async fn delete_permission(id: i64, client: &tokio_postgres::Client) -> Resu
 
 pub async fn get_all_user_permissions(
     client: Client,
-    user_id: i64,
+    user_id: Uuid,
 ) -> Result<Vec<Permission>, Error> {
     let permission = client
         .query(

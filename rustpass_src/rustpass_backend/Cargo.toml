@@ -13,10 +13,9 @@ thiserror = "2.0"
 chrono = { version = "0.4", features = ["serde"] }
 
 deadpool-postgres = "0.14"
-tokio-postgres = { version = "0.7", features = ["with-chrono-0_4"] }
+tokio-postgres = { version = "0.7", features = ["with-chrono-0_4", "with-uuid-1"] }
 
 redis = { version = "1.0.2", features = ["tokio-comp", "json", "tokio-rustls-comp", ] }
-rustls = { version = "0.23.36", features = ["ring"] }
 jsonwebtoken = { version = "10.2.0", features = ["rust_crypto"] }
 uuid = { version = "1.19.0", features = ["v4", "serde"] }
 

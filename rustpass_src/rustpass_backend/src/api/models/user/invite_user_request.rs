@@ -1,5 +1,6 @@
 use serde::Deserialize;
 use utoipa::ToSchema;
+use uuid::Uuid;
 use validator::Validate;
 
 #[derive(Deserialize, Debug, Clone, ToSchema, Validate)]
@@ -12,11 +13,11 @@ pub struct InviteUserRequest {
     #[validate(range(min = 1, max = 3))]
     pub role: i64,
 
-    #[schema(example = 1)]
-    pub user_id: i64,
+    #[schema(example = "")]
+    pub user_id: Uuid,
 
-    #[schema(example = 1)]
-    pub realm_id: i64,
+    #[schema(example = "")]
+    pub realm_id: Uuid,
 
     #[schema(example = "Joe")]
     pub first_name: String,
