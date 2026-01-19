@@ -158,7 +158,7 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
                                                     desc={perm.description.clone()}
                                                     groups=0
                                                     users=0
-                                                    realm_id={perm.realm_id.clone()}
+                                                    realm_id={perm.realm_id}
                                                     on_edit={
                                                         let s = perm_to_edit.clone();
                                                         Callback::from(move |p| s.set(Some(p)))
@@ -238,7 +238,7 @@ fn PermissionRow(props: &PermRowProps) -> Html {
         let id = props.id;
         let name = props.name.clone();
         let desc = props.desc.clone();
-        let current_realm_id = props.realm_id.clone();
+        let current_realm_id = props.realm_id;
         let callback = props.on_edit.clone();
         Callback::from(move |_| {
             callback.emit(PermissionData {
@@ -255,7 +255,7 @@ fn PermissionRow(props: &PermRowProps) -> Html {
         let id = props.id;
         let name = props.name.clone();
         let desc = props.desc.clone();
-        let current_realm_id = props.realm_id.clone();
+        let current_realm_id = props.realm_id;
         let callback = props.on_delete.clone();
         Callback::from(move |_| {
             callback.emit(PermissionData {

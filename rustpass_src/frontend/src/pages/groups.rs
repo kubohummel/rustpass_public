@@ -153,7 +153,7 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
                                                     id={group.id}
                                                     name={group.name.clone()}
                                                     desc={group.description.clone()}
-                                                    realm_id={group.realm_id.clone()}
+                                                    realm_id={group.realm_id}
                                                     on_edit={
                                                         let s = group_to_edit.clone();
                                                         Callback::from(move |g| s.set(Some(g)))

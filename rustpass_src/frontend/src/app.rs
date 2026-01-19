@@ -68,12 +68,10 @@ fn AppContent() -> Html {
                                     current_realm.set(data.first().cloned());
                                 }
                             }
-                        } else {
-                            if let Ok(single_realm) = response.json::<Realm>().await {
-                                let data = vec![single_realm.clone()];
-                                realms.set(data);
-                                current_realm.set(Some(single_realm));
-                            }
+                        } else if let Ok(single_realm) = response.json::<Realm>().await {
+                            let data = vec![single_realm.clone()];
+                            realms.set(data);
+                            current_realm.set(Some(single_realm));
                         }
                     }
                 });
