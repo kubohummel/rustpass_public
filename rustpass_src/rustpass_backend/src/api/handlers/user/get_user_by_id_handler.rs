@@ -13,11 +13,11 @@ use uuid::Uuid;
     get,
     path = "/realm/{realm_id}/user/{user_id}",
     params(
-        ("user_id" = Uuid, Path, description = "The ID of the user to retrieve", example = 1),
-        ("realm_id" = Uuid, Path, description = "ID of the realm to retrieve user for")
+        ("user_id" = Uuid, Path, description = "The ID of the user to retrieve", example = ""),
+        ("realm_id" = Uuid, Path, description = "ID of the realm to retrieve user for", example = "")
     ),
     responses(
-        (status = 200, body = User),
+        (status = 200, body = UserResponse),
         (status = 404, description = "User not found")
     ),
     tag = "user"
@@ -27,7 +27,9 @@ pub async fn get_user_by_id_handler(
     State(state): State<Arc<AppState>>,
     Path((_realm_id, user_id)): Path<(Uuid, Uuid)>,
 ) -> Result<Json<UserResponse>, ApiError> {
-    let client = state.pool.get().await?;
+    let user = services::user::get_user_by_id::get_user_by_id(state, user_id)
+        .await?
+        .ok_or(UserError::UserNotFound)?;
 
     Ok(Json(UserResponse::from(user)))
 }

@@ -13,7 +13,7 @@ use std::sync::Arc;
     path = "/group/create",
     request_body = CreateGroupRequest,
     path = "/realm/{realm_id}/group/create",
-    request_body = CreateGroupDto,
+    request_body = CreateGroupRequest,
     responses(
         (status = 201, body = GroupResponse),
         (status = 400, description = "Invalid input data")

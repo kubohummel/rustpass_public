@@ -71,7 +71,7 @@ pub async fn login_with_mfa(
     let created_at = chrono::Utc::now().timestamp();
 
     let session = SessionValue {
-        user_id: mfa_session.user_id.to_string(),
+        user_id: mfa_session.user_id,
         refresh_hash: refresh_hash.clone(),
         created_at,
     };
@@ -95,7 +95,7 @@ pub async fn login_with_mfa(
 
     let jwt = create_jwt(
         &state.cfg.jwt_secret.clone().into_bytes(),
-        &mfa_session.user_id.to_string(),
+        mfa_session.user_id,
         &sid.to_string(),
         "rustpass_audience",
         mfa_session.role_id,

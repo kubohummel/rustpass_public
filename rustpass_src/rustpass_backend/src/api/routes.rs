@@ -1,5 +1,4 @@
 use crate::api::api_doc::ApiDoc;
-use crate::api::errors::api_error::ApiError;
 use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
 use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
@@ -27,12 +26,9 @@ use crate::api::handlers::user::update_user_handler::update_user_handler;
 use crate::app_state::AppState;
 use crate::domain::services::auth::authentication::AuthenticatedUser;
 use crate::domain::services::auth::authorization::authorize_user;
-use crate::domain::services::mail::send_invite_mail;
-use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
-use axum::extract::State;
 use axum::middleware::from_extractor_with_state;
 use axum::routing::{delete, post, put};
-use axum::{Json, Router, middleware, routing::get};
+use axum::{Router, middleware, routing::get};
 use std::sync::Arc;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -51,7 +47,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
     let user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))
         .route("/realm/{realm_id}", get(get_users_by_realm_handler))
-        .route("/create", post(create_user_handler))
+        // .route("/create", post(create_user_handler))
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
         .route("/invite", post(invite_user_handler))
@@ -86,7 +82,6 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
 
     Router::new()
         .route("/hello", get(hello_handler))
-        .route("/send-mail", post(mail_handler))
         .route("/realm/create", post(create_realm_handler))
         .nest("/realm/{realm_id}", realm_routes)
         .route("/user/invite/{token}", get(get_invite_details_handler))

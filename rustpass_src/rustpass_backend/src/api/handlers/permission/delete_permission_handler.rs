@@ -23,7 +23,7 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn delete_permission_handler(
     State(state): State<Arc<AppState>>,
-    Path((_realm_id, permission_id)): Path<(i64, i64)>,
+    Path((_realm_id, permission_id)): Path<(Uuid, Uuid)>,
 ) -> Result<StatusCode, ApiError> {
     let client = state.pool.get().await?;
 

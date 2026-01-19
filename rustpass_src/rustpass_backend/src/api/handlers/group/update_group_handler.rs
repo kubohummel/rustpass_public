@@ -13,7 +13,7 @@ use uuid::Uuid;
 #[utoipa::path(
     put,
     path = "/realm/{realm_id}/group/{group_id}",
-    request_body(content = CreateGroupDto, description = "The group data to update", content_type = "application/json"),
+    request_body(content = UpdateGroupRequest, description = "The group data to update", content_type = "application/json"),
     responses(
         (status = 200, description = "The updated group", body = GroupResponse),
         (status = 404, description = "Group not found"),
@@ -29,7 +29,7 @@ use uuid::Uuid;
 pub async fn update_group_handler(
     State(state): State<Arc<AppState>>,
     Path((_realm_id, group_id)): Path<(Uuid, Uuid)>,
-    Json(group_update_dto): Json<CreateGroupDto>,
+    Json(group_update_dto): Json<UpdateGroupRequest>,
 ) -> Result<Json<GroupResponse>, ApiError> {
     let update_group = UpdateGroupDto::from(group_update_dto, group_id);
 

@@ -1,4 +1,5 @@
-use crate::api::errors::register_user_error::register_user_error;
+use crate::api::errors::group_error::group_error;
+use crate::api::errors::user_error::user_error;
 use crate::domain::errors::auth_error::AuthError;
 use crate::domain::errors::group_error::GroupError;
 use crate::domain::errors::user_error::UserError;
@@ -39,9 +40,6 @@ pub enum ApiError {
     #[schema(value_type = String)]
     LoginError(#[from] AuthError),
 
-    #[error("User already exists")]
-    UserAlreadyExists,
-
     #[error("Invitation not found or expired")]
     InviteNotFound,
 
@@ -60,7 +58,6 @@ pub enum ApiError {
     #[error("Other error: {0}")]
     #[schema(value_type = String)]
     GroupError(#[from] GroupError),
-    RegisterUser(#[from] RegisterUserError),
 
     #[error("Forbidden")]
     Forbidden,
@@ -100,7 +97,6 @@ impl IntoResponse for ApiError {
                 eprintln!("Email building error: {}", err);
                 (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
             }
-            ApiError::UserAlreadyExists => (StatusCode::CONFLICT, "User already exists"),
             ApiError::InviteNotFound => (StatusCode::NOT_FOUND, "Invitation not found or expired"),
             ApiError::RedisConnection(err) => {
                 eprintln!("Redis connection error: {}", err);

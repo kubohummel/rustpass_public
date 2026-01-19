@@ -26,7 +26,7 @@ use uuid::Uuid;
 pub async fn get_group_by_id_handler(
     State(state): State<Arc<AppState>>,
     Path((_realm_id, group_id)): Path<(Uuid, Uuid)>,
-) -> Result<Json<Group>, ApiError> {
+) -> Result<Json<GroupResponse>, ApiError> {
     let group = services::group::get_group_by_id::get_group_by_id(state, group_id)
         .await?
         .ok_or(GroupError::GroupNotFound)?;

@@ -13,5 +13,5 @@ pub struct User {
     pub first_name: String,
     pub last_name: String,
     pub created_at: NaiveDateTime,
-    pub created_by: Option<i64>,
+    pub created_by: Option<Uuid>,
 }
