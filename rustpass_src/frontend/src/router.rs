@@ -31,14 +31,16 @@ pub enum Route {
     NotFound,
 }
 
-pub fn switch(route: Route) -> Html {
+pub fn switch(route: Route, realm_id: i64) -> Html {
     match route {
         Route::Start => html! { <pages::StartPage /> },
         Route::Login => html! { <pages::LoginPage /> },
         Route::Settings => html! { <pages::SettingsPage /> },
-        Route::Users => html! { <pages::UsersPage current_admin_id={-1} /> },
-        Route::Groups => html! { <pages::GroupsPage /> },
-        Route::Permissions => html! { <pages::PermissionsPage /> },
+        Route::Users => html! { <pages::UsersPage current_admin_id={-1} current_realm_id={-1} /> },
+        Route::Groups => html! { <pages::GroupsPage current_realm_id={-1}  /> },
+        Route::Permissions => {
+            html! { <pages::PermissionsPage current_admin_id={-1} current_realm_id={-1} /> }
+        }
         Route::Register { token } => html! { <pages::RegisterPage token={token} /> },
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }

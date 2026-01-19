@@ -1,5 +1,6 @@
 use crate::router;
 use crate::router::Route;
+use crate::utils::api::api_get;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
@@ -11,6 +12,13 @@ fn is_authenticated() -> bool {
         return true;
     }
     false
+}
+
+#[derive(serde::Deserialize, Clone, PartialEq)]
+pub struct Realm {
+    pub id: i64,
+    pub name: String,
+    pub description: String,
 }
 
 #[component]
@@ -25,55 +33,120 @@ pub fn App() -> Html {
 #[component]
 fn AppContent() -> Html {
     let is_superuser = use_state(|| true);
-    let current_realm = use_state(|| "Production-Main".to_string());
+    let realms = use_state(|| vec![]);
+    let current_realm = use_state(|| None::<Realm>);
+    let is_modal_open = use_state(|| false);
+
     let navigator = use_navigator().unwrap();
     let current_route = use_route::<Route>().unwrap_or(Route::Start);
     let is_auth = use_state(is_authenticated);
 
     // Check authentication on mount and route changes
-    use_effect_with(current_route.clone(), {
-        let is_auth = is_auth.clone();
-        let navigator = navigator.clone();
-        move |route| {
-            let authenticated = is_authenticated();
-            is_auth.set(authenticated);
+    use_effect_with(is_auth.clone(), {
+        let realms = realms.clone();
+        let current_realm = current_realm.clone();
+        let is_superuser = is_superuser.clone();
+        move |is_auth| {
+            if **is_auth {
+                wasm_bindgen_futures::spawn_local(async move {
+                    let url = "http://127.0.0.1:8888/realm/all";
 
-            if !authenticated && *route != Route::Login {
-                navigator.push(&Route::Login);
+                    if let Ok(response) = api_get(&url).await {
+                        if *is_superuser {
+                            if let Ok(data) = response.json::<Vec<Realm>>().await {
+                                realms.set(data.clone());
+                                if let Some(first) = data.first() {
+                                    current_realm.set(Some(first.clone()));
+                                }
+                            }
+                        } else {
+                            if let Ok(single_realm) = response.json::<Realm>().await {
+                                let data = vec![single_realm.clone()];
+                                realms.set(data);
+                                current_realm.set(Some(single_realm));
+                            }
+                        }
+                    }
+                });
             }
             || ()
         }
     });
+    let open_modal = {
+        let is_modal_open = is_modal_open.clone();
+        Callback::from(move |_| is_modal_open.set(true))
+    };
 
-    let on_switch_realm = {
+    let select_realm = {
+        let is_modal_open = is_modal_open.clone();
         let current_realm = current_realm.clone();
-        Callback::from(move |_| {
-            current_realm.set("Staging-Area".to_string());
+        Callback::from(move |r: Realm| {
+            current_realm.set(Some(r));
+            is_modal_open.set(false);
         })
     };
 
     // If not authenticated, show login without sidebar
     if !*is_auth {
         return html! {
-            <Switch<Route> render={router::switch} />
+            <Switch<Route> render={move |route| router::switch(route, -1)} />
         };
     }
 
     // Show full app with sidebar when authenticated
     html! {
         <div class="flex h-screen bg-gray-950 text-gray-100 font-sans">
+        if *is_modal_open {
+                <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
+                    <div class="w-full max-w-md p-6 bg-gray-900 border border-gray-800 rounded-xl shadow-2xl">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold">{"Select Realm"}</h2>
+                            <button onclick={let is_modal_open = is_modal_open.clone(); move |_| is_modal_open.set(false)} class="text-gray-500 hover:text-white">{"✕"}</button>
+                        </div>
+                        <div class="space-y-2">
+                            {for realms.iter().map(|realm| {
+                                let r = realm.clone();
+                                let on_click = select_realm.reform(move |_| r.clone());
+                                html! {
+                                    <button onclick={on_click} class="w-full p-4 text-left bg-gray-800/50 hover:bg-blue-600/20 border border-gray-700 hover:border-blue-500 rounded-lg transition-all group">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <div class="font-bold text-gray-200 group-hover:text-white">{&realm.name}</div>
+                                                <div class="text-sm text-gray-400 group-hover:text-gray-300">
+                                                    {&realm.description}
+                                                </div>
+                                            </div>
+                                            <div class="text-[10px] text-gray-600 font-mono bg-black/30 px-1.5 py-0.5 rounded">
+                                                {"ID: "}{realm.id}
+                                            </div>
+                                        </div>
+                                    </button>
+                                }
+                            })}
+                        </div>
+                    </div>
+                </div>
+            }
+
             <aside class="w-64 bg-gray-900 border-r border-gray-800 flex flex-col">
                 <div class="p-6 border-b border-gray-800/50">
                     <div class="flex items-center justify-between group">
                         <div>
                             <p class="text-[10px] font-black text-blue-500 uppercase tracking-[0.2em]">{"Current Realm"}</p>
-                            <h1 class="text-xl font-bold truncate"> {&*current_realm} </h1>
+                            <h1 class="text-xl font-bold truncate">
+                                { if let Some(r) = &*current_realm { &r.name } else { "Loading..." } }
+                            </h1>
+                            if let Some(r) = &*current_realm {
+                            <p class="text-[11px] text-gray-500 italic truncate max-w-[180px]">
+                                { &r.description }
+                            </p>
+                        }
                         </div>
 
                         {
                             if *is_superuser {
                                 html! {
-                                    <button onclick={on_switch_realm} class="p-1.5 rounded-md hover:bg-gray-800 text-gray-500 hover:text-white transition-colors">
+                                    <button onclick={open_modal} class="p-1.5 rounded-md hover:bg-gray-800 text-gray-500 hover:text-white transition-colors">
                                         <span class="text-xs">{"⇄"}</span>
                                     </button>
                                 }
@@ -102,7 +175,20 @@ fn AppContent() -> Html {
 
             <main class="flex-1 overflow-y-auto bg-black">
                 <div class="p-8 max-w-7xl mx-auto">
-                    <Switch<Route> render={router::switch} />
+                {
+                            if let Some(realm) = &*current_realm {
+                                let r_id = realm.id;
+                                html! {
+                                    <Switch<Route> render={move |route| router::switch(route, r_id)} />
+                                }
+                            } else {
+                                html! {
+                                    <div class="flex items-center justify-center h-64 text-gray-500">
+                                        {"Initializing Realm Context..."}
+                                    </div>
+                                }
+                            }
+                        }
                 </div>
             </main>
         </div>

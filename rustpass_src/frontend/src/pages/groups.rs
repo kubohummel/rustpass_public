@@ -3,6 +3,11 @@ use crate::utils::api::{api_delete, api_get};
 use serde::{Deserialize, Serialize};
 use yew::prelude::*;
 
+#[derive(Properties, PartialEq, Clone)]
+pub struct GroupsPageProps {
+    pub current_realm_id: i64,
+}
+
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct GroupData {
     id: i64,
@@ -13,20 +18,25 @@ struct GroupData {
 }
 
 #[component]
-pub fn GroupsPage() -> Html {
+pub fn GroupsPage(props: &GroupsPageProps) -> Html {
     let groups = use_state(Vec::<GroupData>::new);
     let loading = use_state(|| true);
     let is_create_open = use_state(|| false);
     let group_to_edit = use_state(|| None::<GroupData>);
     let group_to_delete = use_state(|| None::<GroupData>);
+    let current_realm_id = props.current_realm_id;
 
     // Fetch groups on mount
     {
         let groups = groups.clone();
         let loading = loading.clone();
-        use_effect_with((), move |_| {
+        use_effect_with(current_realm_id, move |&realm_id| {
+            let groups = groups.clone();
+            let loading = loading.clone();
+            loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/group/realm/-1").await
+                let url = format!("http://127.0.0.1:8888/group/realm/{}", current_realm_id);
+                if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<GroupData>>().await
                 {
                     groups.set(data);
@@ -40,12 +50,14 @@ pub fn GroupsPage() -> Html {
     let refresh_groups = {
         let groups = groups.clone();
         let loading = loading.clone();
+        let realm_id = current_realm_id;
         Callback::from(move |_| {
             let groups = groups.clone();
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/group/realm/-1").await
+                let url = format!("http://127.0.0.1:8888/realm/{}/group", realm_id);
+                if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<GroupData>>().await
                 {
                     groups.set(data);
@@ -163,7 +175,7 @@ pub fn GroupsPage() -> Html {
             if *is_create_open {
                 <Modal title="Create New Group" on_close={on_close_modal.clone()}>
                     <GroupForm
-                        realm_id={-1}
+                        realm_id={current_realm_id}
                         admin_id={-1}
                         group_id={None}
                         initial_name={None::<String>}
@@ -177,7 +189,7 @@ pub fn GroupsPage() -> Html {
             if let Some(group) = &*group_to_edit {
                 <Modal title="Edit Group" on_close={on_close_modal.clone()}>
                     <GroupForm
-                        realm_id={-1}
+                        realm_id={current_realm_id}
                         admin_id={-1}
                         group_id={Some(group.id)}
                         initial_name={Some(group.name.clone())}

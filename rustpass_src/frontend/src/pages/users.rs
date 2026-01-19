@@ -6,6 +6,7 @@ use yew::prelude::*;
 #[derive(Properties, PartialEq, Clone)]
 pub struct UsersPageProps {
     pub current_admin_id: i64,
+    pub current_realm_id: i64,
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -26,6 +27,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
     let is_invite_open = use_state(|| false);
     let user_to_edit = use_state(|| None::<UserRowProps>);
     let user_to_delete = use_state(|| None::<UserRowProps>);
+    let current_realm_id = props.current_realm_id;
 
     // Fetch users on mount
     {
@@ -33,7 +35,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
         let loading = loading.clone();
         use_effect_with((), move |_| {
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/user/realm/-1").await
+                let url = format!("http://127.0.0.1:8888/user/realm/{}", current_realm_id);
+                if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<UserData>>().await
                 {
                     users.set(data);
@@ -53,7 +56,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/user/realm/-1").await
+                let url = format!("http://127.0.0.1:8888/user/realm/{}", current_realm_id);
+                if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<UserData>>().await
                 {
                     users.set(data);
@@ -174,7 +178,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
 
             if *is_invite_open {
                 <Modal title="Invite New Identity" on_close={on_close_modal.clone()}>
-                    <UserInviteForm realm_id={-1} admin_id={props.current_admin_id} on_success={on_close_all.clone()} />
+                    <UserInviteForm realm_id={current_realm_id} admin_id={props.current_admin_id} on_success={on_close_all.clone()} />
                 </Modal>
             }
 
