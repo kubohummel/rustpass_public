@@ -1,18 +1,19 @@
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
 use crate::utils::api::{api_delete, api_get};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct UsersPageProps {
-    pub current_admin_id: i64,
-    pub current_realm_id: i64,
+    pub current_admin_id: Uuid,
+    pub current_realm_id: Uuid,
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct UserData {
-    id: i64,
-    realm_id: i64,
+    id: Uuid,
+    realm_id: Uuid,
     role_id: i64,
     username: String,
     email: String,
@@ -151,7 +152,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                                         { for (*users).iter().map(|user| {
                                             html! {
                                                 <UserRow
-                                                    key={user.id}
+                                                    key={user.id.to_string()}
                                                     id={user.id}
                                                     email={user.email.clone()}
                                                     first={user.first_name.clone()}
@@ -204,7 +205,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct UserRowProps {
-    pub id: i64,
+    pub id: Uuid,
     pub first: String,
     pub last: String,
     pub email: String,

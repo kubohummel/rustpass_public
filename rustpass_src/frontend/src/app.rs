@@ -1,3 +1,5 @@
+use serde::Deserialize;
+use uuid::Uuid;
 use crate::router;
 use crate::router::Route;
 use crate::utils::api::api_get;
@@ -5,6 +7,7 @@ use yew::prelude::*;
 use yew_router::prelude::*;
 use crate::components::realm_management::RealmManagementModal;
 use crate::models::realm::Realm;
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 
 fn is_authenticated() -> bool {
     if let Some(window) = web_sys::window()
@@ -27,7 +30,8 @@ pub fn App() -> Html {
 
 #[component]
 fn AppContent() -> Html {
-    let user_realm_id = -1; // TODO
+    let admin_id = use_state(|| Uuid::nil());
+    let initial_realm_id = use_state(Uuid::nil);
     let is_superuser = use_state(|| true); // TODO
     let realms = use_state(Vec::new);
     let current_realm = use_state(|| None::<Realm>);
@@ -61,17 +65,40 @@ fn AppContent() -> Html {
         }
     });
 
+    use_effect_with(is_auth.clone(), {
+        let admin_id = admin_id.clone();
+        let initial_realm_id = initial_realm_id.clone();
+        let is_superuser = is_superuser.clone();
+
+        move |is_auth| {
+            if **is_auth {
+                if let Some(token) = web_sys::window()
+                    .and_then(|w| w.local_storage().ok().flatten())
+                    .and_then(|s| s.get_item("auth_token").ok().flatten()) {
+
+                    if let Some(claims) = get_claims_from_token(&token) {
+                        admin_id.set(claims.sub);
+                        initial_realm_id.set(claims.realm_id);
+                        is_superuser.set(claims.role == UserRole::SuperUser);
+                    }
+                }
+            }
+            || ()
+        }
+    });
+
     use_effect_with((*is_auth, *refresh_trigger), {
         let realms = realms.clone();
         let current_realm = current_realm.clone();
         let is_superuser = is_superuser.clone();
+        let r_id = *initial_realm_id;
         move |(is_auth, _)| {
             if *is_auth {
                 wasm_bindgen_futures::spawn_local(async move {
                     let url = if *is_superuser {
                         "http://127.0.0.1:8888/realm".to_string()
                     } else {
-                        format!("http://127.0.0.1:8888/realm/{}", user_realm_id)
+                        format!("http://127.0.0.1:8888/realm/{}", r_id)
                     };
 
                     if let Ok(response) = api_get(&url).await {
@@ -114,10 +141,13 @@ fn AppContent() -> Html {
         })
     };
 
+    let a_id = *admin_id;
+    let r_id = current_realm.as_ref().map(|r| r.id).unwrap_or(*initial_realm_id);
+
     // If not authenticated, show login without sidebar
     if !*is_auth {
         return html! {
-            <Switch<Route> render={move |route| router::switch(route, -1)} />
+            <Switch<Route> render={move |route| router::switch(route, a_id, r_id)} />
         };
     }
 
@@ -220,20 +250,13 @@ fn AppContent() -> Html {
 
             <main class="flex-1 overflow-y-auto bg-black">
                 <div class="p-8 max-w-7xl mx-auto">
-                {
-                            if let Some(realm) = &*current_realm {
-                                let r_id = realm.id;
-                                html! {
-                                    <Switch<Route> render={move |route| router::switch(route, r_id)} />
-                                }
-                            } else {
-                                html! {
-                                    <div class="flex items-center justify-center h-64 text-gray-500">
-                                        {"Initializing Realm Context..."}
-                                    </div>
-                                }
-                            }
+                    {
+                        if r_id != Uuid::nil() {
+                            html! { <Switch<Route> render={move |route| router::switch(route, a_id, r_id)} /> }
+                        } else {
+                            html! { <div class="text-gray-500">{"Loading identity..."}</div> }
                         }
+                    }
                 </div>
             </main>
         </div>
@@ -268,4 +291,36 @@ fn SidebarItem(props: &SidebarItemProps) -> Html {
             <span>{props.label.clone()}</span>
         </button>
     }
+}
+
+
+// TODO: delete
+
+#[derive(Deserialize)]
+struct JwtPayload {
+    sub: Uuid,
+    realm_id: Uuid,
+    role: UserRole,
+}
+
+fn get_claims_from_token(token: &str) -> Option<JwtPayload> {
+    let parts: Vec<&str> = token.split('.').collect();
+    if parts.len() != 3 { return None; }
+
+    if let Ok(decoded_vec) = URL_SAFE_NO_PAD.decode(parts[1]) {
+        if let Ok(json_str) = std::str::from_utf8(&decoded_vec) {
+            web_sys::console::log_1(&format!("JWT Payload: {}", json_str).into());
+        }
+
+        return serde_json::from_slice(&decoded_vec).ok();
+    }
+    None
+}
+
+#[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum UserRole {
+    SuperUser = -1,
+    Admin = 1,
+    User = 2,
 }

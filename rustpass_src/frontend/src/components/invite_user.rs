@@ -1,10 +1,11 @@
+use uuid::Uuid;
 use crate::{models::user::InviteUserDto, utils::api::api_post};
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct UserInviteFormProps {
-    pub realm_id: i64,
-    pub admin_id: i64,
+    pub realm_id: Uuid,
+    pub admin_id: Uuid,
     pub on_success: Callback<()>,
 }
 

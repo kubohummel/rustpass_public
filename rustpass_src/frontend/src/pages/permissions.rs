@@ -1,21 +1,22 @@
 use crate::components::{DeleteConfirm, Modal, PermissionForm};
 use crate::utils::api::{api_delete, api_get};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct PermissionsPageProps {
-    pub current_admin_id: i64,
-    pub current_realm_id: i64,
+    pub current_admin_id: Uuid,
+    pub current_realm_id: Uuid,
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct PermissionData {
-    id: i64,
+    id: Uuid,
     name: String,
     description: String,
-    realm_id: i64,
-    created_by: Option<i64>,
+    realm_id: Uuid,
+    created_by: Option<Uuid>,
 }
 
 #[component]
@@ -152,7 +153,7 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
                                         { for (*permissions).iter().map(|perm| {
                                             html! {
                                                 <PermissionRow
-                                                    key={perm.id}
+                                                    key={perm.id.to_string()}
                                                     id={perm.id}
                                                     name={perm.name.clone()}
                                                     desc={perm.description.clone()}
@@ -222,12 +223,12 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
 
 #[derive(Properties, PartialEq)]
 struct PermRowProps {
-    pub id: i64,
+    pub id: Uuid,
     pub name: String,
     pub desc: String,
     pub groups: i32,
     pub users: i32,
-    pub realm_id: i64,
+    pub realm_id: Uuid,
     pub on_edit: Callback<PermissionData>,
     pub on_delete: Callback<PermissionData>,
 }

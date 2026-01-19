@@ -1,20 +1,22 @@
 use crate::components::{DeleteConfirm, GroupForm, Modal};
 use crate::utils::api::{api_delete, api_get};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct GroupsPageProps {
-    pub current_realm_id: i64,
+    pub current_realm_id: Uuid,
+    pub current_admin_id: Uuid,
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct GroupData {
-    id: i64,
+    id: Uuid,
     name: String,
     description: String,
-    realm_id: i64,
-    created_by: i64,
+    realm_id: Uuid,
+    admin_id: Uuid,
 }
 
 #[component]
@@ -25,6 +27,7 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
     let group_to_edit = use_state(|| None::<GroupData>);
     let group_to_delete = use_state(|| None::<GroupData>);
     let current_realm_id = props.current_realm_id;
+    let current_admin_id = props.current_admin_id;
 
     // Fetch groups on mount
     {
@@ -149,11 +152,12 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
                                         { for (*groups).iter().map(|group| {
                                             html! {
                                                 <GroupRow
-                                                    key={group.id}
+                                                    key={group.id.to_string()}
                                                     id={group.id}
                                                     name={group.name.clone()}
                                                     desc={group.description.clone()}
                                                     realm_id={group.realm_id}
+                                                    admin_id={group.admin_id}
                                                     on_edit={
                                                         let s = group_to_edit.clone();
                                                         Callback::from(move |g| s.set(Some(g)))
@@ -177,7 +181,7 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
                 <Modal title="Create New Group" on_close={on_close_modal.clone()}>
                     <GroupForm
                         realm_id={current_realm_id}
-                        admin_id={-1}
+                        admin_id={current_admin_id}
                         group_id={None}
                         initial_name={None::<String>}
                         initial_description={None::<String>}
@@ -191,7 +195,7 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
                 <Modal title="Edit Group" on_close={on_close_modal.clone()}>
                     <GroupForm
                         realm_id={current_realm_id}
-                        admin_id={-1}
+                        admin_id={current_admin_id}
                         group_id={Some(group.id)}
                         initial_name={Some(group.name.clone())}
                         initial_description={Some(group.description.clone())}
@@ -217,10 +221,11 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
 
 #[derive(Properties, PartialEq)]
 struct GroupRowProps {
-    pub id: i64,
+    pub id: Uuid,
     pub name: String,
     pub desc: String,
-    pub realm_id: i64,
+    pub realm_id: Uuid,
+    pub admin_id: Uuid,
     pub on_edit: Callback<GroupData>,
     pub on_delete: Callback<GroupData>,
 }
@@ -232,6 +237,7 @@ fn GroupRow(props: &GroupRowProps) -> Html {
         let name = props.name.clone();
         let desc = props.desc.clone();
         let realm_id = props.realm_id;
+        let admin_id = props.admin_id;
         let callback = props.on_edit.clone();
         Callback::from(move |_| {
             callback.emit(GroupData {
@@ -239,7 +245,7 @@ fn GroupRow(props: &GroupRowProps) -> Html {
                 name: name.clone(),
                 description: desc.clone(),
                 realm_id,
-                created_by: -1,
+                admin_id,
             });
         })
     };
@@ -249,6 +255,7 @@ fn GroupRow(props: &GroupRowProps) -> Html {
         let name = props.name.clone();
         let desc = props.desc.clone();
         let realm_id = props.realm_id;
+        let admin_id = props.admin_id;
         let callback = props.on_delete.clone();
         Callback::from(move |_| {
             callback.emit(GroupData {
@@ -256,7 +263,7 @@ fn GroupRow(props: &GroupRowProps) -> Html {
                 name: name.clone(),
                 description: desc.clone(),
                 realm_id,
-                created_by: -1,
+                admin_id
             });
         })
     };

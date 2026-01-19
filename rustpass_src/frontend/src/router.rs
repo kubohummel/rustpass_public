@@ -1,3 +1,4 @@
+use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
@@ -37,7 +38,7 @@ pub enum Route {
     NotFound,
 }
 
-pub fn switch(route: Route, realm_id: i64) -> Html {
+pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
     match route {
         Route::Start => html! { <pages::StartPage /> },
         Route::Login => html! { <pages::LoginPage /> },
@@ -49,11 +50,11 @@ pub fn switch(route: Route, realm_id: i64) -> Html {
         }
         Route::Settings => html! { <pages::SettingsPage /> },
         Route::Users => {
-            html! { <pages::UsersPage current_admin_id={-1} current_realm_id={realm_id} /> }
+            html! { <pages::UsersPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
-        Route::Groups => html! { <pages::GroupsPage current_realm_id={realm_id}  /> },
+        Route::Groups => html! { <pages::GroupsPage current_admin_id={admin_id} current_realm_id={realm_id}  /> },
         Route::Permissions => {
-            html! { <pages::PermissionsPage current_admin_id={-1} current_realm_id={realm_id} /> }
+            html! { <pages::PermissionsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
         Route::Register { token } => html! { <pages::RegisterPage token={token} /> },
         Route::NotFound => html! { <pages::NotFoundPage /> },
