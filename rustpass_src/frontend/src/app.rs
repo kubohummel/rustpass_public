@@ -147,56 +147,50 @@ fn AppContent() -> Html {
             />
         }
 
-            <aside class="w-64 bg-gray-900 border-r border-gray-800 flex flex-col">
+            <aside class="w-64 bg-gray-900 border border-gray-800 m-4 rounded-3xl flex flex-col shadow-2xl overflow-hidden">
                 <div class="p-6 border-b border-gray-800/50">
                     <div class="flex items-center justify-between group">
                         <div>
                             <p class="text-[10px] font-black text-blue-500 uppercase tracking-[0.2em]">{"Current Realm"}</p>
-                            <h1 class="text-xl font-bold truncate">
+                            <h1 class="text-xl font-bold truncate text-white">
                                 { if let Some(r) = &*current_realm { &r.name } else { "Loading..." } }
                             </h1>
                             if let Some(r) = &*current_realm {
-                            <p class="text-[11px] text-gray-500 italic truncate max-w-[180px]">
-                                { &r.description }
-                            </p>
-                        }
+                                <p class="text-[11px] text-gray-500 italic truncate max-w-[150px]">
+                                    { &r.description }
+                                </p>
+                            }
                         </div>
 
-                        {
-                            if *is_superuser {
-                                html! {
-                                    <div class="flex gap-1">
-                                        <button onclick={open_modal} class="p-1.5 rounded-md hover:bg-gray-800 text-gray-500 hover:text-white transition-colors">
-                                            <span class="text-xs">{"⇄"}</span>
-                                        </button>
+                        if *is_superuser {
+                            <div class="flex gap-1">
+                                <button onclick={open_modal} class="p-2 rounded-xl hover:bg-gray-800 text-gray-500 hover:text-white transition-all active:scale-90">
+                                    <span class="text-sm">{"⇄"}</span>
+                                </button>
 
-                                        <button
-                                            onclick={let s = is_realm_modal_open.clone(); move |_| s.set(true)}
-                                            class="p-1.5 rounded-md hover:bg-gray-800 text-gray-500 hover:text-blue-400 transition-colors"
-                                        >
-                                            <span class="text-xs">{"⚙"}</span>
-                                        </button>
-                                    </div>
-                                }
-                            } else {
-                                html! {}
-                            }
+                                <button
+                                    onclick={let s = is_realm_modal_open.clone(); move |_| s.set(true)}
+                                    class="p-2 rounded-xl hover:bg-gray-800 text-gray-500 hover:text-blue-400 transition-all active:scale-90"
+                                >
+                                    <span class="text-sm">{"⚙"}</span>
+                                </button>
+                            </div>
                         }
                     </div>
                 </div>
 
-                <nav class="flex-1 px-4 py-6 space-y-2">
+                <nav class="flex-1 px-3 py-6 space-y-1">
                     <SidebarItem route={Route::Start} label="Dashboard" />
                     <SidebarItem route={Route::Users} label="Users" />
                     <SidebarItem route={Route::Groups} label="Groups" />
                     <SidebarItem route={Route::Permissions} label="Permissions" />
 
-                    <div class="pt-4 mt-4 border-t border-gray-800">
+                    <div class="border-t border-gray-800/50">
                         <SidebarItem route={Route::Settings} label="Settings" />
                     </div>
                 </nav>
 
-                <div class="p-6 border-t border-gray-800 bg-gray-950/30">
+                <div class="p-6 bg-gray-950/40">
                      <h2 class="text-lg font-black tracking-tighter text-gray-700">{"RUSTPASS"}</h2>
                 </div>
             </aside>
@@ -241,9 +235,9 @@ fn SidebarItem(props: &SidebarItemProps) -> Html {
     };
 
     let active_class = if is_active {
-        "bg-blue-600/10 text-blue-400 border-l-2 border-blue-500"
+        "bg-blue-600/10 text-blue-400 rounded-xl border-l-2 border-blue-500"
     } else {
-        "text-gray-400 hover:bg-gray-800 hover:text-gray-200 border-l-2 border-transparent"
+        "text-gray-400 rounded-xl hover:bg-gray-800 hover:text-gray-200 border-l-2 border-transparent"
     };
 
     html! {
