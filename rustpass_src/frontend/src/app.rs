@@ -3,6 +3,8 @@ use crate::router::Route;
 use crate::utils::api::api_get;
 use yew::prelude::*;
 use yew_router::prelude::*;
+use crate::components::realm_management::RealmManagementModal;
+use crate::models::realm::Realm;
 
 fn is_authenticated() -> bool {
     if let Some(window) = web_sys::window()
@@ -12,13 +14,6 @@ fn is_authenticated() -> bool {
         return true;
     }
     false
-}
-
-#[derive(serde::Deserialize, Clone, PartialEq)]
-pub struct Realm {
-    pub id: i64,
-    pub name: String,
-    pub description: String,
 }
 
 #[component]
@@ -37,6 +32,7 @@ fn AppContent() -> Html {
     let realms = use_state(|| vec![]);
     let current_realm = use_state(|| None::<Realm>);
     let is_modal_open = use_state(|| false);
+    let is_realm_modal_open = use_state(|| false);
 
     let navigator = use_navigator().unwrap();
     let current_route = use_route::<Route>().unwrap_or(Route::Start);
@@ -134,6 +130,20 @@ fn AppContent() -> Html {
                 </div>
             }
 
+        if *is_realm_modal_open {
+            <RealmManagementModal
+                realms={(*realms).clone()}
+                on_close={
+                    let s = is_realm_modal_open.clone();
+                    Callback::from(move |_| s.set(false))
+                }
+                on_refresh={
+                    let is_auth = is_auth.clone();
+                    Callback::from(move |_| is_auth.set(*is_auth))
+                }
+            />
+        }
+
             <aside class="w-64 bg-gray-900 border-r border-gray-800 flex flex-col">
                 <div class="p-6 border-b border-gray-800/50">
                     <div class="flex items-center justify-between group">
@@ -152,9 +162,18 @@ fn AppContent() -> Html {
                         {
                             if *is_superuser {
                                 html! {
-                                    <button onclick={open_modal} class="p-1.5 rounded-md hover:bg-gray-800 text-gray-500 hover:text-white transition-colors">
-                                        <span class="text-xs">{"⇄"}</span>
-                                    </button>
+                                    <div class="flex gap-1">
+                                        <button onclick={open_modal} class="p-1.5 rounded-md hover:bg-gray-800 text-gray-500 hover:text-white transition-colors">
+                                            <span class="text-xs">{"⇄"}</span>
+                                        </button>
+
+                                        <button
+                                            onclick={let s = is_realm_modal_open.clone(); move |_| s.set(true)}
+                                            class="p-1.5 rounded-md hover:bg-gray-800 text-gray-500 hover:text-blue-400 transition-colors"
+                                        >
+                                            <span class="text-xs">{"⚙"}</span>
+                                        </button>
+                                    </div>
                                 }
                             } else {
                                 html! {}
