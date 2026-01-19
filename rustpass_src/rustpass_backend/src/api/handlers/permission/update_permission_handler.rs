@@ -10,13 +10,14 @@ use std::sync::Arc;
 
 #[utoipa::path(
     put,
-    path = "/permission/update/{permission_id}",
+    path = "/realm/{realm_id}/permission/update/{permission_id}",
     request_body = CreatePermissionDto,
     responses(
         (status = 200, body = Permission),
         (status = 404, description = "Permission not found")
     ),
     params(
+        ("realm_id" = i64, Path, description = "ID of the realm to update permissions for"),
         ("permission_id" = i64, Path, description = "ID of the permission to update")
     ),
     tag = "permission"
@@ -24,7 +25,7 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn update_permission_handler(
     State(state): State<Arc<AppState>>,
-    Path(permission_id): Path<i64>,
+    Path((_realm_id, permission_id)): Path<(i64, i64)>,
     Json(permission_update_dto): Json<CreatePermissionDto>,
 ) -> Result<Json<Permission>, ApiError> {
     let client = state.pool.get().await?;

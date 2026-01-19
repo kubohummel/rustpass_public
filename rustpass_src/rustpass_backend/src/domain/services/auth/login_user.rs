@@ -66,9 +66,10 @@ pub async fn login_user(
         &user.id.to_string(),
         &sid.to_string(),
         "rustpass_audience",
-        permissions,
+        user.role_id,
         "rustpass_issuer",
         state.cfg.jwt_expiry_seconds,
+        user.realm_id,
     )?;
 
     Ok(AuthResult {

@@ -1,3 +1,4 @@
+use crate::domain::enums::roles::UserRole;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -11,6 +12,7 @@ pub struct Claims {
     pub jti: String,
 
     // custom
-    pub sid: String,              // session id
-    pub permissions: Vec<String>, // or roles/scope
+    pub sid: String, // session id
+    pub role: UserRole,
+    pub realm_id: i64,
 }

@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 #[utoipa::path(
     get,
-    path = "/permission/realm/{realm_id}",
+    path = "/realm/{realm_id}/permission",
     responses(
         (status = 200, body = [Permission]),
         (status = 404, description = "Permissions not found for the specified realm")
