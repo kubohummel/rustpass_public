@@ -1,5 +1,5 @@
-use uuid::Uuid;
 use crate::{models::user::InviteUserDto, utils::api::api_post};
+use uuid::Uuid;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]

@@ -1,13 +1,13 @@
-use serde::Deserialize;
-use uuid::Uuid;
+use crate::components::realm_management::RealmManagementModal;
+use crate::models::realm::Realm;
 use crate::router;
 use crate::router::Route;
 use crate::utils::api::api_get;
+use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+use serde::Deserialize;
+use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
-use crate::components::realm_management::RealmManagementModal;
-use crate::models::realm::Realm;
-use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 
 fn is_authenticated() -> bool {
     if let Some(window) = web_sys::window()
@@ -74,8 +74,8 @@ fn AppContent() -> Html {
             if **is_auth {
                 if let Some(token) = web_sys::window()
                     .and_then(|w| w.local_storage().ok().flatten())
-                    .and_then(|s| s.get_item("auth_token").ok().flatten()) {
-
+                    .and_then(|s| s.get_item("auth_token").ok().flatten())
+                {
                     if let Some(claims) = get_claims_from_token(&token) {
                         admin_id.set(claims.sub);
                         initial_realm_id.set(claims.realm_id);
@@ -142,7 +142,10 @@ fn AppContent() -> Html {
     };
 
     let a_id = *admin_id;
-    let r_id = current_realm.as_ref().map(|r| r.id).unwrap_or(*initial_realm_id);
+    let r_id = current_realm
+        .as_ref()
+        .map(|r| r.id)
+        .unwrap_or(*initial_realm_id);
 
     // If not authenticated, show login without sidebar
     if !*is_auth {
@@ -293,7 +296,6 @@ fn SidebarItem(props: &SidebarItemProps) -> Html {
     }
 }
 
-
 // TODO: delete
 
 #[derive(Deserialize)]
@@ -305,7 +307,9 @@ struct JwtPayload {
 
 fn get_claims_from_token(token: &str) -> Option<JwtPayload> {
     let parts: Vec<&str> = token.split('.').collect();
-    if parts.len() != 3 { return None; }
+    if parts.len() != 3 {
+        return None;
+    }
 
     if let Ok(decoded_vec) = URL_SAFE_NO_PAD.decode(parts[1]) {
         if let Ok(json_str) = std::str::from_utf8(&decoded_vec) {

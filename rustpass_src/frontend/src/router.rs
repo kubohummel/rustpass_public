@@ -52,7 +52,9 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         Route::Users => {
             html! { <pages::UsersPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
-        Route::Groups => html! { <pages::GroupsPage current_admin_id={admin_id} current_realm_id={realm_id}  /> },
+        Route::Groups => {
+            html! { <pages::GroupsPage current_admin_id={admin_id} current_realm_id={realm_id}  /> }
+        }
         Route::Permissions => {
             html! { <pages::PermissionsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }

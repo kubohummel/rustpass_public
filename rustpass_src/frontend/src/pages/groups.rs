@@ -96,7 +96,11 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
                 let group_id = group.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let _ = api_delete(&format!("http://127.0.0.1:8888/realm/{}/group/{}", current_realm_id, group_id)).await;
+                    let _ = api_delete(&format!(
+                        "http://127.0.0.1:8888/realm/{}/group/{}",
+                        current_realm_id, group_id
+                    ))
+                    .await;
                     on_close_all.emit(());
                 });
             }
@@ -263,7 +267,7 @@ fn GroupRow(props: &GroupRowProps) -> Html {
                 name: name.clone(),
                 description: desc.clone(),
                 realm_id,
-                admin_id
+                admin_id,
             });
         })
     };
