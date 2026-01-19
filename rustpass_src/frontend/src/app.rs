@@ -29,13 +29,11 @@ pub fn App() -> Html {
 fn AppContent() -> Html {
     let user_realm_id = -1; // TODO
     let is_superuser = use_state(|| true); // TODO
-    let realms = use_state(|| vec![]);
+    let realms = use_state(Vec::new);
     let current_realm = use_state(|| None::<Realm>);
     let is_modal_open = use_state(|| false);
     let is_realm_modal_open = use_state(|| false);
 
-    let navigator = use_navigator().unwrap();
-    let current_route = use_route::<Route>().unwrap_or(Route::Start);
     let is_auth = use_state(is_authenticated);
     let refresh_trigger = use_state(|| 0);
 
