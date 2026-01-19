@@ -1,13 +1,12 @@
 use crate::api::handlers::{auth, group, permission, realm, user};
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
-use crate::api::models::group::group::Group;
+use crate::api::models::group::create_group_request::CreateGroupRequest;
+use crate::api::models::group::group_response::GroupResponse;
 use crate::api::models::realm::realm::Realm;
-use crate::api::models::user::user::User;
+use crate::api::models::user::user::UserResponse;
 use crate::domain::models::permission::Permission;
-use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
-use crate::infrastructure::dtos::send_email_dto::SendEmailDto;
 use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 
 use utoipa::openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme};
@@ -45,20 +44,18 @@ use utoipa::{Modify, OpenApi};
         auth::login_handler::login_handler,
         auth::refresh_handler::refresh_handler,
 
-        crate::api::routes::hello_handler,
-        crate::api::routes::mail_handler),
+        crate::api::routes::hello_handler),
     components(schemas(
         CreateUserDto,
-        User,
         CreateRealmDto,
         Realm,
-        CreateGroupDto,
-        Group,
+        CreateGroupRequest,
+        GroupResponse,
         CreatePermissionDto,
         Permission,
         LoginRequest,
         AuthResult,
-        SendEmailDto,
+        UserResponse,
     )),
     tags(
         (name = "user", description = "user controller"),

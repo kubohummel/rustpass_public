@@ -1,8 +1,8 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::group::group::Group;
+use crate::api::models::group::create_group_request::CreateGroupRequest;
+use crate::api::models::group::group_response::GroupResponse;
 use crate::app_state::AppState;
-use crate::infrastructure::dtos::create_group_dto::CreateGroupDto;
-use crate::infrastructure::repositories::group::create_group;
+use crate::domain::services;
 use axum::Json;
 use axum::extract::State;
 use axum_macros::debug_handler;
@@ -10,10 +10,12 @@ use std::sync::Arc;
 
 #[utoipa::path(
     post,
+    path = "/group/create",
+    request_body = CreateGroupRequest,
     path = "/realm/{realm_id}/group/create",
-    request_body = CreateGroupDto,
+    request_body = CreateGroupRequest,
     responses(
-        (status = 201, body = Group),
+        (status = 201, body = GroupResponse),
         (status = 400, description = "Invalid input data")
     ),
     params(
@@ -24,11 +26,9 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn create_group_handler(
     State(state): State<Arc<AppState>>,
-    Json(group_create_dto): Json<CreateGroupDto>,
-) -> Result<Json<Group>, ApiError> {
-    let client = state.pool.get().await?;
+    Json(group_create_dto): Json<CreateGroupRequest>,
+) -> Result<Json<GroupResponse>, ApiError> {
+    let group = services::group::create_group::create_group(state, group_create_dto).await?;
 
-    let group = create_group(group_create_dto, &client).await?;
-
-    Ok(Json(Group::from(group)))
+    Ok(Json(GroupResponse::from(group)))
 }

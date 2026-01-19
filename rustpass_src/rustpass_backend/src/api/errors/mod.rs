@@ -1,2 +1,3 @@
 pub mod api_error;
-pub mod register_user_error;
+mod group_error;
+mod user_error;

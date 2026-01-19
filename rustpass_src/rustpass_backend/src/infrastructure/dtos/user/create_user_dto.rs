@@ -1,14 +1,15 @@
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
+use uuid::Uuid;
 use validator::Validate;
 
 #[derive(Serialize, Deserialize, Debug, Clone, ToSchema, Validate)]
 pub struct CreateUserDto {
-    #[schema(example = 1)]
-    pub realm_id: i64,
+    #[schema(example = "550e8400-e29b-41d4-a716-446655440000")]
+    pub realm_id: Uuid,
 
-    #[schema(example = 2, nullable = true)]
-    pub created_by: Option<i64>,
+    #[schema(example = "550e8400-e29b-41d4-a716-446655440000", nullable = true)]
+    pub created_by: Option<Uuid>,
 
     #[schema(example = 2)]
     #[validate(range(min = 1, max = 3, message = "role does not exist"))]

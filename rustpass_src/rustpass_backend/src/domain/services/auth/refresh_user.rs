@@ -69,7 +69,7 @@ pub async fn refresh_user(
 
     // new jwt
     let client = state.pool.get().await?;
-    let user_id_i64: i64 = session.user_id.parse().unwrap_or_default();
+    let user_id_i64 = session.user_id;
     let user = get_user(user_id_i64, &client).await?;
     let user = user.ok_or(AuthError::WrongCredentials)?;
 
@@ -81,7 +81,7 @@ pub async fn refresh_user(
 
     let jwt = create_jwt(
         &state.cfg.jwt_secret.clone().into_bytes(),
-        &session.user_id,
+        session.user_id,
         &session_key.replace("sid:", ""),
         "rustpass_audience",
         user.role_id,

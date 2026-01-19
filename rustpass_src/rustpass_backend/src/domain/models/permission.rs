@@ -1,16 +1,17 @@
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
+use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct Permission {
-    #[schema(example = 1)]
-    pub id: i64,
+    #[schema(example = "")]
+    pub id: Uuid,
 
-    #[schema(example = 1)]
-    pub realm_id: i64,
+    #[schema(example = "")]
+    pub realm_id: Uuid,
 
-    #[schema(example = 2, nullable = true)]
-    pub created_by: Option<i64>,
+    #[schema(example = "", nullable = true)]
+    pub created_by: Option<Uuid>,
 
     #[schema(example = "File.Write")]
     pub name: String,

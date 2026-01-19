@@ -1,6 +1,8 @@
-use crate::api::errors::register_user_error::register_user_error;
+use crate::api::errors::group_error::group_error;
+use crate::api::errors::user_error::user_error;
 use crate::domain::errors::auth_error::AuthError;
-use crate::domain::errors::register_user_error::RegisterUserError;
+use crate::domain::errors::group_error::GroupError;
+use crate::domain::errors::user_error::UserError;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -38,9 +40,6 @@ pub enum ApiError {
     #[schema(value_type = String)]
     LoginError(#[from] AuthError),
 
-    #[error("User already exists")]
-    UserAlreadyExists,
-
     #[error("Invitation not found or expired")]
     InviteNotFound,
 
@@ -54,7 +53,11 @@ pub enum ApiError {
 
     #[error("Register user error: {0}")]
     #[schema(value_type = String)]
-    RegisterUser(#[from] RegisterUserError),
+    UserError(#[from] UserError),
+
+    #[error("Other error: {0}")]
+    #[schema(value_type = String)]
+    GroupError(#[from] GroupError),
 
     #[error("Forbidden")]
     Forbidden,
@@ -94,7 +97,6 @@ impl IntoResponse for ApiError {
                 eprintln!("Email building error: {}", err);
                 (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
             }
-            ApiError::UserAlreadyExists => (StatusCode::CONFLICT, "User already exists"),
             ApiError::InviteNotFound => (StatusCode::NOT_FOUND, "Invitation not found or expired"),
             ApiError::RedisConnection(err) => {
                 eprintln!("Redis connection error: {}", err);
@@ -107,9 +109,13 @@ impl IntoResponse for ApiError {
                     "Data serialization/deserialization failed",
                 )
             }
-            ApiError::RegisterUser(err) => {
+            ApiError::UserError(err) => {
                 eprintln!("Register user error: {}", err);
-                register_user_error(err)
+                user_error(err)
+            }
+            ApiError::GroupError(err) => {
+                eprintln!("Group error: {}", err);
+                group_error(err)
             }
             ApiError::Forbidden => (StatusCode::FORBIDDEN, "Forbidden"),
         };

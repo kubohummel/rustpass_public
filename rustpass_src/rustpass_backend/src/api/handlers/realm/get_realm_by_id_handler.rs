@@ -5,11 +5,12 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     get,
     path = "/realm/{realm_id}",
-    params(("realm_id" = i64, Path, description = "The ID of the realm to retrieve", example = 1)),
+    params(("realm_id" = Uuid, Path, description = "The ID of the realm to retrieve", example = "")),
     responses(
         (status = 200, body = Realm, description = "The realm details"),
         (status = 404, description = "Realm not found")
@@ -19,7 +20,7 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn get_realm_by_id_handler(
     State(state): State<Arc<AppState>>,
-    Path(realm_id): Path<i64>,
+    Path(realm_id): Path<Uuid>,
 ) -> Result<Json<Realm>, ApiError> {
     let client = state.pool.get().await?;
 

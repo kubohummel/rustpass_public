@@ -2,8 +2,9 @@ use crate::domain::enums::roles::UserRole;
 use crate::domain::models::user::User;
 use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 use tokio_postgres::{Error, Row};
+use uuid::Uuid;
 
-pub async fn get_user(id: i64, client: &tokio_postgres::Client) -> Result<Option<User>, Error> {
+pub async fn get_user(id: Uuid, client: &tokio_postgres::Client) -> Result<Option<User>, Error> {
     let row = client
         .query_opt(
             "SELECT id, realm_id, role_id, username, email, password_hash, first_name, last_name, created_at, created_by \
@@ -19,7 +20,7 @@ pub async fn get_user(id: i64, client: &tokio_postgres::Client) -> Result<Option
 }
 
 pub async fn get_users_by_realm(
-    realm_id: i64,
+    realm_id: Uuid,
     client: &tokio_postgres::Client,
 ) -> Result<Vec<User>, Error> {
     let rows = client
@@ -63,7 +64,7 @@ pub async fn create_user(
 }
 
 pub async fn update_user(
-    id: i64,
+    id: Uuid,
     user: CreateUserDto,
     client: &tokio_postgres::Client,
 ) -> Result<User, Error> {
@@ -88,7 +89,7 @@ pub async fn update_user(
     try_from_row(&row)
 }
 
-pub async fn delete_user(id: i64, client: &tokio_postgres::Client) -> Result<(), Error> {
+pub async fn delete_user(id: Uuid, client: &tokio_postgres::Client) -> Result<(), Error> {
     client
         .execute(
             "UPDATE \"user\" SET delete_flag = true, username = '', email = '' WHERE id = $1",

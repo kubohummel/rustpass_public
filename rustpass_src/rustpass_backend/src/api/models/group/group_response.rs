@@ -1,16 +1,17 @@
 use chrono::NaiveDateTime;
 use utoipa::ToSchema;
+use uuid::Uuid;
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, ToSchema)]
-pub struct Group {
-    #[schema(example = 1)]
-    pub id: i64,
+pub struct GroupResponse {
+    #[schema(example = "")]
+    pub id: Uuid,
 
-    #[schema(example = 2)]
-    pub realm_id: i64,
+    #[schema(example = "")]
+    pub realm_id: Uuid,
 
-    #[schema(example = 3)]
-    pub created_by: i64,
+    #[schema(example = "")]
+    pub created_by: Uuid,
 
     #[schema(
         value_type = String,
@@ -26,9 +27,9 @@ pub struct Group {
     pub description: String,
 }
 
-impl From<crate::domain::models::group::Group> for Group {
+impl From<crate::domain::models::group::Group> for GroupResponse {
     fn from(group: crate::domain::models::group::Group) -> Self {
-        Group {
+        GroupResponse {
             id: group.id,
             realm_id: group.realm_id,
             created_by: group.created_by,
