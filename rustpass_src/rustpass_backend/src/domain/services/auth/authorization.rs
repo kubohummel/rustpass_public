@@ -16,7 +16,6 @@ pub async fn authorize_user(
     let role = auth_user.role;
     let user_realm = auth_user.realm_id;
 
-    // božský mód
     if role == UserRole::SuperUser {
         return Ok(next.run(request).await);
     }
