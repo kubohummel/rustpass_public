@@ -32,7 +32,8 @@ pub fn App() -> Html {
 
 #[component]
 fn AppContent() -> Html {
-    let is_superuser = use_state(|| true);
+    let user_realm_id = -1; // TODO
+    let is_superuser = use_state(|| true); // TODO
     let realms = use_state(|| vec![]);
     let current_realm = use_state(|| None::<Realm>);
     let is_modal_open = use_state(|| false);
@@ -49,9 +50,14 @@ fn AppContent() -> Html {
         move |is_auth| {
             if **is_auth {
                 wasm_bindgen_futures::spawn_local(async move {
-                    let url = "http://127.0.0.1:8888/realm/all";
+                    let url = if *is_superuser {
+                        "http://127.0.0.1:8888/realm/all".to_string()
+                    } else {
+                        format!("http://127.0.0.1:8888/realm/{}", user_realm_id)
+                    };
 
-                    if let Ok(response) = api_get(&url).await {
+                    if let Ok(response) = api_get(&url).await
+                    {
                         if *is_superuser {
                             if let Ok(data) = response.json::<Vec<Realm>>().await {
                                 realms.set(data.clone());
