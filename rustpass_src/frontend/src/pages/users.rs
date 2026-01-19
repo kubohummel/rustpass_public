@@ -33,9 +33,9 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
     {
         let users = users.clone();
         let loading = loading.clone();
-        use_effect_with((), move |_| {
+        use_effect_with(current_realm_id, move |&r_id| {
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/user/realm/{}", current_realm_id);
+                let url = format!("http://127.0.0.1:8888/user/realm/{}", r_id);
                 if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<UserData>>().await
                 {
