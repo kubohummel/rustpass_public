@@ -41,7 +41,7 @@ impl From<crate::domain::models::user::User> for UserResponse {
         UserResponse {
             id: user.id,
             realm_id: user.realm_id,
-            role_id: user.role_id,
+            role_id: user.role_id as i64,
             username: user.username,
             email: user.email,
             first_name: user.first_name,

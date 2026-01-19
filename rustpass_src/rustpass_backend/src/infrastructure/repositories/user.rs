@@ -1,3 +1,4 @@
+use crate::domain::enums::roles::UserRole;
 use crate::domain::models::user::User;
 use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 use tokio_postgres::{Error, Row};
@@ -135,10 +136,18 @@ pub async fn get_user_by_email(
 }
 
 fn try_from_row(row: &Row) -> Result<User, Error> {
+    let role_id_i64: i64 = row.try_get("role_id")?;
+    let role_id = match role_id_i64 {
+        -1 => UserRole::SuperUser,
+        1 => UserRole::Admin,
+        2 => UserRole::User,
+        _ => UserRole::User,
+    };
+
     Ok(User {
         id: row.try_get("id")?,
         realm_id: row.try_get("realm_id")?,
-        role_id: row.try_get("role_id")?,
+        role_id,
         username: row.try_get("username")?,
         email: row.try_get("email")?,
         password_hash: row.try_get("password_hash")?,

@@ -11,7 +11,8 @@ use uuid::Uuid;
     delete,
     path = "/permission/delete/{permission_id}",
     params(
-        ("permission_id" = Uuid, Path, description = "ID of the permission to delete", example = "")
+        ("realm_id" = Uuid, Path, description = "ID of the realm to delete permissions for"),
+        ("permission_id" = Uuid, Path, description = "ID of the permission to delete")
     ),
     responses(
         (status = 204, description = "Permission deleted successfully"),
@@ -22,7 +23,7 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn delete_permission_handler(
     State(state): State<Arc<AppState>>,
-    Path(permission_id): Path<Uuid>,
+    Path((_realm_id, permission_id)): Path<(i64, i64)>,
 ) -> Result<StatusCode, ApiError> {
     let client = state.pool.get().await?;
 

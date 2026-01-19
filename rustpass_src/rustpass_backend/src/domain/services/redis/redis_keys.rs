@@ -11,3 +11,11 @@ pub fn session_key(session_id: &Uuid) -> String {
 pub fn refresh_token_key(token: &str) -> String {
     format!("RefreshTokenService:refresh_token:{}", token)
 }
+
+pub fn mfa_session_key(session_token: &str) -> String {
+    format!("MfaService:session:{}", session_token)
+}
+
+pub fn mfa_attempts_key(session_token: &str) -> String {
+    format!("MfaService:attempts:{}", session_token)
+}

@@ -10,11 +10,14 @@ use std::sync::Arc;
 
 #[utoipa::path(
     post,
-    path = "/permission/create",
+    path = "/realm/{realm_id}/permission/create",
     request_body = CreatePermissionDto,
     responses(
         (status = 200, body = Permission),
         (status = 404, description = "permission not found")
+    ),
+     params(
+        ("realm_id" = i64, Path, description = "ID of the realm to create permissions for")
     ),
     tag = "permission"
 )]

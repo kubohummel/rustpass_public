@@ -9,8 +9,10 @@ use uuid::Uuid;
 
 #[utoipa::path(
     delete,
-    path = "/user/{user_id}",
-    params(("user_id" = Uuid, Path, description = "The ID of the user to retrieve", example = "")),
+    path = "/realm/{realm_id}/user/{user_id}",
+    params(
+        ("realm_id" = Uuid, Path, description = "ID of the realm to delete user for"),
+        ("user_id" = Uuid, Path, description = "The ID of the user to retrieve", example = 1)),
     responses(
         (status = 200),
         (status = 404, description = "User not found")
@@ -20,7 +22,7 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn delete_user_handler(
     State(state): State<Arc<AppState>>,
-    Path(user_id): Path<Uuid>,
+    Path((_realm_id, user_id)): Path<(Uuid, Uuid)>,
 ) -> Result<StatusCode, ApiError> {
     services::user::delete_user::delete_user(state, user_id).await?;
     Ok(StatusCode::NO_CONTENT)

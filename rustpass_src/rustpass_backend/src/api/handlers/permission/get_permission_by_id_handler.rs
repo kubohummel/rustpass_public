@@ -6,13 +6,13 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
-use uuid::Uuid;
 
 #[utoipa::path(
     get,
-    path = "/permission/{permission_id}",
+    path = "/realm/{realm_id}/permission/{permission_id}",
     params(
-        ("permission_id" = Uuid, Path, description = "ID of the permission to retrieve", example = "")
+        ("realm_id" = Uuid, Path, description = "ID of the realm the permission belongs to"),
+        ("permission_id" = Uuid, Path, description = "ID of the permission to retrieve")
     ),
     responses(
         (status = 200, body = Permission),
@@ -23,7 +23,7 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn get_permission_by_id_handler(
     State(state): State<Arc<AppState>>,
-    Path(permission_id): Path<Uuid>,
+    Path((_realm_id, permission_id)): Path<(Uuid, Uuid)>,
 ) -> Result<Json<Permission>, ApiError> {
     let client = state.pool.get().await?;
 

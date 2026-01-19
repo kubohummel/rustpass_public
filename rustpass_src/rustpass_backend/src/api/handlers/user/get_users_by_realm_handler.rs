@@ -10,8 +10,8 @@ use uuid::Uuid;
 
 #[utoipa::path(
     get,
-    path = "/user/realm/{realm_id}",
-    params(("realm_id" = Uuid, Path, description = "The ID of the realm to retrieve user from", example = "")),
+    path = "/realm/{realm_id}/user",
+    params(("realm_id" = Uuid, Path, description = "The ID of the realm to retrieve users from", example = 1)),
     responses(
         (status = 200, description = "List of user in the specified realm", body = [UserResponse]),
         (status = 404, description = "Realm not found")

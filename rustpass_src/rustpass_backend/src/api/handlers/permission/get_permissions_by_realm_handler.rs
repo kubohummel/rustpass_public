@@ -6,13 +6,12 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
-use uuid::Uuid;
 
 #[utoipa::path(
     get,
-    path = "/permission/realm/{realm_id}",
+    path = "/realm/{realm_id}/permission",
     params(
-        ("realm_id" = Uuid, Path, description = "ID of the realm to retrieve permissions for", example = "")
+        ("realm_id" = Uuid, Path, description = "ID of the realm to retrieve permissions for")
     ),
     responses(
         (status = 200, body = [Permission]),

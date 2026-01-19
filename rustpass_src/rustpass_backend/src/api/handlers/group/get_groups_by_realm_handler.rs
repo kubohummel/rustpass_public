@@ -10,10 +10,10 @@ use uuid::Uuid;
 
 #[utoipa::path(
     get,
-    path = "/group/realm/{realm_id}",
-    params(("realm_id" = Uuid, Path, description = "The ID of the realm to retrieve group from", example = "")),
+    path = "/realm/{realm_id}/group",
+    params(("realm_id" = Uuid, Path, description = "The ID of the realm to retrieve groups from", example = "")),
     responses(
-        (status = 200, description = "List of group in the specified realm", body = [GroupResponse]),
+        (status = 200, description = "List of groups in the specified realm", body = [GroupResponse]),
         (status = 404, description = "Realm not found")
     ),
     tag = "group"

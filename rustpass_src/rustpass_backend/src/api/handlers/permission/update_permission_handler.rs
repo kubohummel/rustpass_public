@@ -11,10 +11,11 @@ use uuid::Uuid;
 
 #[utoipa::path(
     put,
-    path = "/permission/update/{permission_id}",
+    path = "/realm/{realm_id}/permission/update/{permission_id}",
     request_body = CreatePermissionDto,
     params(
-        ("permission_id" = Uuid, Path, description = "ID of the permission to update", example = "")
+        ("realm_id" = Uuid, Path, description = "ID of the realm to update permissions for"),
+        ("permission_id" = Uuid, Path, description = "ID of the permission to update")
     ),
     responses(
         (status = 200, body = Permission),
@@ -25,7 +26,7 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn update_permission_handler(
     State(state): State<Arc<AppState>>,
-    Path(permission_id): Path<Uuid>,
+    Path((_realm_id, permission_id)): Path<(Uuid, Uuid)>,
     Json(permission_update_dto): Json<CreatePermissionDto>,
 ) -> Result<Json<Permission>, ApiError> {
     let client = state.pool.get().await?;

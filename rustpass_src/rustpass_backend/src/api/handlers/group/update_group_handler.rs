@@ -12,21 +12,24 @@ use uuid::Uuid;
 
 #[utoipa::path(
     put,
-    path = "/group/{group_id}",
-    params(("group_id" = Uuid, Path, description = "The ID of the group to update", example = "")),
-    request_body(content = UpdateGroupRequest, description = "The group data to update", content_type = "application/json"),
+    path = "/realm/{realm_id}/group/{group_id}",
+    request_body(content = CreateGroupDto, description = "The group data to update", content_type = "application/json"),
     responses(
         (status = 200, description = "The updated group", body = GroupResponse),
         (status = 404, description = "Group not found"),
         (status = 400, description = "Invalid input data")
+    ),
+    params(
+        ("realm_id" = i64, Path, description = "ID of the realm to retrieve group from"),
+        ("group_id" = i64, Path, description = "The ID of the group to update", example = 1),
     ),
     tag = "group"
 )]
 #[debug_handler]
 pub async fn update_group_handler(
     State(state): State<Arc<AppState>>,
-    Path(group_id): Path<Uuid>,
-    Json(group_update_dto): Json<UpdateGroupRequest>,
+    Path((_realm_id, group_id)): Path<(Uuid, Uuid)>,
+    Json(group_update_dto): Json<CreateGroupDto>,
 ) -> Result<Json<GroupResponse>, ApiError> {
     let update_group = UpdateGroupDto::from(group_update_dto, group_id);
 

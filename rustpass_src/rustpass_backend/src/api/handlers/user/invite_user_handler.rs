@@ -6,11 +6,15 @@ use axum::Json;
 use axum::extract::State;
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     post,
-    path = "/user/invite",
-    request_body = InviteUserRequest,
+    path = "/realm/{realm_id}/user/invite",
+    request_body = InviteUserDto,
+      params(
+        ("realm_id" = Uuid, Path, description = "ID of the realm to invite user to")
+    ),
     responses(
         (status = 200, description = "User invited successfully"),
         (status = 400, description = "Bad Request", body = ApiError),
@@ -26,6 +30,7 @@ use std::sync::Arc;
 pub async fn invite_user_handler(
     State(state): State<Arc<AppState>>,
     Json(data): Json<InviteUserRequest>,
+    Path(_realm_id): Patch<Uuid>
 ) -> Result<(), ApiError> {
     services::user::invite_user::invite_user(state, data).await?;
     Ok(())

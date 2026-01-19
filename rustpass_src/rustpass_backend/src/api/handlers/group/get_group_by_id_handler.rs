@@ -11,8 +11,11 @@ use uuid::Uuid;
 
 #[utoipa::path(
     get,
-    path = "/group/{group_id}",
-    params(("group_id" = Uuid, Path, description = "The ID of the group to retrieve", example = "")),
+    path = "/realm/{realm_id}/group/{group_id}",
+    params(
+        ("realm_id" = Uuid, Path, description = "ID of the realm to retrieve group for"),
+        ("group_id" = Uuid, Path, description = "The ID of the group to retrieve", example = 1)
+    ),
     responses(
         (status = 200, body = GroupResponse),
         (status = 404, description = "Group not found")
@@ -22,8 +25,8 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn get_group_by_id_handler(
     State(state): State<Arc<AppState>>,
-    Path(group_id): Path<Uuid>,
-) -> Result<Json<GroupResponse>, ApiError> {
+    Path((_realm_id, group_id)): Path<(Uuid, Uuid)>,
+) -> Result<Json<Group>, ApiError> {
     let group = services::group::get_group_by_id::get_group_by_id(state, group_id)
         .await?
         .ok_or(GroupError::GroupNotFound)?;
