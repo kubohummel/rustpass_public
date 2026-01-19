@@ -3,6 +3,7 @@ use crate::domain::enums::roles::UserRole;
 use crate::domain::services::auth::authentication::AuthenticatedUser;
 use axum::http::Method;
 use axum::{extract::Request, middleware::Next, response::Response};
+use uuid::Uuid;
 
 pub async fn authorize_user(
     auth_user: AuthenticatedUser,
@@ -31,7 +32,7 @@ pub async fn authorize_user(
     if role == UserRole::User {
         match request.method() {
             &Method::GET | &Method::PUT => {
-                if is_accessing_own_user_data(path, &user_realm.to_string(), &auth_user.id) {
+                if is_accessing_own_user_data(path, user_realm, auth_user.id) {
                     return Ok(next.run(request).await);
                 }
             }
@@ -43,12 +44,12 @@ pub async fn authorize_user(
     Err(ApiError::Forbidden)
 }
 
-fn is_accessing_own_realm(path: &str, user_realm_id: i64) -> bool {
+fn is_accessing_own_realm(path: &str, user_realm_id: Uuid) -> bool {
     let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
 
     if segments.len() >= 2
         && segments[0] == "realm"
-        && let Ok(path_realm_id) = segments[1].parse::<i64>()
+        && let Ok(path_realm_id) = segments[1].parse::<Uuid>()
     {
         return path_realm_id == user_realm_id;
     }
@@ -73,7 +74,7 @@ fn is_realm_forbidden_operation(path: &str, method: &Method) -> bool {
     false
 }
 
-fn is_accessing_own_user_data(path: &str, realm_id: &str, user_id: &str) -> bool {
+fn is_accessing_own_user_data(path: &str, realm_id: Uuid, user_id: Uuid) -> bool {
     // has to be /realm/{realm_id}/user/{user_id}
     let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
 
@@ -85,5 +86,5 @@ fn is_accessing_own_user_data(path: &str, realm_id: &str, user_id: &str) -> bool
         return false;
     }
 
-    segments[1] == realm_id && segments[3] == user_id
+    segments[1] == realm_id.to_string() && segments[3] == user_id.to_string()
 }

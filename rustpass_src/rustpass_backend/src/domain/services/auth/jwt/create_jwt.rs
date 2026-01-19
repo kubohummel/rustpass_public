@@ -7,19 +7,19 @@ use uuid::Uuid;
 #[allow(clippy::too_many_arguments)]
 pub fn create_jwt(
     secret: &[u8],
-    user_id: &str,
+    user_id: Uuid,
     sid: &str,
     aud: &str,
     role: UserRole,
     issuer: &str,
     refresh_secs: u64,
-    realm_id: i64,
+    realm_id: Uuid,
 ) -> Result<String, jsonwebtoken::errors::Error> {
     let iat = Utc::now().timestamp() as u64;
     let exp = iat + refresh_secs;
     let claims = Claims {
         iss: issuer.to_string(),
-        sub: user_id.to_string(),
+        sub: user_id,
         aud: aud.to_string(),
         iat,
         exp,

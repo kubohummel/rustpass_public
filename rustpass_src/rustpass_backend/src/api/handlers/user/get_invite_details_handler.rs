@@ -21,7 +21,7 @@ pub struct InviteDetailsResponse {
     get,
     path = "/user/invite/{token}",
     params(
-        ("token" = Uuid, Path, description = "Invitation token")
+        ("token" = Uuid, Path, description = "Invitation token", example = "")
     ),
     responses(
         (status = 200, description = "Invitation details retrieved", body = InviteDetailsResponse),

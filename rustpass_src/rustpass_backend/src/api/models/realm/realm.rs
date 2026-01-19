@@ -1,10 +1,11 @@
 use chrono::NaiveDateTime;
 use utoipa::ToSchema;
+use uuid::Uuid;
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, ToSchema)]
 pub struct Realm {
     #[schema(example = 1)]
-    pub id: i64,
+    pub id: Uuid,
 
     #[schema(
         value_type = String,

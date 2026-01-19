@@ -4,11 +4,12 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     delete,
     path = "/realm/{realm_id}",
-    params(("realm_id" = i64, Path, description = "The ID of the realm to delete", example = 1)),
+    params(("realm_id" = Uuid, Path, description = "The ID of the realm to delete", example = "")),
     responses(
         (status = 204, description = "Realm deleted successfully with all user, permissions and group"),
         (status = 404, description = "Realm not found")
@@ -18,7 +19,7 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn delete_realm_handler(
     State(state): State<Arc<AppState>>,
-    Path(realm_id): Path<i64>,
+    Path(realm_id): Path<Uuid>,
 ) -> Result<StatusCode, ApiError> {
     let client = state.pool.get().await?;
 

@@ -1,2 +1,4 @@
 pub mod auth_error;
-pub mod register_user_error;
+pub mod group_error;
+pub mod mail_error;
+pub mod user_error;

@@ -7,25 +7,26 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     put,
     path = "/realm/{realm_id}/permission/update/{permission_id}",
     request_body = CreatePermissionDto,
+    params(
+        ("realm_id" = Uuid, Path, description = "ID of the realm to update permissions for"),
+        ("permission_id" = Uuid, Path, description = "ID of the permission to update")
+    ),
     responses(
         (status = 200, body = Permission),
         (status = 404, description = "Permission not found")
-    ),
-    params(
-        ("realm_id" = i64, Path, description = "ID of the realm to update permissions for"),
-        ("permission_id" = i64, Path, description = "ID of the permission to update")
     ),
     tag = "permission"
 )]
 #[debug_handler]
 pub async fn update_permission_handler(
     State(state): State<Arc<AppState>>,
-    Path((_realm_id, permission_id)): Path<(i64, i64)>,
+    Path((_realm_id, permission_id)): Path<(Uuid, Uuid)>,
     Json(permission_update_dto): Json<CreatePermissionDto>,
 ) -> Result<Json<Permission>, ApiError> {
     let client = state.pool.get().await?;

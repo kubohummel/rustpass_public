@@ -1,8 +1,10 @@
+use uuid::Uuid;
+
 #[derive(Debug, Clone)]
 pub struct Group {
-    pub id: i64,
-    pub realm_id: i64,
-    pub created_by: i64,
+    pub id: Uuid,
+    pub realm_id: Uuid,
+    pub created_by: Uuid,
     pub created_at: chrono::NaiveDateTime,
     pub name: String,
     pub description: String,

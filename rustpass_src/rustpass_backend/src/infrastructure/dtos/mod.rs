@@ -1,5 +1,4 @@
-pub mod create_group_dto;
 pub mod create_realm_dto;
+pub mod group;
 pub mod permission;
-pub mod send_email_dto;
 pub mod user;

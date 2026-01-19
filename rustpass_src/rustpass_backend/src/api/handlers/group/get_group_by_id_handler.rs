@@ -1,39 +1,35 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::group::group::Group;
+use crate::api::models::group::group_response::GroupResponse;
 use crate::app_state::AppState;
-use crate::infrastructure::repositories::group::get_group;
+use crate::domain::errors::group_error::GroupError;
+use crate::domain::services;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     get,
     path = "/realm/{realm_id}/group/{group_id}",
-    responses(
-        (status = 200, body = Group),
-        (status = 404, description = "Group not found")
-    ),
     params(
-        ("realm_id" = i64, Path, description = "ID of the realm to retrieve group for"),
-        ("group_id" = i64, Path, description = "The ID of the group to retrieve", example = 1)
+        ("realm_id" = Uuid, Path, description = "ID of the realm to retrieve group for"),
+        ("group_id" = Uuid, Path, description = "The ID of the group to retrieve", example = 1)
+    ),
+    responses(
+        (status = 200, body = GroupResponse),
+        (status = 404, description = "Group not found")
     ),
     tag = "group"
 )]
 #[debug_handler]
 pub async fn get_group_by_id_handler(
     State(state): State<Arc<AppState>>,
-    Path((_realm_id, group_id)): Path<(i64, i64)>,
-) -> Result<Json<Group>, ApiError> {
-    let client = state.pool.get().await?;
+    Path((_realm_id, group_id)): Path<(Uuid, Uuid)>,
+) -> Result<Json<GroupResponse>, ApiError> {
+    let group = services::group::get_group_by_id::get_group_by_id(state, group_id)
+        .await?
+        .ok_or(GroupError::GroupNotFound)?;
 
-    let group = get_group(group_id, &client).await?;
-
-    match group {
-        Some(group) => Ok(Json(Group::from(group))),
-        None => Err(ApiError::NotFound(format!(
-            "Group with id {} not found",
-            group_id
-        ))),
-    }
+    Ok(Json(GroupResponse::from(group)))
 }
