@@ -1,4 +1,3 @@
-use crate::domain::enums::roles::UserRole;
 use chrono::NaiveDateTime;
 use utoipa::ToSchema;
 

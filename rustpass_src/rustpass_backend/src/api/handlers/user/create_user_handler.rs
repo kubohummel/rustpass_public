@@ -4,7 +4,7 @@ use crate::app_state::AppState;
 use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 use crate::infrastructure::repositories::user::create_user;
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::State;
 use axum_macros::debug_handler;
 use std::sync::Arc;
 
@@ -24,7 +24,6 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn create_user_handler(
     State(state): State<Arc<AppState>>,
-    Path(_realm_id): Path<i64>,
     Json(user_create_dto): Json<CreateUserDto>,
 ) -> Result<Json<User>, ApiError> {
     let client = state.pool.get().await?;

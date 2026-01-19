@@ -2,6 +2,7 @@ use crate::api::api_doc::ApiDoc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
+use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
 use crate::api::handlers::group::create_group_handler::create_group_handler;
 use crate::api::handlers::group::delete_group_handler::delete_group_handler;
 use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
@@ -66,7 +67,8 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
 
     let auth = Router::new()
         .route("/login", post(login_handler))
-        .route("/refresh", post(refresh_handler));
+        .route("/refresh", post(refresh_handler))
+        .route("/mfa/verify", post(verify_mfa_handler));
 
     let realm_routes = Router::new()
         .nest("/user", user_routes)

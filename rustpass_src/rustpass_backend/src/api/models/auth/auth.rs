@@ -29,6 +29,24 @@ pub struct RefreshRequest {
     pub refresh_token: String,
 }
 
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, ToSchema)]
+pub struct MfaRequiredResponse {
+    #[schema(example = "j***@ex***le.com")]
+    pub masked_email: String,
+
+    #[schema(example = "a1b2c3d4-e5f6-7890-abcd-ef1234567890")]
+    pub mfa_session_token: String,
+}
+
+#[derive(Debug, Clone, serde::Deserialize, ToSchema)]
+pub struct MfaVerifyRequest {
+    #[schema(example = "a1b2c3d4-e5f6-7890-abcd-ef1234567890")]
+    pub mfa_session_token: String,
+
+    #[schema(example = "123456")]
+    pub code: String,
+}
+
 impl IntoResponse for AuthResult {
     fn into_response(self) -> Response {
         axum::Json(self).into_response()
