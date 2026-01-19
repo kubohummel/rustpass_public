@@ -46,14 +46,14 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
 
     let permission_routes = Router::new()
         .route("/{permission_id}", get(get_permission_by_id_handler))
-        .route("/realm/{realm_id}", get(get_permissions_by_realm_handler))
+        .route("/", get(get_permissions_by_realm_handler))
         .route("/create", post(create_permission_handler))
         .route("/{permission_id}", put(update_permission_handler))
         .route("/{permission_id}", delete(delete_permission_handler));
 
     let user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))
-        .route("/realm/{realm_id}", get(get_users_by_realm_handler))
+        .route("/", get(get_users_by_realm_handler))
         .route("/create", post(create_user_handler))
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
@@ -62,7 +62,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
 
     let group_routes = Router::new()
         .route("/{group_id}", get(get_group_by_id_handler))
-        .route("/realm/{realm_id}", get(get_groups_by_realm_handler))
+        .route("/", get(get_groups_by_realm_handler))
         .route("/create", post(create_group_handler))
         .route("/{group_id}", put(update_group_handler))
         .route("/{group_id}", delete(delete_group_handler));

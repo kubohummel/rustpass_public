@@ -69,7 +69,7 @@ fn AppContent() -> Html {
             if *is_auth {
                 wasm_bindgen_futures::spawn_local(async move {
                     let url = if *is_superuser {
-                        "http://127.0.0.1:8888/realm/all".to_string()
+                        "http://127.0.0.1:8888/realm".to_string()
                     } else {
                         format!("http://127.0.0.1:8888/realm/{}", user_realm_id)
                     };

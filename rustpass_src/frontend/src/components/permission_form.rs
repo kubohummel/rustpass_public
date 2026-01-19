@@ -80,9 +80,9 @@ pub fn PermissionForm(props: &PermissionFormProps) -> Html {
                     .unwrap_or_default();
 
                 let url = if let Some(id) = permission_id {
-                    format!("http://127.0.0.1:8888/permission/{}", id)
+                    format!("http://127.0.0.1:8888/realm/{}/permission/{}", realm_id, id)
                 } else {
-                    "http://127.0.0.1:8888/permission/create".to_string()
+                    format!("http://127.0.0.1:8888/realm/{}/permission/create", realm_id)
                 };
 
                 let request = if permission_id.is_some() {

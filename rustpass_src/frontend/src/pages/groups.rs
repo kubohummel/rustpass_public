@@ -35,7 +35,7 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/group/realm/{}", r_id);
+                let url = format!("http://127.0.0.1:8888/realm/{}/group", r_id);
                 if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<GroupData>>().await
                 {
@@ -56,7 +56,7 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/group/realm/{}", realm_id);
+                let url = format!("http://127.0.0.1:8888/realm/{}/group", realm_id);
                 if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<GroupData>>().await
                 {
@@ -93,7 +93,7 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
                 let group_id = group.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let _ = api_delete(&format!("http://127.0.0.1:8888/group/{}", group_id)).await;
+                    let _ = api_delete(&format!("http://127.0.0.1:8888/realm/{}/group/{}", current_realm_id, group_id)).await;
                     on_close_all.emit(());
                 });
             }

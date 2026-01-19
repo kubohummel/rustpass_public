@@ -78,9 +78,9 @@ pub fn GroupForm(props: &GroupFormProps) -> Html {
                     .unwrap_or_default();
 
                 let url = if let Some(id) = group_id {
-                    format!("http://127.0.0.1:8888/group/{}", id)
+                    format!("http://127.0.0.1:8888/realm/{}/group/{}", realm_id, id)
                 } else {
-                    "http://127.0.0.1:8888/group/create".to_string()
+                    format!("http://127.0.0.1:8888/realm/{}/group/create", realm_id)
                 };
 
                 let request = if group_id.is_some() {
