@@ -17,7 +17,7 @@ struct LoginRequest {
 enum LoginResponse {
     MfaRequired {
         masked_email: String,
-        user_id: i64,
+        mfa_session_token: String,
     },
     Success {
         token: String,
@@ -84,12 +84,12 @@ pub fn LoginPage() -> Html {
                             match resp.json::<LoginResponse>().await {
                                 Ok(LoginResponse::MfaRequired {
                                     masked_email,
-                                    user_id,
+                                    mfa_session_token,
                                 }) => {
                                     let encoded_email =
                                         urlencoding::encode(&masked_email).to_string();
                                     let route = Route::MfaVerify {
-                                        user_id,
+                                        mfa_session_token,
                                         masked_email: encoded_email.clone(),
                                     };
                                     navigator.push(&route);

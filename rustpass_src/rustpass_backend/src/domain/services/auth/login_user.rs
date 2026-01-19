@@ -1,5 +1,5 @@
 use crate::api::models::auth::auth::{LoginRequest, MfaRequiredResponse};
-use crate::api::models::redis::mfa::RedisMfaCode;
+use crate::api::models::redis::mfa::RedisMfaSession;
 use crate::app_state::AppState;
 use crate::domain::errors::auth_error::AuthError;
 use crate::domain::services::auth::verify_user::verify_user_password;
@@ -8,6 +8,7 @@ use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::repositories::user::get_user_by_username;
 use redis::AsyncCommands;
 use std::sync::Arc;
+use uuid::Uuid;
 
 pub enum LoginResponse {
     MfaRequired(MfaRequiredResponse),
@@ -34,7 +35,9 @@ pub async fn login_user(
         .get_multiplexed_async_connection()
         .await?;
 
-    let mfa_data = RedisMfaCode {
+    let mfa_session_token = Uuid::new_v4().to_string();
+
+    let mfa_data = RedisMfaSession {
         user_id: user.id,
         code: code_str.clone(),
         email: user.email.clone(),
@@ -43,7 +46,7 @@ pub async fn login_user(
     let mfa_json = serde_json::to_string(&mfa_data)?;
     let _: () = conn
         .set_ex(
-            redis_keys::mfa_code_key(user.id),
+            redis_keys::mfa_session_key(&mfa_session_token),
             mfa_json,
             300, // 5 minutes
         )
@@ -60,7 +63,7 @@ pub async fn login_user(
 
     Ok(LoginResponse::MfaRequired(MfaRequiredResponse {
         masked_email,
-        user_id: user.id,
+        mfa_session_token,
     }))
 }
 

@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::{
     api::models::{
         auth::auth::{AuthResult, MfaVerifyRequest},
-        redis::{mfa::RedisMfaCode, session::SessionValue},
+        redis::{mfa::RedisMfaSession, session::SessionValue},
     },
     app_state::AppState,
     domain::{
@@ -31,26 +31,28 @@ pub async fn login_with_mfa(
         .get_multiplexed_async_connection()
         .await?;
 
+    // Use the session token instead of user_id - no more exposing internal IDs
     let mfa_data: Option<String> = redis_conn
-        .get(redis_keys::mfa_code_key(verify_info.user_id))
+        .get(redis_keys::mfa_session_key(&verify_info.mfa_session_token))
         .await?;
 
     let mfa_data = mfa_data.ok_or(AuthError::WrongCredentials)?;
-    let mfa_code: RedisMfaCode = serde_json::from_str(&mfa_data)?;
+    let mfa_session: RedisMfaSession = serde_json::from_str(&mfa_data)?;
 
-    // Rate limiting: track failed MFA attempts per user in Redis
-    let attempts_key = format!("mfa_attempts:{}", verify_info.user_id);
-    let current_attempts_opt: Option<i32> = redis_conn.get(&attempts_key).await?;
-    let current_attempts = current_attempts_opt.unwrap_or(0);
-    let max_attempts: i32 = 5;
+    let attempts_key = redis_keys::mfa_attempts_key(&verify_info.mfa_session_token);
+    let current_attempts: i32 = redis_conn
+        .get(&attempts_key)
+        .await?
+        .unwrap_or("0".to_string())
+        .parse()
+        .unwrap_or(0);
 
-    if current_attempts >= max_attempts {
-        // Do not leak that the user is locked out; keep the generic error
+    if current_attempts >= 5 {
         return Err(AuthError::WrongCredentials);
     }
 
-    if mfa_code.code != verify_info.code {
-        let ttl_seconds: usize = 300; // lockout window for counting attempts
+    if mfa_session.code != verify_info.code {
+        let ttl_seconds: u64 = 300;
         let new_attempts = current_attempts + 1;
         let _: () = redis_conn
             .set_ex(&attempts_key, new_attempts, ttl_seconds)
@@ -58,15 +60,14 @@ pub async fn login_with_mfa(
         return Err(AuthError::WrongCredentials);
     }
 
-    // Successful verification: clear both the MFA code and the attempts counter
     let _ = redis_conn
-        .del(redis_keys::mfa_code_key(verify_info.user_id))
+        .del(redis_keys::mfa_session_key(&verify_info.mfa_session_token))
         .await?;
     let _ = redis_conn.del(&attempts_key).await?;
 
     let client = state.pool.get().await?;
 
-    let permissions = get_all_user_permissions(client, verify_info.user_id)
+    let permissions = get_all_user_permissions(client, mfa_session.user_id)
         .await?
         .iter()
         .map(|p| p.name.clone())
@@ -79,7 +80,7 @@ pub async fn login_with_mfa(
     let created_at = chrono::Utc::now().timestamp();
 
     let session = SessionValue {
-        user_id: verify_info.user_id.to_string(),
+        user_id: mfa_session.user_id.to_string(),
         refresh_hash: refresh_hash.clone(),
         created_at,
     };
@@ -103,7 +104,7 @@ pub async fn login_with_mfa(
 
     let jwt = create_jwt(
         &state.cfg.jwt_secret.clone().into_bytes(),
-        &verify_info.user_id.to_string(),
+        &mfa_session.user_id.to_string(),
         &sid.to_string(),
         "rustpass_audience",
         permissions,

@@ -6,13 +6,13 @@ use yew_router::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct MfaVerifyProps {
-    pub user_id: i64,
+    pub mfa_session_token: String,
     pub masked_email: String,
 }
 
 #[derive(Serialize)]
 struct MfaVerifyRequest {
-    user_id: i64,
+    mfa_session_token: String,
     code: String,
 }
 
@@ -39,7 +39,7 @@ pub fn MfaVerifyPage(props: &MfaVerifyProps) -> Html {
         let error_message = error_message.clone();
         let submitting = submitting.clone();
         let navigator = navigator.clone();
-        let user_id = props.user_id;
+        let mfa_session_token = props.mfa_session_token.clone();
 
         Callback::from(move |e: SubmitEvent| {
             e.prevent_default();
@@ -62,10 +62,11 @@ pub fn MfaVerifyPage(props: &MfaVerifyProps) -> Html {
             let error_message = error_message.clone();
             let submitting = submitting.clone();
             let navigator = navigator.clone();
+            let mfa_session_token = mfa_session_token.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
                 let request_body = MfaVerifyRequest {
-                    user_id,
+                    mfa_session_token,
                     code: code_value,
                 };
 
@@ -96,9 +97,7 @@ pub fn MfaVerifyPage(props: &MfaVerifyProps) -> Html {
                         let status = resp.status();
                         let message = match status {
                             400 | 422 => "Invalid or expired verification code".to_string(),
-                            401 | 403 => {
-                                "You are not authorized to verify this code".to_string()
-                            }
+                            401 | 403 => "You are not authorized to verify this code".to_string(),
                             500..=599 => {
                                 "Server error while verifying code. Please try again later."
                                     .to_string()

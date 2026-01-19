@@ -11,8 +11,11 @@ pub enum Route {
     #[at("/login")]
     Login,
 
-    #[at("/mfa-verify/:user_id/:masked_email")]
-    MfaVerify { user_id: i64, masked_email: String },
+    #[at("/mfa-verify/:mfa_session_token/:masked_email")]
+    MfaVerify {
+        mfa_session_token: String,
+        masked_email: String,
+    },
 
     #[at("/settings")]
     Settings,
@@ -39,9 +42,11 @@ pub fn switch(route: Route) -> Html {
         Route::Start => html! { <pages::StartPage /> },
         Route::Login => html! { <pages::LoginPage /> },
         Route::MfaVerify {
-            user_id,
+            mfa_session_token,
             masked_email,
-        } => html! { <pages::MfaVerifyPage user_id={user_id} masked_email={masked_email} /> },
+        } => {
+            html! { <pages::MfaVerifyPage mfa_session_token={mfa_session_token} masked_email={masked_email} /> }
+        }
         Route::Settings => html! { <pages::SettingsPage /> },
         Route::Users => html! { <pages::UsersPage current_admin_id={-1} /> },
         Route::Groups => html! { <pages::GroupsPage /> },
