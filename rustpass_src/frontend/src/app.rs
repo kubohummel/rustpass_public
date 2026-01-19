@@ -37,14 +37,15 @@ fn AppContent() -> Html {
     let navigator = use_navigator().unwrap();
     let current_route = use_route::<Route>().unwrap_or(Route::Start);
     let is_auth = use_state(is_authenticated);
+    let refresh_trigger = use_state(|| 0);
 
     // Check authentication on mount and route changes
-    use_effect_with(is_auth.clone(), {
+    use_effect_with((*is_auth, *refresh_trigger), {
         let realms = realms.clone();
         let current_realm = current_realm.clone();
         let is_superuser = is_superuser.clone();
-        move |is_auth| {
-            if **is_auth {
+        move |(is_auth, _)| {
+            if *is_auth {
                 wasm_bindgen_futures::spawn_local(async move {
                     let url = if *is_superuser {
                         "http://127.0.0.1:8888/realm/all".to_string()
@@ -57,8 +58,14 @@ fn AppContent() -> Html {
                         if *is_superuser {
                             if let Ok(data) = response.json::<Vec<Realm>>().await {
                                 realms.set(data.clone());
-                                if let Some(first) = data.first() {
-                                    current_realm.set(Some(first.clone()));
+                                if let Some(current) = &*current_realm {
+                                    if let Some(updated) = data.iter().find(|r| r.id == current.id) {
+                                        current_realm.set(Some(updated.clone()));
+                                    } else {
+                                        current_realm.set(data.first().cloned());
+                                    }
+                                } else {
+                                    current_realm.set(data.first().cloned());
                                 }
                             }
                         } else {
@@ -139,7 +146,8 @@ fn AppContent() -> Html {
                 }
                 on_refresh={
                     let is_auth = is_auth.clone();
-                    Callback::from(move |_| is_auth.set(*is_auth))
+                    let rt = refresh_trigger.clone();
+                    Callback::from(move |_| rt.set(*rt + 1))
                 }
             />
         }
