@@ -48,7 +48,7 @@ pub fn RealmManagementModal(props: &RealmManagementProps) -> Html {
                 let close = close.clone();
                 wasm_bindgen_futures::spawn_local(async move {
                     let url = format!("http://127.0.0.1:8888/realm/{}", id);
-                    if let Ok(_) = api_delete(&url).await {
+                    if (api_delete(&url).await).is_ok() {
                         on_refresh.emit(());
                         close.emit(());
                     }
