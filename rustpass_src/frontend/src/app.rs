@@ -32,9 +32,21 @@ pub fn App() -> Html {
 
 #[component]
 fn AppContent() -> Html {
-    let admin_id = use_state(Uuid::nil);
-    let initial_realm_id = use_state(Uuid::nil);
-    let is_superuser = use_state(|| true);
+    let token_data = web_sys::window()
+        .and_then(|w| w.local_storage().ok().flatten())
+        .and_then(|s| s.get_item("auth_token").ok().flatten())
+        .and_then(|t| get_claims_from_token(&t));
+
+    let admin_id = use_state(|| {
+        token_data.as_ref().map(|t| t.sub).unwrap_or_else(Uuid::nil)
+    });
+    let initial_realm_id = use_state(|| {
+        token_data.as_ref().map(|t| t.realm_id).unwrap_or_else(Uuid::nil)
+    });
+    let is_superuser = use_state(|| {
+        token_data.as_ref().map(|t| t.role == UserRole::SystemAdmin).unwrap_or(false)
+    });
+
     let realms = use_state(Vec::new);
     let is_realm_modal_open = use_state(|| false);
 
@@ -64,9 +76,8 @@ fn AppContent() -> Html {
         })
     };
 
-    let current_realm = url_realm_id.and_then(|id| {
-        realms.iter().find(|r| r.id == id).cloned()
-    });
+    let a_id = *admin_id;
+    let active_realm_id = url_realm_id.unwrap_or(*initial_realm_id);
 
     // Check authentication on mount and route changes
     use_effect_with(current_route.clone(), {
@@ -136,9 +147,6 @@ fn AppContent() -> Html {
             || ()
         }
     });
-
-    let a_id = *admin_id;
-    let active_realm_id = url_realm_id.unwrap_or(*initial_realm_id);
 
     // If not authenticated, show login without sidebar
     if !*is_auth {

@@ -49,19 +49,10 @@ pub fn Sidebar(props: &SidebarProps) -> Html {
             </div>
 
             <nav class="flex-1 px-3 py-6 space-y-1">
-                <SidebarItem route={Route::Start} label="Dashboard" />
-                {
-                    if let Some(id) = r_id {
-                        html! {
-                            <>
-                                <SidebarItem route={Route::Users { realm_id: id }} label="Users" />
-                                <SidebarItem route={Route::Groups { realm_id: id }} label="Groups" />
-                                <SidebarItem route={Route::Permissions { realm_id: id }} label="Permissions" />
-                            </>
-                        }
-                    } else {
-                        html! { <div class="px-4 py-2 text-xs text-gray-600 italic">{"Select a realm..."}</div> }
-                    }
+                if let Some(id) = r_id {
+                    <SidebarItem route={Route::Users { realm_id: id }} label="Users" />
+                    <SidebarItem route={Route::Groups { realm_id: id }} label="Groups" />
+                    <SidebarItem route={Route::Permissions { realm_id: id }} label="Permissions" />
                 }
 
                 <div class="border-t border-gray-800/50">
