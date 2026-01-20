@@ -1,6 +1,6 @@
-use yew::{component, html, Callback, Html, Properties};
-use yew_router::hooks::{use_navigator, use_route};
 use crate::router::Route;
+use yew::{Callback, Html, Properties, component, html};
+use yew_router::hooks::{use_navigator, use_route};
 
 #[derive(Properties, PartialEq)]
 pub struct SidebarItemProps {

@@ -1,5 +1,7 @@
 use crate::components::realm_management::RealmManagementModal;
+use crate::components::sidebar_item::SidebarItem;
 use crate::models::realm::Realm;
+use crate::pages::users::UserRole;
 use crate::router;
 use crate::router::Route;
 use crate::utils::api::api_get;
@@ -8,8 +10,6 @@ use serde::Deserialize;
 use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
-use crate::components::sidebar_item::SidebarItem;
-use crate::pages::users::UserRole;
 
 fn is_authenticated() -> bool {
     if let Some(window) = web_sys::window()

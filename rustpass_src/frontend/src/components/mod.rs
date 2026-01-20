@@ -5,8 +5,8 @@ pub mod modal;
 pub mod permission_form;
 mod realm_form;
 pub mod realm_management;
-pub mod user_form;
 pub mod sidebar_item;
+pub mod user_form;
 
 pub use delete_confirm::DeleteConfirm;
 pub use group_form::GroupForm;

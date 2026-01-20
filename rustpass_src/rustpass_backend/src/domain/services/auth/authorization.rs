@@ -1,9 +1,9 @@
-use std::str::FromStr;
 use crate::api::errors::api_error::ApiError;
 use crate::domain::enums::roles::UserRole;
 use crate::domain::services::auth::authentication::AuthenticatedUser;
 use axum::http::Method;
 use axum::{extract::Request, middleware::Next, response::Response};
+use std::str::FromStr;
 use uuid::Uuid;
 
 pub async fn authorize_user(
@@ -50,7 +50,7 @@ fn is_accessing_own_realm(path: &str, user_realm_id: Uuid) -> bool {
 
     if segments.len() >= 2
         && segments[0] == "realm"
-        && let Ok(path_realm_id) =  Uuid::from_str(segments[1])
+        && let Ok(path_realm_id) = Uuid::from_str(segments[1])
     {
         return path_realm_id == user_realm_id;
     }
