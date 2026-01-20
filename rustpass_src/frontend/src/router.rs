@@ -21,14 +21,14 @@ pub enum Route {
     #[at("/settings")]
     Settings,
 
-    #[at("/users")]
-    Users,
+    #[at("/:realm_id/users")]
+    Users { realm_id: Uuid },
 
-    #[at("/groups")]
-    Groups,
+    #[at("/:realm_id/groups")]
+    Groups { realm_id: Uuid },
 
-    #[at("/permissions")]
-    Permissions,
+    #[at("/:realm_id/permissions")]
+    Permissions { realm_id: Uuid },
 
     #[at("/register/:token")]
     Register { token: String },
@@ -49,13 +49,13 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
             html! { <pages::MfaVerifyPage mfa_session_token={mfa_session_token} masked_email={masked_email} /> }
         }
         Route::Settings => html! { <pages::SettingsPage /> },
-        Route::Users => {
+        Route::Users { realm_id } => {
             html! { <pages::UsersPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
-        Route::Groups => {
+        Route::Groups { realm_id } => {
             html! { <pages::GroupsPage current_admin_id={admin_id} current_realm_id={realm_id}  /> }
         }
-        Route::Permissions => {
+        Route::Permissions { realm_id } => {
             html! { <pages::PermissionsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
         Route::Register { token } => html! { <pages::RegisterPage token={token} /> },

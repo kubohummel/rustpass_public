@@ -17,6 +17,8 @@ pub fn Sidebar(props: &SidebarProps) -> Html {
         move |_| cb.emit(())
     };
 
+    let r_id = props.current_realm.as_ref().map(|r| r.id);
+
     html! {
         <aside class="w-64 bg-gray-900 border border-gray-800 m-4 rounded-3xl flex flex-col shadow-2xl overflow-hidden">
             <div class="p-6 border-b border-gray-800/50">
@@ -48,9 +50,19 @@ pub fn Sidebar(props: &SidebarProps) -> Html {
 
             <nav class="flex-1 px-3 py-6 space-y-1">
                 <SidebarItem route={Route::Start} label="Dashboard" />
-                <SidebarItem route={Route::Users} label="Users" />
-                <SidebarItem route={Route::Groups} label="Groups" />
-                <SidebarItem route={Route::Permissions} label="Permissions" />
+                {
+                    if let Some(id) = r_id {
+                        html! {
+                            <>
+                                <SidebarItem route={Route::Users { realm_id: id }} label="Users" />
+                                <SidebarItem route={Route::Groups { realm_id: id }} label="Groups" />
+                                <SidebarItem route={Route::Permissions { realm_id: id }} label="Permissions" />
+                            </>
+                        }
+                    } else {
+                        html! { <div class="px-4 py-2 text-xs text-gray-600 italic">{"Select a realm..."}</div> }
+                    }
+                }
 
                 <div class="border-t border-gray-800/50">
                     <SidebarItem route={Route::Settings} label="Settings" />

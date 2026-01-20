@@ -36,7 +36,6 @@ fn AppContent() -> Html {
     let initial_realm_id = use_state(Uuid::nil);
     let is_superuser = use_state(|| true);
     let realms = use_state(Vec::new);
-    let current_realm = use_state(|| None::<Realm>);
     let is_realm_modal_open = use_state(|| false);
 
     let is_auth = use_state(is_authenticated);
@@ -44,6 +43,30 @@ fn AppContent() -> Html {
 
     let navigator = use_navigator().unwrap();
     let current_route = use_route::<Route>().unwrap_or(Route::Start);
+
+    let url_realm_id = match &current_route {
+        Route::Users { realm_id } => Some(*realm_id),
+        Route::Groups { realm_id } => Some(*realm_id),
+        Route::Permissions { realm_id } => Some(*realm_id),
+        _ => None,
+    };
+
+    let current_realm_obj = url_realm_id.and_then(|id| {
+        realms.iter().find(|r : &&Realm| r.id == id).cloned()
+    });
+
+    let on_realm_select = {
+        let navigator = navigator.clone();
+        let is_open = is_realm_modal_open.clone();
+        Callback::from(move |r: Realm| {
+            is_open.set(false);
+            navigator.push(&Route::Users { realm_id: r.id });
+        })
+    };
+
+    let current_realm = url_realm_id.and_then(|id| {
+        realms.iter().find(|r| r.id == id).cloned()
+    });
 
     // Check authentication on mount and route changes
     use_effect_with(current_route.clone(), {
@@ -88,7 +111,6 @@ fn AppContent() -> Html {
 
     use_effect_with((*is_auth, *refresh_trigger), {
         let realms = realms.clone();
-        let current_realm = current_realm.clone();
         let is_superuser = is_superuser.clone();
         let r_id = *initial_realm_id;
         move |(is_auth, _)| {
@@ -104,21 +126,9 @@ fn AppContent() -> Html {
                         if *is_superuser {
                             if let Ok(data) = response.json::<Vec<Realm>>().await {
                                 realms.set(data.clone());
-                                if let Some(current) = &*current_realm {
-                                    if let Some(updated) = data.iter().find(|r| r.id == current.id)
-                                    {
-                                        current_realm.set(Some(updated.clone()));
-                                    } else {
-                                        current_realm.set(data.first().cloned());
-                                    }
-                                } else {
-                                    current_realm.set(data.first().cloned());
-                                }
                             }
                         } else if let Ok(single_realm) = response.json::<Realm>().await {
-                            let data = vec![single_realm.clone()];
-                            realms.set(data);
-                            current_realm.set(Some(single_realm));
+                            realms.set(vec![single_realm]);
                         }
                     }
                 });
@@ -128,15 +138,12 @@ fn AppContent() -> Html {
     });
 
     let a_id = *admin_id;
-    let r_id = current_realm
-        .as_ref()
-        .map(|r| r.id)
-        .unwrap_or(*initial_realm_id);
+    let active_realm_id = url_realm_id.unwrap_or(*initial_realm_id);
 
     // If not authenticated, show login without sidebar
     if !*is_auth {
         return html! {
-            <Switch<Route> render={move |route| router::switch(route, a_id, r_id)} />
+            <Switch<Route> render={move |route| router::switch(route, a_id, active_realm_id)} />
         };
     }
 
@@ -146,7 +153,7 @@ fn AppContent() -> Html {
             if *is_realm_modal_open {
                 <RealmManagementModal
                     realms={(*realms).clone()}
-                    current_realm_id={current_realm.as_ref().map(|r| r.id)}
+                    current_realm_id={url_realm_id}
                     on_close={
                         let s = is_realm_modal_open.clone();
                         Callback::from(move |_| s.set(false))
@@ -155,43 +162,28 @@ fn AppContent() -> Html {
                         let rt = refresh_trigger.clone();
                         Callback::from(move |_| rt.set(*rt + 1))
                     }
-                    on_select={
-                        let cr = current_realm.clone();
-                        let s = is_realm_modal_open.clone();
-                        Callback::from(move |r: Realm| {
-                            cr.set(Some(r));
-                            s.set(false);
-                        })
-                    }
+                    on_select={on_realm_select}
                 />
             }
 
             <Sidebar
-            current_realm={(*current_realm).clone()}
-            is_superuser={*is_superuser}
-            on_open_settings={
-                let s = is_realm_modal_open.clone();
-                Callback::from(move |_| s.set(true))
-            }
+                current_realm={current_realm_obj.clone()}
+                is_superuser={*is_superuser}
+                on_open_settings={
+                    let s = is_realm_modal_open.clone();
+                    Callback::from(move |_| s.set(true))
+                }
             />
 
             <main class="flex-1 overflow-y-auto bg-black">
                 <div class="p-8 max-w-7xl mx-auto">
-                    {
-                        if *admin_id != Uuid::nil() {
-                            let a_val = *admin_id;
-                            let r_val = r_id;
-                            html! {
-                                <Switch<Route> render={move |route| router::switch(route, a_val, r_val)} />
-                            }
-                        } else {
-                            html! {
-                                <div class="flex flex-col items-center justify-center p-12">
-                                    <div class="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
-                                    <div class="text-gray-500">{"Authenticating session..."}</div>
-                                </div>
-                            }
-                        }
+                    if *admin_id != Uuid::nil() {
+                        <Switch<Route> render={move |route| router::switch(route, a_id, active_realm_id)} />
+                    } else {
+                        <div class="flex flex-col items-center justify-center p-12">
+                            <div class="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
+                            <div class="text-gray-500">{"Authenticating session..."}</div>
+                        </div>
                     }
                 </div>
             </main>
