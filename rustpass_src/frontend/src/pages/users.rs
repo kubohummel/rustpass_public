@@ -261,6 +261,7 @@ fn UserRow(props: &UserRowProps) -> Html {
 }
 
 #[derive(PartialEq, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum UserRole {
     SystemAdmin,
     Admin,

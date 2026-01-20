@@ -81,7 +81,7 @@ fn AppContent() -> Html {
                     if let Some(claims) = get_claims_from_token(&token) {
                         admin_id.set(claims.sub);
                         initial_realm_id.set(claims.realm_id);
-                        is_superuser.set(claims.role == UserRole::SystemAdmin);
+                        is_superuser.set(claims.role == "system_admin");
                     }
                 }
             }
@@ -256,10 +256,19 @@ fn AppContent() -> Html {
             <main class="flex-1 overflow-y-auto bg-black">
                 <div class="p-8 max-w-7xl mx-auto">
                     {
-                        if r_id != Uuid::nil() {
-                            html! { <Switch<Route> render={move |route| router::switch(route, a_id, r_id)} /> }
+                        if *admin_id != Uuid::nil() {
+                            let a_val = *admin_id;
+                            let r_val = r_id;
+                            html! {
+                                <Switch<Route> render={move |route| router::switch(route, a_val, r_val)} />
+                            }
                         } else {
-                            html! { <div class="text-gray-500">{"Loading identity..."}</div> }
+                            html! {
+                                <div class="flex flex-col items-center justify-center p-12">
+                                    <div class="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
+                                    <div class="text-gray-500">{"Authenticating session..."}</div>
+                                </div>
+                            }
                         }
                     }
                 </div>
@@ -274,7 +283,7 @@ fn AppContent() -> Html {
 struct JwtPayload {
     sub: Uuid,
     realm_id: Uuid,
-    role: UserRole,
+    role: String,
 }
 
 fn get_claims_from_token(token: &str) -> Option<JwtPayload> {
