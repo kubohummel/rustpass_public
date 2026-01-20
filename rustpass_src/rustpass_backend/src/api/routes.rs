@@ -1,4 +1,5 @@
 use crate::api::api_doc::ApiDoc;
+use crate::api::handlers::auth::identity_handler::identity_handler;
 use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
 use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
@@ -65,6 +66,16 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/refresh", post(refresh_handler))
         .route("/mfa/verify", post(verify_mfa_handler));
 
+    let protected_auth = Router::new()
+        .route("/identity", get(identity_handler))
+        .layer(
+            from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state.clone()),
+        )
+        .layer(middleware::from_fn_with_state(
+            app_state.clone(),
+            authorize_user,
+        ));
+
     let realm_routes = Router::new()
         .nest("/user", user_routes)
         .nest("/group", group_routes)
@@ -87,6 +98,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/user/invite/{token}", get(get_invite_details_handler))
         .route("/user/register", post(register_user_handler))
         .nest("/auth", auth)
+        .nest("/auth", protected_auth)
         .with_state(app_state.clone())
         .merge(
             SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),

@@ -10,16 +10,17 @@ use std::sync::Arc;
 
 #[utoipa::path(
     post,
-    path = "/group/create",
-    request_body = CreateGroupRequest,
     path = "/realm/{realm_id}/group/create",
     request_body = CreateGroupRequest,
+    params(
+        ("realm_id" = i64, Path, description = "ID of the realm to create group for")
+    ),
     responses(
         (status = 201, body = GroupResponse),
         (status = 400, description = "Invalid input data")
     ),
-    params(
-        ("realm_id" = i64, Path, description = "ID of the realm to create group for")
+    security(
+        ("bearer_auth" = [])
     ),
     tag = "group"
 )]
