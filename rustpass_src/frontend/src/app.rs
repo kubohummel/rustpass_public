@@ -37,14 +37,18 @@ fn AppContent() -> Html {
         .and_then(|s| s.get_item("auth_token").ok().flatten())
         .and_then(|t| get_claims_from_token(&t));
 
-    let admin_id = use_state(|| {
-        token_data.as_ref().map(|t| t.sub).unwrap_or_else(Uuid::nil)
-    });
+    let admin_id = use_state(|| token_data.as_ref().map(|t| t.sub).unwrap_or_else(Uuid::nil));
     let initial_realm_id = use_state(|| {
-        token_data.as_ref().map(|t| t.realm_id).unwrap_or_else(Uuid::nil)
+        token_data
+            .as_ref()
+            .map(|t| t.realm_id)
+            .unwrap_or_else(Uuid::nil)
     });
     let is_superuser = use_state(|| {
-        token_data.as_ref().map(|t| t.role == UserRole::SystemAdmin).unwrap_or(false)
+        token_data
+            .as_ref()
+            .map(|t| t.role == UserRole::SystemAdmin)
+            .unwrap_or(false)
     });
 
     let realms = use_state(Vec::new);
@@ -63,9 +67,8 @@ fn AppContent() -> Html {
         _ => None,
     };
 
-    let current_realm_obj = url_realm_id.and_then(|id| {
-        realms.iter().find(|r : &&Realm| r.id == id).cloned()
-    });
+    let current_realm_obj =
+        url_realm_id.and_then(|id| realms.iter().find(|r: &&Realm| r.id == id).cloned());
 
     let on_realm_select = {
         let navigator = navigator.clone();

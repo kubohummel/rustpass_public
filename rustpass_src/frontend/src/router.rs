@@ -40,11 +40,13 @@ pub enum Route {
 
 pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
     match route {
-        Route::Start => if realm_id.is_nil() {
-            html! { <Redirect<Route> to={Route::Login} /> }
-        } else {
-            html! { <Redirect<Route> to={Route::Users { realm_id }} /> }
-        },
+        Route::Start => {
+            if realm_id.is_nil() {
+                html! { <Redirect<Route> to={Route::Login} /> }
+            } else {
+                html! { <Redirect<Route> to={Route::Users { realm_id }} /> }
+            }
+        }
         Route::Login => html! { <pages::LoginPage /> },
         Route::MfaVerify {
             mfa_session_token,
