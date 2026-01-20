@@ -32,9 +32,9 @@ pub fn App() -> Html {
 
 #[component]
 fn AppContent() -> Html {
-    let admin_id = use_state(|| Uuid::nil());
+    let admin_id = use_state(Uuid::nil);
     let initial_realm_id = use_state(Uuid::nil);
-    let is_superuser = use_state(|| true); // TODO
+    let is_superuser = use_state(|| true);
     let realms = use_state(Vec::new);
     let current_realm = use_state(|| None::<Realm>);
     let is_modal_open = use_state(|| false);
@@ -73,17 +73,15 @@ fn AppContent() -> Html {
         let is_superuser = is_superuser.clone();
 
         move |is_auth| {
-            if **is_auth {
-                if let Some(token) = web_sys::window()
+            if **is_auth
+                && let Some(token) = web_sys::window()
                     .and_then(|w| w.local_storage().ok().flatten())
                     .and_then(|s| s.get_item("auth_token").ok().flatten())
-                {
-                    if let Some(claims) = get_claims_from_token(&token) {
-                        admin_id.set(claims.sub);
-                        initial_realm_id.set(claims.realm_id);
-                        is_superuser.set(claims.role == UserRole::SystemAdmin);
-                    }
-                }
+                && let Some(claims) = get_claims_from_token(&token)
+            {
+                admin_id.set(claims.sub);
+                initial_realm_id.set(claims.realm_id);
+                is_superuser.set(claims.role == UserRole::SystemAdmin);
             }
             || ()
         }
