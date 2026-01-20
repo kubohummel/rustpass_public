@@ -1,32 +1,45 @@
 use crate::components::{DeleteConfirm, GroupForm, Modal};
 use crate::utils::api::{api_delete, api_get};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use yew::prelude::*;
+
+#[derive(Properties, PartialEq, Clone)]
+pub struct GroupsPageProps {
+    pub current_admin_id: Uuid,
+    pub current_realm_id: Uuid,
+}
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct GroupData {
-    id: i64,
+    id: Uuid,
     name: String,
     description: String,
-    realm_id: i64,
-    created_by: i64,
+    realm_id: Uuid,
+    created_by: Uuid,
 }
 
 #[component]
-pub fn GroupsPage() -> Html {
+pub fn GroupsPage(props: &GroupsPageProps) -> Html {
     let groups = use_state(Vec::<GroupData>::new);
     let loading = use_state(|| true);
     let is_create_open = use_state(|| false);
     let group_to_edit = use_state(|| None::<GroupData>);
     let group_to_delete = use_state(|| None::<GroupData>);
+    let current_realm_id = props.current_realm_id;
+    let current_admin_id = props.current_admin_id;
 
     // Fetch groups on mount
     {
         let groups = groups.clone();
         let loading = loading.clone();
-        use_effect_with((), move |_| {
+        use_effect_with(current_realm_id, move |&r_id| {
+            let groups = groups.clone();
+            let loading = loading.clone();
+            loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/group/realm/-1").await
+                let url = format!("http://127.0.0.1:8888/realm/{}/group", r_id);
+                if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<GroupData>>().await
                 {
                     groups.set(data);
@@ -40,12 +53,14 @@ pub fn GroupsPage() -> Html {
     let refresh_groups = {
         let groups = groups.clone();
         let loading = loading.clone();
+        let realm_id = current_realm_id;
         Callback::from(move |_| {
             let groups = groups.clone();
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/group/realm/-1").await
+                let url = format!("http://127.0.0.1:8888/realm/{}/group", realm_id);
+                if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<GroupData>>().await
                 {
                     groups.set(data);
@@ -81,7 +96,11 @@ pub fn GroupsPage() -> Html {
                 let group_id = group.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let _ = api_delete(&format!("http://127.0.0.1:8888/group/{}", group_id)).await;
+                    let _ = api_delete(&format!(
+                        "http://127.0.0.1:8888/realm/{}/group/{}",
+                        current_realm_id, group_id
+                    ))
+                    .await;
                     on_close_all.emit(());
                 });
             }
@@ -137,10 +156,12 @@ pub fn GroupsPage() -> Html {
                                         { for (*groups).iter().map(|group| {
                                             html! {
                                                 <GroupRow
-                                                    key={group.id}
+                                                    key={group.id.to_string()}
                                                     id={group.id}
                                                     name={group.name.clone()}
                                                     desc={group.description.clone()}
+                                                    realm_id={group.realm_id}
+                                                    created_by={group.created_by}
                                                     on_edit={
                                                         let s = group_to_edit.clone();
                                                         Callback::from(move |g| s.set(Some(g)))
@@ -163,8 +184,8 @@ pub fn GroupsPage() -> Html {
             if *is_create_open {
                 <Modal title="Create New Group" on_close={on_close_modal.clone()}>
                     <GroupForm
-                        realm_id={-1}
-                        admin_id={-1}
+                        realm_id={current_realm_id}
+                        admin_id={current_admin_id}
                         group_id={None}
                         initial_name={None::<String>}
                         initial_description={None::<String>}
@@ -177,8 +198,8 @@ pub fn GroupsPage() -> Html {
             if let Some(group) = &*group_to_edit {
                 <Modal title="Edit Group" on_close={on_close_modal.clone()}>
                     <GroupForm
-                        realm_id={-1}
-                        admin_id={-1}
+                        realm_id={current_realm_id}
+                        admin_id={current_admin_id}
                         group_id={Some(group.id)}
                         initial_name={Some(group.name.clone())}
                         initial_description={Some(group.description.clone())}
@@ -204,9 +225,11 @@ pub fn GroupsPage() -> Html {
 
 #[derive(Properties, PartialEq)]
 struct GroupRowProps {
-    pub id: i64,
+    pub id: Uuid,
     pub name: String,
     pub desc: String,
+    pub realm_id: Uuid,
+    pub created_by: Uuid,
     pub on_edit: Callback<GroupData>,
     pub on_delete: Callback<GroupData>,
 }
@@ -217,14 +240,16 @@ fn GroupRow(props: &GroupRowProps) -> Html {
         let id = props.id;
         let name = props.name.clone();
         let desc = props.desc.clone();
+        let realm_id = props.realm_id;
+        let created_by = props.created_by;
         let callback = props.on_edit.clone();
         Callback::from(move |_| {
             callback.emit(GroupData {
                 id,
                 name: name.clone(),
                 description: desc.clone(),
-                realm_id: -1,
-                created_by: -1,
+                realm_id,
+                created_by,
             });
         })
     };
@@ -233,14 +258,16 @@ fn GroupRow(props: &GroupRowProps) -> Html {
         let id = props.id;
         let name = props.name.clone();
         let desc = props.desc.clone();
+        let realm_id = props.realm_id;
+        let created_by = props.created_by;
         let callback = props.on_delete.clone();
         Callback::from(move |_| {
             callback.emit(GroupData {
                 id,
                 name: name.clone(),
                 description: desc.clone(),
-                realm_id: -1,
-                created_by: -1,
+                realm_id,
+                created_by,
             });
         })
     };
@@ -260,13 +287,24 @@ fn GroupRow(props: &GroupRowProps) -> Html {
             </td>
             <td class="px-6 py-4">
                 <span class="px-2 py-1 rounded bg-gray-950 border border-gray-800 text-gray-500 font-mono text-[10px]">
-                    {format!("ID: {:0>3}", props.id)}
+                    {format!("ID: {}", props.id)}
                 </span>
             </td>
-            <td class="px-6 py-4 text-right">
-                <div class="flex justify-end items-center gap-3">
-                    <button onclick={on_edit} class="text-gray-600 hover:text-blue-400 transition-colors px-2">{"Edit"}</button>
-                    <button onclick={on_delete} class="text-gray-600 hover:text-red-500 transition-colors px-2">{"Delete"}</button>
+            <td class="px-6 py-5 text-right">
+                <div class="flex justify-end items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
+                    <button
+                        onclick={on_edit}
+                        class="text-[11px] font-bold text-gray-500 hover:text-blue-400 uppercase tracking-wider px-2 py-1 transition-colors"
+                    >
+                        {"Edit"}
+                    </button>
+                    <div class="w-px h-3 bg-gray-800"></div>
+                    <button
+                        onclick={on_delete}
+                        class="text-[11px] font-bold text-gray-500 hover:text-red-500 uppercase tracking-wider px-2 py-1 transition-colors"
+                    >
+                        {"Delete"}
+                    </button>
                 </div>
             </td>
         </tr>

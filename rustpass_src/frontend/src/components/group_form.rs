@@ -1,21 +1,22 @@
 use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
 
 #[derive(Serialize, Deserialize, Clone)]
 struct CreateGroupDto {
-    realm_id: i64,
-    created_by: i64,
+    realm_id: Uuid,
+    created_by: Uuid,
     name: String,
     description: String,
 }
 
 #[derive(Properties, PartialEq)]
 pub struct GroupFormProps {
-    pub realm_id: i64,
-    pub admin_id: i64,
-    pub group_id: Option<i64>,
+    pub realm_id: Uuid,
+    pub admin_id: Uuid,
+    pub group_id: Option<Uuid>,
     pub initial_name: Option<String>,
     pub initial_description: Option<String>,
     pub on_success: Callback<()>,
@@ -78,9 +79,9 @@ pub fn GroupForm(props: &GroupFormProps) -> Html {
                     .unwrap_or_default();
 
                 let url = if let Some(id) = group_id {
-                    format!("http://127.0.0.1:8888/group/{}", id)
+                    format!("http://127.0.0.1:8888/realm/{}/group/{}", realm_id, id)
                 } else {
-                    "http://127.0.0.1:8888/group/create".to_string()
+                    format!("http://127.0.0.1:8888/realm/{}/group/create", realm_id)
                 };
 
                 let request = if group_id.is_some() {

@@ -1,32 +1,42 @@
 use crate::components::{DeleteConfirm, Modal, PermissionForm};
 use crate::utils::api::{api_delete, api_get};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use yew::prelude::*;
+
+#[derive(Properties, PartialEq, Clone)]
+pub struct PermissionsPageProps {
+    pub current_admin_id: Uuid,
+    pub current_realm_id: Uuid,
+}
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct PermissionData {
-    id: i64,
+    id: Uuid,
     name: String,
     description: String,
-    realm_id: i64,
-    created_by: Option<i64>,
+    realm_id: Uuid,
+    created_by: Option<Uuid>,
 }
 
 #[component]
-pub fn PermissionsPage() -> Html {
+pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
     let permissions = use_state(Vec::<PermissionData>::new);
     let loading = use_state(|| true);
     let is_create_open = use_state(|| false);
     let perm_to_edit = use_state(|| None::<PermissionData>);
     let perm_to_delete = use_state(|| None::<PermissionData>);
+    let current_realm_id = props.current_realm_id;
+    let current_admin_id = props.current_admin_id;
 
     // Fetch permissions on mount
     {
         let permissions = permissions.clone();
         let loading = loading.clone();
-        use_effect_with((), move |_| {
+        use_effect_with(current_realm_id, move |&r_id| {
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/permission/realm/-1").await
+                let url = format!("http://127.0.0.1:8888/realm/{}/permission", r_id);
+                if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<PermissionData>>().await
                 {
                     permissions.set(data);
@@ -45,7 +55,11 @@ pub fn PermissionsPage() -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/permission/realm/-1").await
+                let url = format!(
+                    "http://127.0.0.1:8888/realm/{}/permission",
+                    current_realm_id
+                );
+                if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<PermissionData>>().await
                 {
                     permissions.set(data);
@@ -82,8 +96,11 @@ pub fn PermissionsPage() -> Html {
                 let perm_id = perm.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let _ =
-                        api_delete(&format!("http://127.0.0.1:8888/permission/{}", perm_id)).await;
+                    let _ = api_delete(&format!(
+                        "http://127.0.0.1:8888/realm/{}/permission/{}",
+                        current_realm_id, perm_id
+                    ))
+                    .await;
                     on_close_all.emit(());
                 });
             }
@@ -139,12 +156,13 @@ pub fn PermissionsPage() -> Html {
                                         { for (*permissions).iter().map(|perm| {
                                             html! {
                                                 <PermissionRow
-                                                    key={perm.id}
+                                                    key={perm.id.to_string()}
                                                     id={perm.id}
                                                     name={perm.name.clone()}
                                                     desc={perm.description.clone()}
                                                     groups=0
                                                     users=0
+                                                    realm_id={perm.realm_id}
                                                     on_edit={
                                                         let s = perm_to_edit.clone();
                                                         Callback::from(move |p| s.set(Some(p)))
@@ -167,8 +185,8 @@ pub fn PermissionsPage() -> Html {
             if *is_create_open {
                 <Modal title="Create New Permission" on_close={on_close_modal.clone()}>
                     <PermissionForm
-                        realm_id={-1}
-                        admin_id={-1}
+                        realm_id={current_realm_id}
+                        admin_id={current_admin_id}
                         permission_id={None}
                         initial_name={None::<String>}
                         initial_description={None::<String>}
@@ -181,8 +199,8 @@ pub fn PermissionsPage() -> Html {
             if let Some(perm) = &*perm_to_edit {
                 <Modal title="Edit Permission" on_close={on_close_modal.clone()}>
                     <PermissionForm
-                        realm_id={-1}
-                        admin_id={-1}
+                        realm_id={current_realm_id}
+                        admin_id={current_admin_id}
                         permission_id={Some(perm.id)}
                         initial_name={Some(perm.name.clone())}
                         initial_description={Some(perm.description.clone())}
@@ -208,11 +226,12 @@ pub fn PermissionsPage() -> Html {
 
 #[derive(Properties, PartialEq)]
 struct PermRowProps {
-    pub id: i64,
+    pub id: Uuid,
     pub name: String,
     pub desc: String,
     pub groups: i32,
     pub users: i32,
+    pub realm_id: Uuid,
     pub on_edit: Callback<PermissionData>,
     pub on_delete: Callback<PermissionData>,
 }
@@ -223,13 +242,14 @@ fn PermissionRow(props: &PermRowProps) -> Html {
         let id = props.id;
         let name = props.name.clone();
         let desc = props.desc.clone();
+        let current_realm_id = props.realm_id;
         let callback = props.on_edit.clone();
         Callback::from(move |_| {
             callback.emit(PermissionData {
                 id,
                 name: name.clone(),
                 description: desc.clone(),
-                realm_id: -1,
+                realm_id: current_realm_id,
                 created_by: None,
             });
         })
@@ -239,13 +259,14 @@ fn PermissionRow(props: &PermRowProps) -> Html {
         let id = props.id;
         let name = props.name.clone();
         let desc = props.desc.clone();
+        let current_realm_id = props.realm_id;
         let callback = props.on_delete.clone();
         Callback::from(move |_| {
             callback.emit(PermissionData {
                 id,
                 name: name.clone(),
                 description: desc.clone(),
-                realm_id: -1,
+                realm_id: current_realm_id,
                 created_by: None,
             });
         })
@@ -277,10 +298,21 @@ fn PermissionRow(props: &PermRowProps) -> Html {
                     </div>
                 </div>
             </td>
-            <td class="px-6 py-4 text-right">
-                <div class="flex justify-end items-center gap-3">
-                    <button onclick={on_edit} class="text-gray-600 hover:text-blue-400 transition-colors px-2">{"Edit"}</button>
-                    <button onclick={on_delete} class="text-gray-600 hover:text-red-500 transition-colors px-2">{"Delete"}</button>
+            <td class="px-6 py-5 text-right">
+                <div class="flex justify-end items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
+                    <button
+                        onclick={on_edit}
+                        class="text-[11px] font-bold text-gray-500 hover:text-blue-400 uppercase tracking-wider px-2 py-1 transition-colors"
+                    >
+                        {"Edit"}
+                    </button>
+                    <div class="w-px h-3 bg-gray-800"></div>
+                    <button
+                        onclick={on_delete}
+                        class="text-[11px] font-bold text-gray-500 hover:text-red-500 uppercase tracking-wider px-2 py-1 transition-colors"
+                    >
+                        {"Delete"}
+                    </button>
                 </div>
             </td>
         </tr>

@@ -1,21 +1,22 @@
 use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
 
 #[derive(Serialize, Deserialize, Clone)]
 struct CreatePermissionDto {
-    realm_id: i64,
-    created_by: i64,
+    realm_id: Uuid,
+    created_by: Uuid,
     name: String,
     description: String,
 }
 
 #[derive(Properties, PartialEq)]
 pub struct PermissionFormProps {
-    pub realm_id: i64,
-    pub admin_id: i64,
-    pub permission_id: Option<i64>,
+    pub realm_id: Uuid,
+    pub admin_id: Uuid,
+    pub permission_id: Option<Uuid>,
     pub initial_name: Option<String>,
     pub initial_description: Option<String>,
     pub on_success: Callback<()>,
@@ -80,9 +81,9 @@ pub fn PermissionForm(props: &PermissionFormProps) -> Html {
                     .unwrap_or_default();
 
                 let url = if let Some(id) = permission_id {
-                    format!("http://127.0.0.1:8888/permission/{}", id)
+                    format!("http://127.0.0.1:8888/realm/{}/permission/{}", realm_id, id)
                 } else {
-                    "http://127.0.0.1:8888/permission/create".to_string()
+                    format!("http://127.0.0.1:8888/realm/{}/permission/create", realm_id)
                 };
 
                 let request = if permission_id.is_some() {

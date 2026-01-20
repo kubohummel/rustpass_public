@@ -1,17 +1,19 @@
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
 use crate::utils::api::{api_delete, api_get};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct UsersPageProps {
-    pub current_admin_id: i64,
+    pub current_admin_id: Uuid,
+    pub current_realm_id: Uuid,
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct UserData {
-    id: i64,
-    realm_id: i64,
+    id: Uuid,
+    realm_id: Uuid,
     role_id: i64,
     username: String,
     email: String,
@@ -26,14 +28,16 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
     let is_invite_open = use_state(|| false);
     let user_to_edit = use_state(|| None::<UserRowProps>);
     let user_to_delete = use_state(|| None::<UserRowProps>);
+    let current_realm_id = props.current_realm_id;
 
     // Fetch users on mount
     {
         let users = users.clone();
         let loading = loading.clone();
-        use_effect_with((), move |_| {
+        use_effect_with(current_realm_id, move |&r_id| {
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/user/realm/-1").await
+                let url = format!("http://127.0.0.1:8888/realm/{}/user", r_id);
+                if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<UserData>>().await
                 {
                     users.set(data);
@@ -53,7 +57,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                if let Ok(response) = api_get("http://127.0.0.1:8888/user/realm/-1").await
+                let url = format!("http://127.0.0.1:8888/realm/{}/user", current_realm_id);
+                if let Ok(response) = api_get(&url).await
                     && let Ok(data) = response.json::<Vec<UserData>>().await
                 {
                     users.set(data);
@@ -90,7 +95,11 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                 let user_id = user.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let _ = api_delete(&format!("http://127.0.0.1:8888/user/{}", user_id)).await;
+                    let _ = api_delete(&format!(
+                        "http://127.0.0.1:8888/realm/{}/user/{}",
+                        current_realm_id, user_id
+                    ))
+                    .await;
                     on_close_all.emit(());
                 });
             }
@@ -117,6 +126,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                     <thead class="bg-gray-800/30 text-gray-500 uppercase text-[10px] tracking-[0.15em] font-black border-b border-gray-800">
                         <tr>
                             <th class="px-6 py-5">{"Email Address"}</th>
+                            <th class="px-6 py-5">{"Username"}</th>
                             <th class="px-6 py-5">{"First Name"}</th>
                             <th class="px-6 py-5">{"Last Name"}</th>
                             <th class="px-6 py-5">{"Access Level"}</th>
@@ -147,8 +157,9 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                                         { for (*users).iter().map(|user| {
                                             html! {
                                                 <UserRow
-                                                    key={user.id}
+                                                    key={user.id.to_string()}
                                                     id={user.id}
+                                                    username={user.username.clone()}
                                                     email={user.email.clone()}
                                                     first={user.first_name.clone()}
                                                     last={user.last_name.clone()}
@@ -174,7 +185,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
 
             if *is_invite_open {
                 <Modal title="Invite New Identity" on_close={on_close_modal.clone()}>
-                    <UserInviteForm realm_id={-1} admin_id={props.current_admin_id} on_success={on_close_all.clone()} />
+                    <UserInviteForm realm_id={current_realm_id} admin_id={props.current_admin_id} on_success={on_close_all.clone()} />
                 </Modal>
             }
 
@@ -200,7 +211,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct UserRowProps {
-    pub id: i64,
+    pub id: Uuid,
+    pub username: String,
     pub first: String,
     pub last: String,
     pub email: String,
@@ -234,6 +246,10 @@ fn UserRow(props: &UserRowProps) -> Html {
                     </code>
                 </div>
             </td>
+            <td class="px-6 py-5 font-mono text-gray-400">
+                <span class="text-gray-600 mr-1">{"u/"}</span>
+                {&props.username}
+            </td>
             <td class="px-6 py-4 text-gray-400 font-medium">{&props.first}</td>
             <td class="px-6 py-4 text-gray-400 font-medium">{&props.last}</td>
             <td class="px-6 py-4">
@@ -241,20 +257,31 @@ fn UserRow(props: &UserRowProps) -> Html {
                     {label}
                 </span>
             </td>
-            <td class="px-6 py-4 text-right">
-                <div class="flex justify-end items-center gap-3">
-                    <button onclick={on_edit} class="text-gray-600 hover:text-blue-400 transition-colors px-2">{"Edit"}</button>
-                    <button onclick={on_delete} class="text-gray-600 hover:text-red-500 transition-colors px-2">{"Delete"}</button>
+            <td class="px-6 py-5 text-right">
+                <div class="flex justify-end items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
+                    <button
+                        onclick={on_edit}
+                        class="text-[11px] font-bold text-gray-500 hover:text-blue-400 uppercase tracking-wider px-2 py-1 transition-colors"
+                    >
+                        {"Edit"}
+                    </button>
+                    <div class="w-px h-3 bg-gray-800"></div>
+                    <button
+                        onclick={on_delete}
+                        class="text-[11px] font-bold text-gray-500 hover:text-red-500 uppercase tracking-wider px-2 py-1 transition-colors"
+                    >
+                        {"Delete"}
+                    </button>
                 </div>
             </td>
         </tr>
     }
 }
 
-#[derive(PartialEq, Clone)]
+#[derive(PartialEq, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum UserRole {
-    Superuser,
-    Owner,
+    SystemAdmin,
     Admin,
     User,
     Unknown(i64),
@@ -263,8 +290,7 @@ pub enum UserRole {
 impl From<i64> for UserRole {
     fn from(id: i64) -> Self {
         match id {
-            -1 => Self::Superuser,
-            1 => Self::Owner,
+            1 => Self::SystemAdmin,
             2 => Self::Admin,
             3 => Self::User,
             other => Self::Unknown(other),
@@ -275,11 +301,10 @@ impl From<i64> for UserRole {
 impl UserRole {
     pub fn to_config(&self) -> (&'static str, &'static str) {
         match self {
-            Self::Superuser => (
-                "SUPERUSER",
+            Self::SystemAdmin => (
+                "SYSTEM ADMIN",
                 "text-purple-400 border-purple-900/50 bg-purple-950/30",
             ),
-            Self::Owner => ("OWNER", "text-red-400 border-red-900/50 bg-red-950/30"),
             Self::Admin => ("ADMIN", "text-blue-400 border-blue-900/50 bg-blue-950/30"),
             Self::User => ("USER", "text-gray-400 border-gray-800 bg-gray-900/30"),
             Self::Unknown(_) => (

@@ -14,6 +14,7 @@ use crate::api::handlers::permission::get_permissions_by_realm_handler::get_perm
 use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
+use crate::api::handlers::realm::get_all_realms_handler::get_all_realms_handler;
 use crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handler;
 use crate::api::handlers::realm::update_realm_handler::update_realm_handler;
 use crate::api::handlers::user::delete_user_handler::delete_user_handler;
@@ -39,14 +40,14 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
 
     let permission_routes = Router::new()
         .route("/{permission_id}", get(get_permission_by_id_handler))
-        .route("/realm/{realm_id}", get(get_permissions_by_realm_handler))
+        .route("/", get(get_permissions_by_realm_handler))
         .route("/create", post(create_permission_handler))
         .route("/{permission_id}", put(update_permission_handler))
         .route("/{permission_id}", delete(delete_permission_handler));
 
     let user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))
-        .route("/realm/{realm_id}", get(get_users_by_realm_handler))
+        .route("/", get(get_users_by_realm_handler))
         // .route("/create", post(create_user_handler))
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
@@ -55,7 +56,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
 
     let group_routes = Router::new()
         .route("/{group_id}", get(get_group_by_id_handler))
-        .route("/realm/{realm_id}", get(get_groups_by_realm_handler))
+        .route("/", get(get_groups_by_realm_handler))
         .route("/create", post(create_group_handler))
         .route("/{group_id}", put(update_group_handler))
         .route("/{group_id}", delete(delete_group_handler));
@@ -83,6 +84,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
     Router::new()
         .route("/hello", get(hello_handler))
         .route("/realm/create", post(create_realm_handler))
+        .route("/realm", get(get_all_realms_handler))
         .nest("/realm/{realm_id}", realm_routes)
         .route("/user/invite/{token}", get(get_invite_details_handler))
         .route("/user/register", post(register_user_handler))

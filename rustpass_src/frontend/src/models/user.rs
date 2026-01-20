@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 #[derive(Serialize, Deserialize, Clone, PartialEq)]
 pub struct InviteUserDto {
@@ -7,6 +8,6 @@ pub struct InviteUserDto {
     pub last_name: String,
     pub username: String,
     pub role: i32,
-    pub user_id: i64,
-    pub realm_id: i64,
+    pub user_id: Uuid,
+    pub realm_id: Uuid,
 }

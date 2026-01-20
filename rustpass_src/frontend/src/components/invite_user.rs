@@ -1,10 +1,11 @@
 use crate::{models::user::InviteUserDto, utils::api::api_post};
+use uuid::Uuid;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct UserInviteFormProps {
-    pub realm_id: i64,
-    pub admin_id: i64,
+    pub realm_id: Uuid,
+    pub admin_id: Uuid,
     pub on_success: Callback<()>,
 }
 
@@ -121,7 +122,6 @@ pub fn UserInviteForm(props: &UserInviteFormProps) -> Html {
                 <select ref={role_ref} class="w-full bg-gray-950 border border-gray-800 rounded-xl py-3 px-4 text-gray-300 focus:outline-none focus:border-gray-600 appearance-none cursor-pointer">
                     <option value="3">{"User"}</option>
                     <option value="2">{"Admin"}</option>
-                    <option value="1">{"Owner"}</option>
                 </select>
             </div>
 

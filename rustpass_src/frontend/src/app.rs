@@ -1,5 +1,13 @@
+use crate::components::realm_management::RealmManagementModal;
+use crate::components::sidebar::Sidebar;
+use crate::models::realm::Realm;
+use crate::pages::users::UserRole;
 use crate::router;
 use crate::router::Route;
+use crate::utils::api::api_get;
+use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+use serde::Deserialize;
+use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
@@ -24,11 +32,55 @@ pub fn App() -> Html {
 
 #[component]
 fn AppContent() -> Html {
-    let is_superuser = use_state(|| true);
-    let current_realm = use_state(|| "Production-Main".to_string());
+    let token_data = web_sys::window()
+        .and_then(|w| w.local_storage().ok().flatten())
+        .and_then(|s| s.get_item("auth_token").ok().flatten())
+        .and_then(|t| get_claims_from_token(&t));
+
+    let admin_id = use_state(|| token_data.as_ref().map(|t| t.sub).unwrap_or_else(Uuid::nil));
+    let initial_realm_id = use_state(|| {
+        token_data
+            .as_ref()
+            .map(|t| t.realm_id)
+            .unwrap_or_else(Uuid::nil)
+    });
+    let is_superuser = use_state(|| {
+        token_data
+            .as_ref()
+            .map(|t| t.role == UserRole::SystemAdmin)
+            .unwrap_or(false)
+    });
+
+    let realms = use_state(Vec::new);
+    let is_realm_modal_open = use_state(|| false);
+
+    let is_auth = use_state(is_authenticated);
+    let refresh_trigger = use_state(|| 0);
+
     let navigator = use_navigator().unwrap();
     let current_route = use_route::<Route>().unwrap_or(Route::Start);
-    let is_auth = use_state(is_authenticated);
+
+    let url_realm_id = match &current_route {
+        Route::Users { realm_id } => Some(*realm_id),
+        Route::Groups { realm_id } => Some(*realm_id),
+        Route::Permissions { realm_id } => Some(*realm_id),
+        _ => None,
+    };
+
+    let current_realm_obj =
+        url_realm_id.and_then(|id| realms.iter().find(|r: &&Realm| r.id == id).cloned());
+
+    let on_realm_select = {
+        let navigator = navigator.clone();
+        let is_open = is_realm_modal_open.clone();
+        Callback::from(move |r: Realm| {
+            is_open.set(false);
+            navigator.push(&Route::Users { realm_id: r.id });
+        })
+    };
+
+    let a_id = *admin_id;
+    let active_realm_id = url_realm_id.unwrap_or(*initial_realm_id);
 
     // Check authentication on mount and route changes
     use_effect_with(current_route.clone(), {
@@ -51,96 +103,126 @@ fn AppContent() -> Html {
         }
     });
 
-    let on_switch_realm = {
-        let current_realm = current_realm.clone();
-        Callback::from(move |_| {
-            current_realm.set("Staging-Area".to_string());
-        })
-    };
+    use_effect_with(is_auth.clone(), {
+        let admin_id = admin_id.clone();
+        let initial_realm_id = initial_realm_id.clone();
+        let is_superuser = is_superuser.clone();
+
+        move |is_auth| {
+            if **is_auth
+                && let Some(token) = web_sys::window()
+                    .and_then(|w| w.local_storage().ok().flatten())
+                    .and_then(|s| s.get_item("auth_token").ok().flatten())
+                && let Some(claims) = get_claims_from_token(&token)
+            {
+                admin_id.set(claims.sub);
+                initial_realm_id.set(claims.realm_id);
+                is_superuser.set(claims.role == UserRole::SystemAdmin);
+            }
+            || ()
+        }
+    });
+
+    use_effect_with((*is_auth, *refresh_trigger), {
+        let realms = realms.clone();
+        let is_superuser = is_superuser.clone();
+        let r_id = *initial_realm_id;
+        move |(is_auth, _)| {
+            if *is_auth {
+                wasm_bindgen_futures::spawn_local(async move {
+                    let url = if *is_superuser {
+                        "http://127.0.0.1:8888/realm".to_string()
+                    } else {
+                        format!("http://127.0.0.1:8888/realm/{}", r_id)
+                    };
+
+                    if let Ok(response) = api_get(&url).await {
+                        if *is_superuser {
+                            if let Ok(data) = response.json::<Vec<Realm>>().await {
+                                realms.set(data.clone());
+                            }
+                        } else if let Ok(single_realm) = response.json::<Realm>().await {
+                            realms.set(vec![single_realm]);
+                        }
+                    }
+                });
+            }
+            || ()
+        }
+    });
 
     // If not authenticated, show login without sidebar
     if !*is_auth {
         return html! {
-            <Switch<Route> render={router::switch} />
+            <Switch<Route> render={move |route| router::switch(route, a_id, active_realm_id)} />
         };
     }
 
     // Show full app with sidebar when authenticated
     html! {
         <div class="flex h-screen bg-gray-950 text-gray-100 font-sans">
-            <aside class="w-64 bg-gray-900 border-r border-gray-800 flex flex-col">
-                <div class="p-6 border-b border-gray-800/50">
-                    <div class="flex items-center justify-between group">
-                        <div>
-                            <p class="text-[10px] font-black text-blue-500 uppercase tracking-[0.2em]">{"Current Realm"}</p>
-                            <h1 class="text-xl font-bold truncate"> {&*current_realm} </h1>
-                        </div>
+            if *is_realm_modal_open {
+                <RealmManagementModal
+                    realms={(*realms).clone()}
+                    current_realm_id={url_realm_id}
+                    on_close={
+                        let s = is_realm_modal_open.clone();
+                        Callback::from(move |_| s.set(false))
+                    }
+                    on_refresh={
+                        let rt = refresh_trigger.clone();
+                        Callback::from(move |_| rt.set(*rt + 1))
+                    }
+                    on_select={on_realm_select}
+                />
+            }
 
-                        {
-                            if *is_superuser {
-                                html! {
-                                    <button onclick={on_switch_realm} class="p-1.5 rounded-md hover:bg-gray-800 text-gray-500 hover:text-white transition-colors">
-                                        <span class="text-xs">{"⇄"}</span>
-                                    </button>
-                                }
-                            } else {
-                                html! {}
-                            }
-                        }
-                    </div>
-                </div>
-
-                <nav class="flex-1 px-4 py-6 space-y-2">
-                    <SidebarItem route={Route::Start} label="Dashboard" />
-                    <SidebarItem route={Route::Users} label="Users" />
-                    <SidebarItem route={Route::Groups} label="Groups" />
-                    <SidebarItem route={Route::Permissions} label="Permissions" />
-
-                    <div class="pt-4 mt-4 border-t border-gray-800">
-                        <SidebarItem route={Route::Settings} label="Settings" />
-                    </div>
-                </nav>
-
-                <div class="p-6 border-t border-gray-800 bg-gray-950/30">
-                     <h2 class="text-lg font-black tracking-tighter text-gray-700">{"RUSTPASS"}</h2>
-                </div>
-            </aside>
+            <Sidebar
+                current_realm={current_realm_obj.clone()}
+                is_superuser={*is_superuser}
+                on_open_settings={
+                    let s = is_realm_modal_open.clone();
+                    Callback::from(move |_| s.set(true))
+                }
+            />
 
             <main class="flex-1 overflow-y-auto bg-black">
                 <div class="p-8 max-w-7xl mx-auto">
-                    <Switch<Route> render={router::switch} />
+                    if *admin_id != Uuid::nil() {
+                        <Switch<Route> render={move |route| router::switch(route, a_id, active_realm_id)} />
+                    } else {
+                        <div class="flex flex-col items-center justify-center p-12">
+                            <div class="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
+                            <div class="text-gray-500">{"Authenticating session..."}</div>
+                        </div>
+                    }
                 </div>
             </main>
         </div>
     }
 }
 
-#[derive(Properties, PartialEq)]
-struct SidebarItemProps {
-    route: Route,
-    label: String,
+// Helper types and function for decoding JWT claims from the auth token.
+
+#[derive(Deserialize)]
+struct JwtPayload {
+    sub: Uuid,
+    realm_id: Uuid,
+    role: UserRole,
 }
 
-#[component]
-fn SidebarItem(props: &SidebarItemProps) -> Html {
-    let navigator = use_navigator().unwrap();
-    let current_route = use_route::<Route>().unwrap_or(Route::Start);
-    let is_active = current_route == props.route;
-
-    let onclick = {
-        let route = props.route.clone();
-        Callback::from(move |_| navigator.push(&route))
-    };
-
-    let active_class = if is_active {
-        "bg-blue-600/10 text-blue-400 border-l-2 border-blue-500"
-    } else {
-        "text-gray-400 hover:bg-gray-800 hover:text-gray-200 border-l-2 border-transparent"
-    };
-
-    html! {
-        <button {onclick} class={format!("w-full flex items-center gap-3 px-4 py-3 text-sm font-medium transition-all {}", active_class)}>
-            <span>{props.label.clone()}</span>
-        </button>
+fn get_claims_from_token(token: &str) -> Option<JwtPayload> {
+    let parts: Vec<&str> = token.split('.').collect();
+    if parts.len() != 3 {
+        return None;
     }
+
+    if let Ok(decoded_vec) = URL_SAFE_NO_PAD.decode(parts[1]) {
+        if let Ok(_json_str) = std::str::from_utf8(&decoded_vec) {
+            // Intentionally avoid logging JWT payload to prevent leaking sensitive data.
+        }
+
+        return serde_json::from_slice(&decoded_vec).ok();
+    }
+    None
 }
