@@ -138,7 +138,7 @@ pub async fn get_user_by_email(
 fn try_from_row(row: &Row) -> Result<User, Error> {
     let role_id_i64: i64 = row.try_get("role_id")?;
     let role_id = match role_id_i64 {
-        1 => UserRole::SuperUser,
+        1 => UserRole::SystemAdmin,
         2 => UserRole::Admin,
         _ => UserRole::User,
     };

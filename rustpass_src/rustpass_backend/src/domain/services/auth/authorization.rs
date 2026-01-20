@@ -14,7 +14,7 @@ pub async fn authorize_user(
     let role = auth_user.role;
     let user_realm = auth_user.realm_id;
 
-    if role == UserRole::SuperUser {
+    if role == UserRole::SystemAdmin {
         return Ok(next.run(request).await);
     }
 
