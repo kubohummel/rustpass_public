@@ -202,7 +202,7 @@ fn AppContent() -> Html {
     }
 }
 
-// TODO: delete
+// Helper types and function for decoding JWT claims from the auth token.
 
 #[derive(Deserialize)]
 struct JwtPayload {
@@ -218,8 +218,8 @@ fn get_claims_from_token(token: &str) -> Option<JwtPayload> {
     }
 
     if let Ok(decoded_vec) = URL_SAFE_NO_PAD.decode(parts[1]) {
-        if let Ok(json_str) = std::str::from_utf8(&decoded_vec) {
-            web_sys::console::log_1(&format!("JWT Payload: {}", json_str).into());
+        if let Ok(_json_str) = std::str::from_utf8(&decoded_vec) {
+            // Intentionally avoid logging JWT payload to prevent leaking sensitive data.
         }
 
         return serde_json::from_slice(&decoded_vec).ok();

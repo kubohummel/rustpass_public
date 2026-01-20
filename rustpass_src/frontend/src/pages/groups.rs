@@ -6,8 +6,8 @@ use yew::prelude::*;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct GroupsPageProps {
-    pub current_realm_id: Uuid,
     pub current_admin_id: Uuid,
+    pub current_realm_id: Uuid,
 }
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
@@ -287,7 +287,7 @@ fn GroupRow(props: &GroupRowProps) -> Html {
             </td>
             <td class="px-6 py-4">
                 <span class="px-2 py-1 rounded bg-gray-950 border border-gray-800 text-gray-500 font-mono text-[10px]">
-                    {format!("ID: {:0>3}", props.id)}
+                    {format!("ID: {}", props.id)}
                 </span>
             </td>
             <td class="px-6 py-5 text-right">

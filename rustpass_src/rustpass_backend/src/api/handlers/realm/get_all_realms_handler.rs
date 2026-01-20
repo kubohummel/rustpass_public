@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 #[utoipa::path(
     get,
-    path = "/realm/all",
+    path = "/realm",
     responses(
         (status = 200, body = [Realm], description = "List of all available realms"),
         (status = 500, description = "Internal server error")
