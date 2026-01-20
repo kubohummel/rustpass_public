@@ -81,7 +81,7 @@ fn AppContent() -> Html {
                     if let Some(claims) = get_claims_from_token(&token) {
                         admin_id.set(claims.sub);
                         initial_realm_id.set(claims.realm_id);
-                        is_superuser.set(claims.role == "system_admin");
+                        is_superuser.set(claims.role == UserRole::SystemAdmin);
                     }
                 }
             }
@@ -283,7 +283,7 @@ fn AppContent() -> Html {
 struct JwtPayload {
     sub: Uuid,
     realm_id: Uuid,
-    role: String,
+    role: UserRole,
 }
 
 fn get_claims_from_token(token: &str) -> Option<JwtPayload> {
