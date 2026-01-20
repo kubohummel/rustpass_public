@@ -126,6 +126,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                     <thead class="bg-gray-800/30 text-gray-500 uppercase text-[10px] tracking-[0.15em] font-black border-b border-gray-800">
                         <tr>
                             <th class="px-6 py-5">{"Email Address"}</th>
+                            <th class="px-6 py-5">{"Username"}</th>
                             <th class="px-6 py-5">{"First Name"}</th>
                             <th class="px-6 py-5">{"Last Name"}</th>
                             <th class="px-6 py-5">{"Access Level"}</th>
@@ -158,6 +159,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                                                 <UserRow
                                                     key={user.id.to_string()}
                                                     id={user.id}
+                                                    username={user.username.clone()}
                                                     email={user.email.clone()}
                                                     first={user.first_name.clone()}
                                                     last={user.last_name.clone()}
@@ -210,6 +212,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
 #[derive(Properties, PartialEq, Clone)]
 pub struct UserRowProps {
     pub id: Uuid,
+    pub username: String,
     pub first: String,
     pub last: String,
     pub email: String,
@@ -242,6 +245,10 @@ fn UserRow(props: &UserRowProps) -> Html {
                         {&props.email}
                     </code>
                 </div>
+            </td>
+            <td class="px-6 py-5 font-mono text-gray-400">
+                <span class="text-gray-600 mr-1">{"u/"}</span>
+                {&props.username}
             </td>
             <td class="px-6 py-4 text-gray-400 font-medium">{&props.first}</td>
             <td class="px-6 py-4 text-gray-400 font-medium">{&props.last}</td>
