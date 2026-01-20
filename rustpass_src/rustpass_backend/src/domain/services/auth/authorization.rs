@@ -1,3 +1,4 @@
+use std::str::FromStr;
 use crate::api::errors::api_error::ApiError;
 use crate::domain::enums::roles::UserRole;
 use crate::domain::services::auth::authentication::AuthenticatedUser;
@@ -49,7 +50,7 @@ fn is_accessing_own_realm(path: &str, user_realm_id: Uuid) -> bool {
 
     if segments.len() >= 2
         && segments[0] == "realm"
-        && let Ok(path_realm_id) = segments[1].parse::<Uuid>()
+        && let Ok(path_realm_id) =  Uuid::from_str(segments[1])
     {
         return path_realm_id == user_realm_id;
     }
@@ -65,8 +66,8 @@ fn is_realm_forbidden_operation(path: &str, method: &Method) -> bool {
 
     // deleting realm
     if *method == Method::DELETE {
-        let segments: Vec<&str> = path.split('/').collect();
-        if segments.len() == 3 && segments[1] == "realm" && segments[2].parse::<i64>().is_ok() {
+        let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
+        if segments.len() == 2 && segments[0] == "realm" && Uuid::from_str(segments[1]).is_err() {
             return true;
         }
     }
