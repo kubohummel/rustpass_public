@@ -250,10 +250,21 @@ fn UserRow(props: &UserRowProps) -> Html {
                     {label}
                 </span>
             </td>
-            <td class="px-6 py-4 text-right">
-                <div class="flex justify-end items-center gap-3">
-                    <button onclick={on_edit} class="text-gray-600 hover:text-blue-400 transition-colors px-2">{"Edit"}</button>
-                    <button onclick={on_delete} class="text-gray-600 hover:text-red-500 transition-colors px-2">{"Delete"}</button>
+            <td class="px-6 py-5 text-right">
+                <div class="flex justify-end items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
+                    <button
+                        onclick={on_edit}
+                        class="text-[11px] font-bold text-gray-500 hover:text-blue-400 uppercase tracking-wider px-2 py-1 transition-colors"
+                    >
+                        {"Edit"}
+                    </button>
+                    <div class="w-px h-3 bg-gray-800"></div>
+                    <button
+                        onclick={on_delete}
+                        class="text-[11px] font-bold text-gray-500 hover:text-red-500 uppercase tracking-wider px-2 py-1 transition-colors"
+                    >
+                        {"Delete"}
+                    </button>
                 </div>
             </td>
         </tr>
