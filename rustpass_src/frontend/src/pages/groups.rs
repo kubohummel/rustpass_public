@@ -16,7 +16,7 @@ struct GroupData {
     name: String,
     description: String,
     realm_id: Uuid,
-    admin_id: Uuid,
+    created_by: Uuid,
 }
 
 #[component]
@@ -161,7 +161,7 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
                                                     name={group.name.clone()}
                                                     desc={group.description.clone()}
                                                     realm_id={group.realm_id}
-                                                    admin_id={group.admin_id}
+                                                    created_by={group.created_by}
                                                     on_edit={
                                                         let s = group_to_edit.clone();
                                                         Callback::from(move |g| s.set(Some(g)))
@@ -229,7 +229,7 @@ struct GroupRowProps {
     pub name: String,
     pub desc: String,
     pub realm_id: Uuid,
-    pub admin_id: Uuid,
+    pub created_by: Uuid,
     pub on_edit: Callback<GroupData>,
     pub on_delete: Callback<GroupData>,
 }
@@ -241,7 +241,7 @@ fn GroupRow(props: &GroupRowProps) -> Html {
         let name = props.name.clone();
         let desc = props.desc.clone();
         let realm_id = props.realm_id;
-        let admin_id = props.admin_id;
+        let created_by = props.created_by;
         let callback = props.on_edit.clone();
         Callback::from(move |_| {
             callback.emit(GroupData {
@@ -249,7 +249,7 @@ fn GroupRow(props: &GroupRowProps) -> Html {
                 name: name.clone(),
                 description: desc.clone(),
                 realm_id,
-                admin_id,
+                created_by,
             });
         })
     };
@@ -259,7 +259,7 @@ fn GroupRow(props: &GroupRowProps) -> Html {
         let name = props.name.clone();
         let desc = props.desc.clone();
         let realm_id = props.realm_id;
-        let admin_id = props.admin_id;
+        let created_by = props.created_by;
         let callback = props.on_delete.clone();
         Callback::from(move |_| {
             callback.emit(GroupData {
@@ -267,7 +267,7 @@ fn GroupRow(props: &GroupRowProps) -> Html {
                 name: name.clone(),
                 description: desc.clone(),
                 realm_id,
-                admin_id,
+                created_by,
             });
         })
     };
