@@ -5,6 +5,7 @@ pub mod modal;
 pub mod permission_form;
 mod realm_form;
 pub mod realm_management;
+pub mod sidebar;
 pub mod sidebar_item;
 pub mod user_form;
 

@@ -2,13 +2,16 @@ use crate::components::DeleteConfirm;
 use crate::components::realm_form::RealmForm;
 use crate::models::realm::Realm;
 use crate::utils::api::api_delete;
+use uuid::Uuid;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct RealmManagementProps {
     pub realms: Vec<Realm>,
+    pub current_realm_id: Option<Uuid>,
     pub on_close: Callback<()>,
     pub on_refresh: Callback<()>,
+    pub on_select: Callback<Realm>,
 }
 
 #[component]
@@ -82,23 +85,42 @@ pub fn RealmManagementModal(props: &RealmManagementProps) -> Html {
                                 let r = realm.clone();
                                 let r_edit = r.clone();
                                 let r_del = r.clone();
+                                let r_select = r.clone();
+
                                 let af = active_form.clone();
                                 let itd = item_to_delete.clone();
+                                let on_select = props.on_select.clone();
+
+                                let is_active = Some(r.id) == props.current_realm_id;
 
                                 html! {
                                     <div class="flex items-center justify-between p-4 bg-gray-800/40 border border-gray-700 rounded-lg group">
-                                        <div>
-                                            <div class="font-bold text-gray-200">{&r.name}</div>
-                                            <div class="text-xs text-gray-500 italic">{&r.description}</div>
+                                        <div
+                                            onclick={move |_| on_select.emit(r_select.clone())}
+                                            class="flex-1 cursor-pointer"
+                                        >
+                                            <div class="flex items-center gap-3">
+                                                <div class="font-bold text-gray-200">{&r.name}</div>
+                                                if is_active {
+                                                    <span class="text-[9px] bg-blue-500 text-white px-2 py-0.5 rounded-full uppercase tracking-tighter">{"Active"}</span>
+                                                }
+                                            </div>
+                                            <div class="text-xs text-gray-500 italic line-clamp-1">{&r.description}</div>
                                         </div>
-                                        <div class="flex gap-4 transition-opacity">
+                                        <div class="flex gap-4 ml-4 transition-opacity">
                                             <button
-                                                onclick={move |_| af.set(Some(Some(r_edit.clone())))}
+                                                onclick={move |e: MouseEvent| {
+                                                    e.stop_propagation();
+                                                    af.set(Some(Some(r_edit.clone())))
+                                                }}
                                                 class="text-xs text-blue-400 hover:text-blue-300">
                                                 {"Edit"}
                                             </button>
                                             <button
-                                                onclick={move |_| itd.set(Some(r_del.clone()))}
+                                                onclick={move |e: MouseEvent| {
+                                                    e.stop_propagation();
+                                                    itd.set(Some(r_del.clone()))
+                                                }}
                                                 class="text-xs text-red-500 hover:text-red-400"
                                             >
                                                 {"Delete"}

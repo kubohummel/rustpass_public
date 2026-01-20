@@ -1,5 +1,5 @@
 use crate::components::realm_management::RealmManagementModal;
-use crate::components::sidebar_item::SidebarItem;
+use crate::components::sidebar::Sidebar;
 use crate::models::realm::Realm;
 use crate::pages::users::UserRole;
 use crate::router;
@@ -37,7 +37,6 @@ fn AppContent() -> Html {
     let is_superuser = use_state(|| true);
     let realms = use_state(Vec::new);
     let current_realm = use_state(|| None::<Realm>);
-    let is_modal_open = use_state(|| false);
     let is_realm_modal_open = use_state(|| false);
 
     let is_auth = use_state(is_authenticated);
@@ -127,19 +126,6 @@ fn AppContent() -> Html {
             || ()
         }
     });
-    let open_modal = {
-        let is_modal_open = is_modal_open.clone();
-        Callback::from(move |_| is_modal_open.set(true))
-    };
-
-    let select_realm = {
-        let is_modal_open = is_modal_open.clone();
-        let current_realm = current_realm.clone();
-        Callback::from(move |r: Realm| {
-            current_realm.set(Some(r));
-            is_modal_open.set(false);
-        })
-    };
 
     let a_id = *admin_id;
     let r_id = current_realm
@@ -157,99 +143,37 @@ fn AppContent() -> Html {
     // Show full app with sidebar when authenticated
     html! {
         <div class="flex h-screen bg-gray-950 text-gray-100 font-sans">
-        if *is_modal_open {
-                <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
-                    <div class="w-full max-w-md p-6 bg-gray-900 border border-gray-800 rounded-xl shadow-2xl">
-                        <div class="flex justify-between items-center mb-6">
-                            <h2 class="text-xl font-bold">{"Select Realm"}</h2>
-                            <button onclick={let is_modal_open = is_modal_open.clone(); move |_| is_modal_open.set(false)} class="text-gray-500 hover:text-white">{"✕"}</button>
-                        </div>
-                        <div class="space-y-2">
-                            {for realms.iter().map(|realm| {
-                                let r = realm.clone();
-                                let on_click = select_realm.reform(move |_| r.clone());
-                                html! {
-                                    <button onclick={on_click} class="w-full p-4 text-left bg-gray-800/50 hover:bg-blue-600/20 border border-gray-700 hover:border-blue-500 rounded-lg transition-all group">
-                                        <div class="flex justify-between items-start">
-                                            <div>
-                                                <div class="font-bold text-gray-200 group-hover:text-white">{&realm.name}</div>
-                                                <div class="text-sm text-gray-400 italic group-hover:text-gray-300">
-                                                    {&realm.description}
-                                                </div>
-                                            </div>
-                                            <div class="text-[10px] text-gray-600 font-mono bg-black/30 px-1.5 py-0.5 rounded">
-                                                {"ID: "}{realm.id}
-                                            </div>
-                                        </div>
-                                    </button>
-                                }
-                            })}
-                        </div>
-                    </div>
-                </div>
+            if *is_realm_modal_open {
+                <RealmManagementModal
+                    realms={(*realms).clone()}
+                    current_realm_id={current_realm.as_ref().map(|r| r.id)}
+                    on_close={
+                        let s = is_realm_modal_open.clone();
+                        Callback::from(move |_| s.set(false))
+                    }
+                    on_refresh={
+                        let rt = refresh_trigger.clone();
+                        Callback::from(move |_| rt.set(*rt + 1))
+                    }
+                    on_select={
+                        let cr = current_realm.clone();
+                        let s = is_realm_modal_open.clone();
+                        Callback::from(move |r: Realm| {
+                            cr.set(Some(r));
+                            s.set(false);
+                        })
+                    }
+                />
             }
 
-        if *is_realm_modal_open {
-            <RealmManagementModal
-                realms={(*realms).clone()}
-                on_close={
-                    let s = is_realm_modal_open.clone();
-                    Callback::from(move |_| s.set(false))
-                }
-                on_refresh={
-                    let rt = refresh_trigger.clone();
-                    Callback::from(move |_| rt.set(*rt + 1))
-                }
+            <Sidebar
+            current_realm={(*current_realm).clone()}
+            is_superuser={*is_superuser}
+            on_open_settings={
+                let s = is_realm_modal_open.clone();
+                Callback::from(move |_| s.set(true))
+            }
             />
-        }
-
-            <aside class="w-64 bg-gray-900 border border-gray-800 m-4 rounded-3xl flex flex-col shadow-2xl overflow-hidden">
-                <div class="p-6 border-b border-gray-800/50">
-                    <div class="flex items-center justify-between group">
-                        <div>
-                            <p class="text-[10px] font-black text-blue-500 uppercase tracking-[0.2em]">{"Current Realm"}</p>
-                            <h1 class="text-xl font-bold truncate text-white">
-                                { if let Some(r) = &*current_realm { &r.name } else { "Loading..." } }
-                            </h1>
-                            if let Some(r) = &*current_realm {
-                                <p class="text-[11px] text-gray-500 italic truncate max-w-[150px]">
-                                    { &r.description }
-                                </p>
-                            }
-                        </div>
-
-                        if *is_superuser {
-                            <div class="flex gap-1">
-                                <button onclick={open_modal} class="p-2 rounded-xl hover:bg-gray-800 text-gray-500 hover:text-white transition-all active:scale-90">
-                                    <span class="text-sm">{"⇄"}</span>
-                                </button>
-
-                                <button
-                                    onclick={let s = is_realm_modal_open.clone(); move |_| s.set(true)}
-                                    class="p-2 rounded-xl hover:bg-gray-800 text-gray-500 hover:text-blue-400 transition-all active:scale-90"
-                                >
-                                    <span class="text-sm">{"⚙"}</span>
-                                </button>
-                            </div>
-                        }
-                    </div>
-                </div>
-
-                <nav class="flex-1 px-3 py-6 space-y-1">
-                    <SidebarItem route={Route::Start} label="Dashboard" />
-                    <SidebarItem route={Route::Users} label="Users" />
-                    <SidebarItem route={Route::Groups} label="Groups" />
-                    <SidebarItem route={Route::Permissions} label="Permissions" />
-
-                    <div class="border-t border-gray-800/50">
-                        <SidebarItem route={Route::Settings} label="Settings" />
-                    </div>
-                </nav>
-
-                <div class="p-6 bg-gray-950/40">
-                     <h2 class="text-lg font-black tracking-tighter text-gray-700">{"RUSTPASS"}</h2>
-                </div>
-            </aside>
 
             <main class="flex-1 overflow-y-auto bg-black">
                 <div class="p-8 max-w-7xl mx-auto">
