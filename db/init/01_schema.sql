@@ -40,6 +40,37 @@ create table if not exists "user"
     password_hash varchar(511) not null
 );
 
+create table if not exists "client"
+(
+    id          uuid not null default uuid_generate_v4() primary key,
+    realm_id    uuid         not null references "realm" (id) on delete cascade,
+
+    created_at  timestamp    not null default current_timestamp,
+
+    name        varchar(255) not null,
+    description text         not null default ''
+);
+
+create table if not exists "redirect_url"
+(
+    id          uuid not null default uuid_generate_v4() primary key,
+    client_id   uuid         not null references "client" (id) on delete cascade,
+
+    created_at  timestamp    not null default current_timestamp,
+
+    url         text not null
+);
+
+create table if not exists "origin_url"
+(
+    id          uuid not null default uuid_generate_v4() primary key,
+    client_id   uuid         not null references "client" (id) on delete cascade,
+
+    created_at  timestamp    not null default current_timestamp,
+
+    url         text not null
+);
+
 create table if not exists "group"
 (
     id          uuid not null default uuid_generate_v4() primary key,
@@ -56,6 +87,7 @@ create table if not exists "permission"
 (
     id          uuid not null default uuid_generate_v4() primary key,
     realm_id    uuid         not null references "realm" (id) on delete cascade,
+    client_id   uuid         not null references "client" (id) on delete cascade,
 
     created_by  uuid references "user" (id) on delete cascade,
     created_at  timestamp    not null default current_timestamp,

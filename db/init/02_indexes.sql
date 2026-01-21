@@ -54,3 +54,15 @@ CREATE INDEX IF NOT EXISTS idx_group_permission_permission_id
 
 CREATE INDEX IF NOT EXISTS idx_group_permission_group_id
     ON "group_permission" (group_id);
+
+-- client indexes
+CREATE INDEX IF NOT EXISTS idx_client_realm_id
+    ON "client" (realm_id);
+
+-- redirect_url indexes
+CREATE INDEX IF NOT EXISTS idx_redirect_url_client_id
+    ON "redirect_url" (client_id);
+
+-- origin_url indexes
+CREATE INDEX IF NOT EXISTS idx_origin_url_client_id
+    ON "origin_url" (client_id);
