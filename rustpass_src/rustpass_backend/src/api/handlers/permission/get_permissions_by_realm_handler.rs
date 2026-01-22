@@ -1,6 +1,6 @@
 use crate::api::errors::api_error::ApiError;
 use crate::app_state::AppState;
-use crate::domain::models::permission::Permission;
+use crate::domain::models::permission::permission::Permission;
 use crate::infrastructure::repositories::permission::get_permissions_by_realm;
 use axum::Json;
 use axum::extract::{Path, State};

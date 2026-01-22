@@ -1,8 +1,9 @@
 use crate::api::errors::api_error::ApiError;
+use crate::api::models::permission::update_permission_request::UpdatePermissionRequest;
 use crate::app_state::AppState;
-use crate::domain::models::permission::Permission;
-use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
-use crate::infrastructure::repositories::permission::update_permission;
+use crate::domain::models::permission::permission::Permission;
+use crate::domain::models::permission::update_permission::UpdatePermission;
+use crate::domain::services;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
@@ -12,7 +13,7 @@ use uuid::Uuid;
 #[utoipa::path(
     put,
     path = "/realm/{realm_id}/permission/update/{permission_id}",
-    request_body = CreatePermissionDto,
+    request_body = UpdatePermissionRequest,
     params(
         ("realm_id" = Uuid, Path, description = "ID of the realm to update permissions for"),
         ("permission_id" = Uuid, Path, description = "ID of the permission to update")
@@ -27,11 +28,12 @@ use uuid::Uuid;
 pub async fn update_permission_handler(
     State(state): State<Arc<AppState>>,
     Path((_realm_id, permission_id)): Path<(Uuid, Uuid)>,
-    Json(permission_update_dto): Json<CreatePermissionDto>,
+    Json(data): Json<UpdatePermissionRequest>,
 ) -> Result<Json<Permission>, ApiError> {
-    let client = state.pool.get().await?;
+    let update = UpdatePermission::from(data, permission_id);
 
-    let permission = update_permission(permission_id, permission_update_dto, &client).await?;
+    let permission =
+        services::permission::update_permission::update_permission(state, update).await?;
 
     Ok(Json(permission))
 }

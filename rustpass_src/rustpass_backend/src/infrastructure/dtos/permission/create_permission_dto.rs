@@ -1,24 +1,27 @@
-use serde::{Deserialize, Serialize};
-use utoipa::ToSchema;
+use crate::domain::models::permission::permission::CreatePermission;
 use uuid::Uuid;
-use validator::Validate;
 
-#[derive(Serialize, Deserialize, Debug, Clone, ToSchema, Validate)]
+#[derive(Debug, Clone)]
 pub struct CreatePermissionDto {
-    #[schema(example = "")]
     pub realm_id: Uuid,
 
-    #[schema(example = "")]
     pub created_by: Uuid,
 
-    #[schema(example = "File.Write")]
-    #[validate(length(
-        min = 3,
-        max = 255,
-        message = "name of the permission must be between 3 and 255 characters"
-    ))]
+    pub client_id: Uuid,
+
     pub name: String,
 
-    #[schema(example = "Allows writing to files")]
     pub description: String,
+}
+
+impl From<CreatePermission> for CreatePermissionDto {
+    fn from(data: CreatePermission) -> Self {
+        Self {
+            realm_id: data.realm_id,
+            created_by: data.created_by,
+            client_id: data.client_id,
+            name: data.name,
+            description: data.description,
+        }
+    }
 }
