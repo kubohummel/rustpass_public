@@ -1,3 +1,5 @@
+mod change_credentials;
+mod credentials_form;
 mod generator;
 pub mod groups;
 mod login;
@@ -8,6 +10,8 @@ mod register;
 mod settings;
 pub mod users;
 
+pub use change_credentials::ChangeCredentialsPage;
+pub use credentials_form::{CredentialsForm, CurrentUser};
 pub use groups::GroupsPage;
 pub use login::LoginPage;
 pub use mfa_verify::MfaVerifyPage;

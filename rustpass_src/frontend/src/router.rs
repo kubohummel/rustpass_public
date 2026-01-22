@@ -18,8 +18,11 @@ pub enum Route {
         masked_email: String,
     },
 
-    #[at("/settings")]
-    Settings,
+    #[at("/realm/:realm_id/change-credentials/:user_id")]
+    ChangeCredentials { realm_id: Uuid, user_id: Uuid },
+
+    #[at("/:realm_id/settings/:user_id")]
+    Settings { realm_id: Uuid, user_id: Uuid },
 
     #[at("/:realm_id/users")]
     Users { realm_id: Uuid },
@@ -54,7 +57,12 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         } => {
             html! { <pages::MfaVerifyPage mfa_session_token={mfa_session_token} masked_email={masked_email} /> }
         }
-        Route::Settings => html! { <pages::SettingsPage /> },
+        Route::ChangeCredentials { realm_id, user_id } => {
+            html! { <pages::ChangeCredentialsPage realm_id={realm_id} user_id={user_id} /> }
+        }
+        Route::Settings { realm_id, user_id }  => {
+            html! { <pages::SettingsPage /> }
+        },
         Route::Users { realm_id } => {
             html! { <pages::UsersPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
@@ -64,7 +72,7 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         Route::Permissions { realm_id } => {
             html! { <pages::PermissionsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
-        Route::Register { token } => html! { <pages::RegisterPage token={token} /> },
+        Route::Register { token  } => html! { <pages::RegisterPage token={token} realm_id={realm_id}  /> },
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }
 }

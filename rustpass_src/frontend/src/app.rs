@@ -64,6 +64,7 @@ fn AppContent() -> Html {
         Route::Users { realm_id } => Some(*realm_id),
         Route::Groups { realm_id } => Some(*realm_id),
         Route::Permissions { realm_id } => Some(*realm_id),
+        Route::Settings { realm_id, .. } => Some(*realm_id),
         _ => None,
     };
 
@@ -90,10 +91,10 @@ fn AppContent() -> Html {
             let authenticated = is_authenticated();
             is_auth.set(authenticated);
 
-            // Allow access to Login, Register, and MFA verify pages without authentication
+            // Allow access to Login, Register, MFA verify, and ChangeCredentials pages without full app context
             let is_public_route = matches!(
                 route,
-                Route::Login | Route::Register { .. } | Route::MfaVerify { .. }
+                Route::Login | Route::Register { .. } | Route::MfaVerify { .. } | Route::ChangeCredentials { .. }
             );
 
             if !authenticated && !is_public_route {
@@ -179,6 +180,7 @@ fn AppContent() -> Html {
 
             <Sidebar
                 current_realm={current_realm_obj.clone()}
+                current_user_id={*admin_id}
                 is_superuser={*is_superuser}
                 on_open_settings={
                     let s = is_realm_modal_open.clone();

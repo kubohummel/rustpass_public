@@ -1,12 +1,14 @@
 use crate::router::Route;
 use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct RegisterProps {
     pub token: String,
+    pub realm_id: Uuid
 }
 
 #[derive(Deserialize)]
@@ -66,6 +68,8 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
         });
     }
 
+    let realm_id = props.realm_id;
+
     let on_submit = {
         let token = props.token.clone();
         let password = password.clone();
@@ -120,6 +124,8 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
             };
 
             submitting.set(true);
+
+            let r_id = realm_id;
 
             wasm_bindgen_futures::spawn_local(async move {
                 let response = Request::post("http://127.0.0.1:8888/user/register")

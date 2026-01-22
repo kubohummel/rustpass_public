@@ -71,8 +71,8 @@ pub async fn update_user(
     let row = client
         .query_one(
             "UPDATE \"user\" SET realm_id = $1, role_id = $2, username = $3, email = $4, \
-             password_hash = $5, first_name = $6, last_name = &7 WHERE id = $7 AND delete_flag = false  \
-             RETURNING id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by",
+             password_hash = $5, first_name = $6, last_name = $7 WHERE id = $8 AND delete_flag = false  \
+             RETURNING id, realm_id, role_id, username, email, password_hash, first_name, last_name, created_at, created_by",
             &[
                 &user.realm_id,
                 &user.role_id,
