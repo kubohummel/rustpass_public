@@ -4,7 +4,7 @@ use uuid::Uuid;
 pub struct ClientSession {
     pub session_id: String,
     pub user_id: String,
-    pub expires_at: i64,
+    pub expires_at: u64,
     pub auth_time: i64,
     pub current_services: Vec<Uuid>,
 }
@@ -13,7 +13,7 @@ impl ClientSession {
     pub fn new(
         session_id: String,
         user_id: String,
-        expires_at: i64,
+        expires_at: u64,
         auth_time: i64,
         current_services: Vec<Uuid>,
     ) -> Self {

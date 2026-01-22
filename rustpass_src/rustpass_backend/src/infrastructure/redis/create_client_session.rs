@@ -1,4 +1,4 @@
-use redis::AsyncTypedCommands;
+use redis::{AsyncTypedCommands, RedisError};
 use uuid::Uuid;
 
 use crate::infrastructure::{
@@ -6,21 +6,18 @@ use crate::infrastructure::{
 };
 
 pub async fn create_redis_client_session(
-    redis_pool: &redis::Client,
+    redis_client: &redis::Client,
     user_id: Uuid,
     session_id: Uuid,
     service: Uuid,
-) -> Result<(), Box<dyn std::error::Error>> {
-    let mut conn = redis_pool.get_multiplexed_async_connection().await?;
+) -> Result<(), RedisError> {
+    let mut conn = redis_client.get_multiplexed_async_connection().await?;
 
     let key = format!("{SESSION_PREFIX}{session_id}");
 
     let auth_time = chrono::Utc::now();
 
-    let expires_at = auth_time
-        .checked_add_signed(chrono::Duration::hours(24))
-        .unwrap()
-        .timestamp();
+    let expires_at: u64 = 24 * 60 * 60; // 24 hours in seconds
 
     let client_session = ClientSession::new(
         session_id.to_string(),
@@ -33,8 +30,14 @@ pub async fn create_redis_client_session(
     let _ = conn
         .set_ex(
             &key,
-            serde_json::to_string(&client_session)?,
-            expires_at as u64,
+            serde_json::to_string(&client_session).map_err(|e| {
+                RedisError::from((
+                    redis::ErrorKind::Serialize,
+                    "Failed to serialize updated client session",
+                    format!("{}", e),
+                ))
+            })?,
+            expires_at,
         )
         .await?;
 
