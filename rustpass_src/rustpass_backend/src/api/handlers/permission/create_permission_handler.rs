@@ -1,17 +1,19 @@
 use crate::api::errors::api_error::ApiError;
+use crate::api::models::permission::create_permission_request::CreatePermissionRequest;
 use crate::app_state::AppState;
-use crate::domain::models::permission::Permission;
-use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
-use crate::infrastructure::repositories::permission::create_permission;
+use crate::domain::models::permission::permission::{CreatePermission, Permission};
+use crate::domain::services;
+use crate::domain::services::auth::authentication::AuthenticatedUser;
 use axum::Json;
-use axum::extract::State;
+use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     post,
     path = "/realm/{realm_id}/permission/create",
-    request_body = CreatePermissionDto,
+    request_body = CreatePermissionRequest,
     responses(
         (status = 200, body = Permission),
         (status = 404, description = "permission not found")
@@ -24,11 +26,14 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn create_permission_handler(
     State(state): State<Arc<AppState>>,
-    Json(permission_create_dto): Json<CreatePermissionDto>,
+    user: AuthenticatedUser,
+    Path(realm_id): Path<Uuid>,
+    Json(permission_create_dto): Json<CreatePermissionRequest>,
 ) -> Result<Json<Permission>, ApiError> {
-    let client = state.pool.get().await?;
+    let data = CreatePermission::from(permission_create_dto, user.id, realm_id);
 
-    let permission = create_permission(permission_create_dto, &client).await?;
+    let permission =
+        services::permission::create_permission::create_permission(state, data).await?;
 
     Ok(Json(permission))
 }

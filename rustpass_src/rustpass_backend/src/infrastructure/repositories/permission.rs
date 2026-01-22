@@ -1,4 +1,5 @@
-use crate::domain::models::permission::Permission;
+use crate::domain::models::permission::permission::Permission;
+use crate::domain::models::permission::update_permission::UpdatePermission;
 use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
 use deadpool_postgres::Client;
 use tokio_postgres::{Error, Row};
@@ -10,7 +11,7 @@ pub async fn get_permission(
 ) -> Result<Option<Permission>, Error> {
     let row = client
         .query_opt(
-            "SELECT id, realm_id, created_by, created_at, name, description \
+            "SELECT id, realm_id, created_by, created_at, name, description, client_id \
              FROM permission WHERE id = $1",
             &[&id],
         )
@@ -28,7 +29,7 @@ pub async fn get_permissions_by_realm(
 ) -> Result<Vec<Permission>, Error> {
     let rows = client
         .query(
-            "SELECT id, realm_id, created_by, created_at, name, description \
+            "SELECT id, realm_id, created_by, created_at, name, description, client_id \
              FROM permission WHERE realm_id = $1",
             &[&realm_id],
         )
@@ -47,14 +48,15 @@ pub async fn create_permission(
 ) -> Result<Permission, Error> {
     let row = client
         .query_one(
-            "INSERT INTO permission (realm_id, created_by, name, description) \
+            "INSERT INTO permission (realm_id, created_by, name, description, client_id) \
              VALUES ($1, $2, $3, $4) \
-             RETURNING id, realm_id, created_by, created_at, name, description",
+             RETURNING id, realm_id, created_by, created_at, name, description, client_id",
             &[
                 &permission.realm_id,
                 &permission.created_by,
                 &permission.name,
                 &permission.description,
+                &permission.client_id,
             ],
         )
         .await?;
@@ -63,8 +65,7 @@ pub async fn create_permission(
 }
 
 pub async fn update_permission(
-    id: Uuid,
-    permission: CreatePermissionDto,
+    permission: UpdatePermission,
     client: &tokio_postgres::Client,
 ) -> Result<Permission, Error> {
     let row = client
@@ -72,8 +73,8 @@ pub async fn update_permission(
             "UPDATE permission \
              SET name = $1, description = $2 \
              WHERE id = $3 \
-             RETURNING id, realm_id, created_by, created_at, name, description",
-            &[&permission.name, &permission.description, &id],
+             RETURNING id, realm_id, created_by, created_at, name, description, client_id",
+            &[&permission.name, &permission.description, &permission.id],
         )
         .await?;
 
@@ -135,5 +136,6 @@ fn try_from_row(row: &Row) -> Result<Permission, Error> {
         created_by: row.try_get("created_by")?,
         name: row.try_get("name")?,
         description: row.try_get("description")?,
+        client_id: row.try_get("client_id")?,
     })
 }

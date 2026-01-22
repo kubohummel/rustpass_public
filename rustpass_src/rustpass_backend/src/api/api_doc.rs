@@ -3,12 +3,12 @@ use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
 use crate::api::models::group::create_group_request::CreateGroupRequest;
 use crate::api::models::group::group_response::GroupResponse;
+use crate::api::models::permission::create_permission_request::CreatePermissionRequest;
+use crate::api::models::permission::update_permission_request::UpdatePermissionRequest;
 use crate::api::models::realm::realm::Realm;
 use crate::api::models::user::user::UserResponse;
-use crate::domain::models::permission::Permission;
+use crate::domain::models::permission::permission::Permission;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
-use crate::infrastructure::dtos::permission::create_permission_dto::CreatePermissionDto;
-use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 
 use utoipa::openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme};
 use utoipa::{Modify, OpenApi};
@@ -47,12 +47,12 @@ use utoipa::{Modify, OpenApi};
 
         crate::api::routes::hello_handler),
     components(schemas(
-        CreateUserDto,
         CreateRealmDto,
         Realm,
         CreateGroupRequest,
         GroupResponse,
-        CreatePermissionDto,
+        CreatePermissionRequest,
+        UpdatePermissionRequest,
         Permission,
         LoginRequest,
         AuthResult,
