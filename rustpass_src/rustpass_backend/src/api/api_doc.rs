@@ -1,7 +1,7 @@
-use crate::api::models::auth::token_exchange::{TokenExchangeResponse, TokenExchangeRequest};
 use crate::api::handlers::{auth, group, permission, realm, user};
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
+use crate::api::models::auth::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::api::models::group::create_group_request::CreateGroupRequest;
 use crate::api::models::group::group_response::GroupResponse;
 use crate::api::models::permission::create_permission_request::CreatePermissionRequest;
