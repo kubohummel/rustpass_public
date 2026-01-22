@@ -103,7 +103,6 @@ pub fn CredentialsForm(props: &CredentialsFormProps) -> Html {
             let submitting = submitting.clone();
             let on_submit = on_submit.clone();
             let navigator = navigator.clone();
-            let r_id = realm_id;
 
             if current_pwd.is_empty() || first_name.is_empty() || last_name.is_empty() {
                 error_message.set(Some("Current password and names are required".to_string()));
@@ -229,55 +228,5 @@ pub fn CredentialsForm(props: &CredentialsFormProps) -> Html {
                 </>
             }
         </form>
-    }
-}
-
-#[derive(Properties, PartialEq)]
-pub struct PasswordFieldsProps {
-    pub show: bool,
-    pub password_ref: NodeRef,
-    pub password_confirm_ref: NodeRef,
-    pub submitting: bool,
-}
-
-#[component]
-fn PasswordFields(props: &PasswordFieldsProps) -> Html {
-    if !props.show {
-        return html! {};
-    }
-
-    html! {
-        <>
-            <div>
-                <label for="password" class="block text-sm font-medium text-gray-400 mb-2">
-                    {"New Password"}
-                </label>
-                <input
-                    ref={props.password_ref.clone()}
-                    type="password"
-                    id="password"
-                    class="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
-                    placeholder="••••••••"
-                    disabled={props.submitting}
-                    required=true
-                />
-                <p class="text-gray-600 text-xs mt-1">{"Minimum 8 characters"}</p>
-            </div>
-
-            <div>
-                <label for="password_confirm" class="block text-sm font-medium text-gray-400 mb-2">
-                    {"Confirm Password"}
-                </label>
-                <input
-                    ref={props.password_confirm_ref.clone()}
-                    type="password"
-                    id="password_confirm"
-                    class="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
-                    placeholder="••••••••"
-                    disabled={props.submitting}
-                    required=true
-                />
-            </div>
-        </>
     }
 }

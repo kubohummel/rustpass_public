@@ -50,17 +50,17 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
                 .and_then(|w| w.local_storage().ok().flatten())
                 .and_then(|s| s.get_item("auth_token").ok().flatten());
 
-            if let Some(t) = token {
-                if let Some(claims) = get_claims_from_token(&t) {
-                    return if matches!(claims.role, UserRole::Admin | UserRole::SystemAdmin) {
-                        html! { <Redirect<Route> to={Route::Users { realm_id: claims.realm_id }} /> }
-                    } else {
-                        html! { <Redirect<Route> to={Route::ChangeCredentials {
-                            realm_id: claims.realm_id,
-                            user_id: claims.sub
-                        }} /> }
-                    };
-                }
+            if let Some(t) = token
+                && let Some(claims) = get_claims_from_token(&t)
+            {
+                return if matches!(claims.role, UserRole::Admin | UserRole::SystemAdmin) {
+                    html! { <Redirect<Route> to={Route::Users { realm_id: claims.realm_id }} /> }
+                } else {
+                    html! { <Redirect<Route> to={Route::ChangeCredentials {
+                        realm_id: claims.realm_id,
+                        user_id: claims.sub
+                    }} /> }
+                };
             }
             html! { <Redirect<Route> to={Route::Login} /> }
         }

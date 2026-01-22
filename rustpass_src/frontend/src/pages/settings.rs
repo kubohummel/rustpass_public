@@ -25,22 +25,21 @@ pub fn SettingsPage() -> Html {
                 if let Some(token) = web_sys::window()
                     .and_then(|w| w.local_storage().ok().flatten())
                     .and_then(|s| s.get_item("auth_token").ok().flatten())
+                    && let Some(claims) = get_claims_from_token(&token)
                 {
-                    if let Some(claims) = get_claims_from_token(&token) {
-                        current_realm_id.set(claims.realm_id);
+                    current_realm_id.set(claims.realm_id);
 
-                        let url = format!(
-                            "http://127.0.0.1:8888/realm/{}/user/{}",
-                            claims.realm_id, claims.sub
-                        );
-                        match crate::utils::api::api_get(&url).await {
-                            Ok(response) if response.ok() => {
-                                if let Ok(user) = response.json::<CurrentUser>().await {
-                                    current_user.set(Some(user));
-                                }
+                    let url = format!(
+                        "http://127.0.0.1:8888/realm/{}/user/{}",
+                        claims.realm_id, claims.sub
+                    );
+                    match crate::utils::api::api_get(&url).await {
+                        Ok(response) if response.ok() => {
+                            if let Ok(user) = response.json::<CurrentUser>().await {
+                                current_user.set(Some(user));
                             }
-                            _ => {}
                         }
+                        _ => {}
                     }
                 }
                 loading.set(false);

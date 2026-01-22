@@ -68,8 +68,6 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
         });
     }
 
-    let realm_id = props.realm_id;
-
     let on_submit = {
         let token = props.token.clone();
         let password = password.clone();
