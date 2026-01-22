@@ -1,4 +1,5 @@
 use crate::api::api_doc::ApiDoc;
+use crate::api::handlers::auth::get_invite_details_handler::get_invite_details_handler;
 use crate::api::handlers::auth::identity_handler::identity_handler;
 use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
@@ -19,7 +20,6 @@ use crate::api::handlers::realm::get_all_realms_handler::get_all_realms_handler;
 use crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handler;
 use crate::api::handlers::realm::update_realm_handler::update_realm_handler;
 use crate::api::handlers::user::delete_user_handler::delete_user_handler;
-use crate::api::handlers::user::get_invite_details_handler::get_invite_details_handler;
 use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler;
 use crate::api::handlers::user::invite_user_handler::invite_user_handler;
@@ -49,7 +49,6 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
     let user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))
         .route("/", get(get_users_by_realm_handler))
-        // .route("/create", post(create_user_handler))
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
         .route("/invite", post(invite_user_handler))
@@ -65,7 +64,8 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
     let auth = Router::new()
         .route("/login", post(login_handler))
         .route("/refresh", post(refresh_handler))
-        .route("/mfa/verify", post(verify_mfa_handler));
+        .route("/mfa/verify", post(verify_mfa_handler))
+        .route("/invite/{token}", get(get_invite_details_handler));
 
     let protected_auth = Router::new()
         .route("/identity", get(identity_handler))

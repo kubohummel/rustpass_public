@@ -1,3 +1,4 @@
+pub mod get_invite_details_handler;
 pub mod identity_handler;
 pub mod login_handler;
 pub mod refresh_handler;

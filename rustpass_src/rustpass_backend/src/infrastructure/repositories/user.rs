@@ -42,6 +42,7 @@ pub async fn create_user(
     user: CreateUserDto,
     client: &tokio_postgres::Client,
 ) -> Result<User, Error> {
+    let role_id = user.role as i64;
     let row = client
         .query_one(
             "INSERT INTO \"user\" (realm_id, role_id, username, email, password_hash, first_name, last_name, created_by) \
@@ -49,7 +50,7 @@ pub async fn create_user(
              RETURNING id, realm_id, role_id, username, email, password_hash, first_name, last_name, created_at, created_by",
             &[
                 &user.realm_id,
-                &user.role_id,
+                &role_id,
                 &user.username,
                 &user.email,
                 &user.password_hash,
@@ -68,6 +69,7 @@ pub async fn update_user(
     user: CreateUserDto,
     client: &tokio_postgres::Client,
 ) -> Result<User, Error> {
+    let role_id = user.role as i64;
     let row = client
         .query_one(
             "UPDATE \"user\" SET realm_id = $1, role_id = $2, username = $3, email = $4, \
@@ -75,7 +77,7 @@ pub async fn update_user(
              RETURNING id, realm_id, role_id, username, email, password_hash, password_salt, created_at, created_by",
             &[
                 &user.realm_id,
-                &user.role_id,
+                &role_id,
                 &user.username,
                 &user.email,
                 &user.password_hash,

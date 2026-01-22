@@ -16,13 +16,11 @@ use utoipa::{Modify, OpenApi};
 #[derive(OpenApi)]
 #[openapi(
     paths(
-        user::create_user_handler::create_user_handler,
         user::get_user_by_id_handler::get_user_by_id_handler,
         user::delete_user_handler::delete_user_handler,
         user::get_users_by_realm_handler::get_users_by_realm_handler,
         user::update_user_handler::update_user_handler,
         user::invite_user_handler::invite_user_handler,
-        user::get_invite_details_handler::get_invite_details_handler,
         user::register_user_handler::register_user_handler,
 
         realm::get_realm_by_id_handler::get_realm_by_id_handler,
@@ -45,6 +43,7 @@ use utoipa::{Modify, OpenApi};
         auth::login_handler::login_handler,
         auth::refresh_handler::refresh_handler,
         auth::identity_handler::identity_handler,
+        auth::get_invite_details_handler::get_invite_details_handler,
 
         crate::api::routes::hello_handler),
     components(schemas(
