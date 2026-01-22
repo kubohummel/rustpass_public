@@ -1,12 +1,14 @@
 use crate::router::Route;
 use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct RegisterProps {
     pub token: String,
+    pub realm_id: Uuid,
 }
 
 #[derive(Deserialize)]
