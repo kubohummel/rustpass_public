@@ -5,4 +5,5 @@ pub mod create_jwt_with_auth_code;
 pub mod create_temp_session;
 pub mod delete_client_session;
 pub mod get_client_session;
+pub mod get_jwt_with_auth_code;
 pub mod get_temp_session;
