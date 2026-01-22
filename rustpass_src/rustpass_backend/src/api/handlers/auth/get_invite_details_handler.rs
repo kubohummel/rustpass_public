@@ -1,4 +1,5 @@
 use crate::api::errors::api_error::ApiError;
+use crate::api::models::auth::invite_details_response::InviteDetailsResponse;
 use crate::api::models::redis::invite::RedisInvite;
 use crate::app_state::AppState;
 use crate::domain::services::redis::redis_keys;
@@ -8,14 +9,6 @@ use axum_macros::debug_handler;
 use redis::AsyncTypedCommands;
 use std::sync::Arc;
 use uuid::Uuid;
-
-#[derive(serde::Serialize, utoipa::ToSchema)]
-pub struct InviteDetailsResponse {
-    pub email: String,
-    pub first_name: String,
-    pub last_name: String,
-    pub username: String,
-}
 
 #[utoipa::path(
     get,
@@ -46,10 +39,5 @@ pub async fn get_invite_details_handler(
 
     let redis_invite: RedisInvite = serde_json::from_str(&invite_data)?;
 
-    Ok(Json(InviteDetailsResponse {
-        email: redis_invite.email,
-        first_name: redis_invite.first_name,
-        last_name: redis_invite.last_name,
-        username: redis_invite.username,
-    }))
+    Ok(Json(InviteDetailsResponse::from(redis_invite)))
 }

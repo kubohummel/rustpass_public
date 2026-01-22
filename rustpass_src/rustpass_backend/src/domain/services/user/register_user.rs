@@ -29,7 +29,7 @@ pub async fn register_user(
     let user_repo_model = CreateUserDto {
         realm_id: registration.realm_id,
         email: registration.email,
-        role_id: registration.role_id,
+        role: registration.role,
         created_by: Some(registration.invited_by),
         username: registration.username,
         password_hash: hash_password(&user_data.password)?,

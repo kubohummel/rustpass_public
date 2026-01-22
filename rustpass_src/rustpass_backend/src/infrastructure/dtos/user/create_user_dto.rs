@@ -1,3 +1,4 @@
+use crate::domain::enums::roles::UserRole;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -11,9 +12,8 @@ pub struct CreateUserDto {
     #[schema(example = "550e8400-e29b-41d4-a716-446655440000", nullable = true)]
     pub created_by: Option<Uuid>,
 
-    #[schema(example = 2)]
-    #[validate(range(min = 1, max = 3, message = "role does not exist"))]
-    pub role_id: i64,
+    #[schema(example = "User")]
+    pub role: UserRole,
 
     #[schema(example = "")]
     #[validate(email)]

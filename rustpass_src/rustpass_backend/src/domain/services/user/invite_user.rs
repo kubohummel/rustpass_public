@@ -28,7 +28,7 @@ pub async fn invite_user(state: Arc<AppState>, data: InviteUserRequest) -> Resul
         email: data.email.clone(),
         realm_id: data.realm_id,
         token: invite_code.to_string(),
-        role_id: data.role,
+        role: data.role,
         invited_by: data.user_id,
         first_name: data.first_name,
         last_name: data.last_name,
