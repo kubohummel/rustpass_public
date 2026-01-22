@@ -11,7 +11,6 @@ mod settings;
 pub mod users;
 
 pub use change_credentials::ChangeCredentialsPage;
-pub use credentials_form::{CredentialsForm, CurrentUser};
 pub use groups::GroupsPage;
 pub use login::LoginPage;
 pub use mfa_verify::MfaVerifyPage;

@@ -3,6 +3,8 @@ use yew::prelude::*;
 use yew_router::prelude::*;
 
 use crate::pages;
+use crate::pages::users::UserRole;
+use crate::utils::api::get_claims_from_token;
 
 #[derive(Clone, Routable, PartialEq, Eq, Debug)]
 pub enum Route {
@@ -44,11 +46,23 @@ pub enum Route {
 pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
     match route {
         Route::Start => {
-            if realm_id.is_nil() {
-                html! { <Redirect<Route> to={Route::Login} /> }
-            } else {
-                html! { <Redirect<Route> to={Route::Users { realm_id }} /> }
+            let token = web_sys::window()
+                .and_then(|w| w.local_storage().ok().flatten())
+                .and_then(|s| s.get_item("auth_token").ok().flatten());
+
+            if let Some(t) = token {
+                if let Some(claims) = get_claims_from_token(&t) {
+                    return if matches!(claims.role, UserRole::Admin | UserRole::SystemAdmin) {
+                        html! { <Redirect<Route> to={Route::Users { realm_id: claims.realm_id }} /> }
+                    } else {
+                        html! { <Redirect<Route> to={Route::ChangeCredentials {
+                            realm_id: claims.realm_id,
+                            user_id: claims.sub
+                        }} /> }
+                    }
+                }
             }
+            html! { <Redirect<Route> to={Route::Login} /> }
         }
         Route::Login => html! { <pages::LoginPage /> },
         Route::MfaVerify {
@@ -60,7 +74,7 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         Route::ChangeCredentials { realm_id, user_id } => {
             html! { <pages::ChangeCredentialsPage realm_id={realm_id} user_id={user_id} /> }
         }
-        Route::Settings { realm_id, user_id }  => {
+        Route::Settings { realm_id: _, user_id: _ }  => {
             html! { <pages::SettingsPage /> }
         },
         Route::Users { realm_id } => {

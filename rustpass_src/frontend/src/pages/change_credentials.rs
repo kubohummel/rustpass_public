@@ -1,34 +1,12 @@
-use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use serde::Deserialize;
 use uuid::Uuid;
 use yew::prelude::*;
-use yew_router::prelude::*;
 
 use crate::pages::credentials_form::{CredentialsForm, CurrentUser};
-use crate::router::Route;
 
 #[derive(Properties, PartialEq)]
 pub struct ChangeCredentialsProps {
     pub realm_id: Uuid,
     pub user_id: Uuid,
-}
-
-#[derive(Deserialize)]
-struct JwtPayload {
-    sub: Uuid,
-    realm_id: Uuid,
-}
-
-fn get_claims_from_token(token: &str) -> Option<JwtPayload> {
-    let parts: Vec<&str> = token.split('.').collect();
-    if parts.len() != 3 {
-        return None;
-    }
-
-    if let Ok(decoded_vec) = URL_SAFE_NO_PAD.decode(parts[1]) {
-        return serde_json::from_slice(&decoded_vec).ok();
-    }
-    None
 }
 
 #[component]

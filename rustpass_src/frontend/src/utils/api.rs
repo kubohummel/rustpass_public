@@ -1,5 +1,9 @@
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+use crate::pages::users::UserRole;
 
 #[allow(dead_code)]
 #[derive(Serialize)]
@@ -169,4 +173,26 @@ pub async fn api_delete(url: &str) -> Result<gloo_net::http::Response, String> {
     }
 
     Ok(response)
+}
+
+
+// Helper types and function for decoding JWT claims from the auth token.
+
+#[derive(Deserialize)]
+pub struct JwtPayload {
+    pub sub: Uuid,
+    pub realm_id: Uuid,
+    pub role: UserRole,
+}
+
+pub fn get_claims_from_token(token: &str) -> Option<JwtPayload> {
+    let parts: Vec<&str> = token.split('.').collect();
+    if parts.len() != 3 {
+        return None;
+    }
+
+    if let Ok(decoded_vec) = URL_SAFE_NO_PAD.decode(parts[1]) {
+        return serde_json::from_slice(&decoded_vec).ok();
+    }
+    None
 }

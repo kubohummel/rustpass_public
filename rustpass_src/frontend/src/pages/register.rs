@@ -125,8 +125,6 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
 
             submitting.set(true);
 
-            let r_id = realm_id;
-
             wasm_bindgen_futures::spawn_local(async move {
                 let response = Request::post("http://127.0.0.1:8888/user/register")
                     .json(&request_body)

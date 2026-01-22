@@ -3,7 +3,6 @@ use crate::components::sidebar_item::SidebarItem;
 use crate::models::realm::Realm;
 use crate::router::Route;
 use yew::prelude::*;
-use crate::pages::CurrentUser;
 
 #[derive(Properties, PartialEq)]
 pub struct SidebarProps {
