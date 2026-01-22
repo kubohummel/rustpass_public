@@ -1,0 +1,16 @@
+use crate::infrastructure::models::redis::client_session::ClientSession;
+use crate::infrastructure::redis::constants::SESSION_PREFIX;
+
+pub async fn get_client_session(
+    redis_client: &redis::Client,
+    session_id: &str,
+) -> Result<Option<ClientSession>, Box<dyn std::error::Error>> {
+    use redis::AsyncCommands;
+    let mut conn = redis_client.get_multiplexed_async_connection().await?;
+    let key = format!("{}{}", SESSION_PREFIX, session_id);
+    let session_data: Option<String> = conn.get(&key).await?;
+    match session_data {
+        Some(json) => Ok(Some(serde_json::from_str(&json)?)),
+        None => Ok(None),
+    }
+}
