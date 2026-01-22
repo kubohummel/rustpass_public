@@ -94,7 +94,10 @@ fn AppContent() -> Html {
             // Allow access to Login, Register, MFA verify, and ChangeCredentials pages without full app context
             let is_public_route = matches!(
                 route,
-                Route::Login | Route::Register { .. } | Route::MfaVerify { .. } | Route::ChangeCredentials { .. }
+                Route::Login
+                    | Route::Register { .. }
+                    | Route::MfaVerify { .. }
+                    | Route::ChangeCredentials { .. }
             );
 
             if !authenticated && !is_public_route {

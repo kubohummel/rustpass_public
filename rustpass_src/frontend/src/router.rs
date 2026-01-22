@@ -59,7 +59,7 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
                             realm_id: claims.realm_id,
                             user_id: claims.sub
                         }} /> }
-                    }
+                    };
                 }
             }
             html! { <Redirect<Route> to={Route::Login} /> }
@@ -74,9 +74,12 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         Route::ChangeCredentials { realm_id, user_id } => {
             html! { <pages::ChangeCredentialsPage realm_id={realm_id} user_id={user_id} /> }
         }
-        Route::Settings { realm_id: _, user_id: _ }  => {
+        Route::Settings {
+            realm_id: _,
+            user_id: _,
+        } => {
             html! { <pages::SettingsPage /> }
-        },
+        }
         Route::Users { realm_id } => {
             html! { <pages::UsersPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
@@ -86,7 +89,9 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         Route::Permissions { realm_id } => {
             html! { <pages::PermissionsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
-        Route::Register { token  } => html! { <pages::RegisterPage token={token} realm_id={realm_id}  /> },
+        Route::Register { token } => {
+            html! { <pages::RegisterPage token={token} realm_id={realm_id}  /> }
+        }
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }
 }

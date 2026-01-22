@@ -29,7 +29,10 @@ pub fn SettingsPage() -> Html {
                     if let Some(claims) = get_claims_from_token(&token) {
                         current_realm_id.set(claims.realm_id);
 
-                        let url = format!("http://127.0.0.1:8888/realm/{}/user/{}", claims.realm_id, claims.sub);
+                        let url = format!(
+                            "http://127.0.0.1:8888/realm/{}/user/{}",
+                            claims.realm_id, claims.sub
+                        );
                         match crate::utils::api::api_get(&url).await {
                             Ok(response) if response.ok() => {
                                 if let Ok(user) = response.json::<CurrentUser>().await {

@@ -1,10 +1,10 @@
+use crate::router::Route;
 use crate::utils::api::api_put;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
 use yew_router::prelude::*;
-use crate::router::Route;
 
 #[derive(Serialize, Deserialize, Clone, PartialEq)]
 pub struct CurrentUser {
@@ -68,18 +68,35 @@ pub fn CredentialsForm(props: &CredentialsFormProps) -> Html {
 
         Callback::from(move |e: SubmitEvent| {
             e.prevent_default();
-            if *submitting { return; }
+            if *submitting {
+                return;
+            }
 
             let current_user = match user.as_ref() {
                 Some(u) => u.clone(),
                 None => return,
             };
 
-            let current_pwd = current_password_ref.cast::<HtmlInputElement>().map(|i| i.value()).unwrap_or_default();
-            let new_pwd = new_password_ref.cast::<HtmlInputElement>().map(|i| i.value()).unwrap_or_default();
-            let confirm_pwd = confirm_password_ref.cast::<HtmlInputElement>().map(|i| i.value()).unwrap_or_default();
-            let first_name = first_name_ref.cast::<HtmlInputElement>().map(|i| i.value()).unwrap_or_default();
-            let last_name = last_name_ref.cast::<HtmlInputElement>().map(|i| i.value()).unwrap_or_default();
+            let current_pwd = current_password_ref
+                .cast::<HtmlInputElement>()
+                .map(|i| i.value())
+                .unwrap_or_default();
+            let new_pwd = new_password_ref
+                .cast::<HtmlInputElement>()
+                .map(|i| i.value())
+                .unwrap_or_default();
+            let confirm_pwd = confirm_password_ref
+                .cast::<HtmlInputElement>()
+                .map(|i| i.value())
+                .unwrap_or_default();
+            let first_name = first_name_ref
+                .cast::<HtmlInputElement>()
+                .map(|i| i.value())
+                .unwrap_or_default();
+            let last_name = last_name_ref
+                .cast::<HtmlInputElement>()
+                .map(|i| i.value())
+                .unwrap_or_default();
 
             let error_message = error_message.clone();
             let success_message = success_message.clone();
@@ -132,11 +149,13 @@ pub fn CredentialsForm(props: &CredentialsFormProps) -> Html {
 
                         gloo_timers::callback::Timeout::new(1000, move || {
                             navigator.push(&Route::Users { realm_id: r_id });
-                        }).forget();
+                        })
+                        .forget();
                     }
                     Ok(res) => {
                         submitting.set(false);
-                        error_message.set(Some(format!("Update failed (Status: {})", res.status())));
+                        error_message
+                            .set(Some(format!("Update failed (Status: {})", res.status())));
                     }
                     Err(e) => {
                         submitting.set(false);

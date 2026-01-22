@@ -1,7 +1,7 @@
-use uuid::Uuid;
 use crate::components::sidebar_item::SidebarItem;
 use crate::models::realm::Realm;
 use crate::router::Route;
+use uuid::Uuid;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]

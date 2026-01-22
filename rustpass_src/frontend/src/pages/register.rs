@@ -8,7 +8,7 @@ use yew_router::prelude::*;
 #[derive(Properties, PartialEq)]
 pub struct RegisterProps {
     pub token: String,
-    pub realm_id: Uuid
+    pub realm_id: Uuid,
 }
 
 #[derive(Deserialize)]

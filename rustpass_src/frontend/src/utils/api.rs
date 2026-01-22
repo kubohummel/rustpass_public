@@ -1,9 +1,9 @@
+use crate::pages::users::UserRole;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use crate::pages::users::UserRole;
 
 #[allow(dead_code)]
 #[derive(Serialize)]
@@ -174,7 +174,6 @@ pub async fn api_delete(url: &str) -> Result<gloo_net::http::Response, String> {
 
     Ok(response)
 }
-
 
 // Helper types and function for decoding JWT claims from the auth token.
 
