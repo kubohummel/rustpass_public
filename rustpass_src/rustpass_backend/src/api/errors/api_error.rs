@@ -43,6 +43,9 @@ pub enum ApiError {
     #[error("Invitation not found or expired")]
     InviteNotFound,
 
+    #[error("Invalid or expired authorization code")]
+    InvalidAuthCode,
+
     #[error("Redis connection error: {0}")]
     #[schema(value_type = String)]
     RedisConnection(#[from] redis::RedisError),
@@ -98,6 +101,10 @@ impl IntoResponse for ApiError {
                 (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
             }
             ApiError::InviteNotFound => (StatusCode::NOT_FOUND, "Invitation not found or expired"),
+            ApiError::InvalidAuthCode => (
+                StatusCode::UNAUTHORIZED,
+                "Invalid or expired authorization code",
+            ),
             ApiError::RedisConnection(err) => {
                 eprintln!("Redis connection error: {}", err);
                 (StatusCode::SERVICE_UNAVAILABLE, "Redis connection failed")

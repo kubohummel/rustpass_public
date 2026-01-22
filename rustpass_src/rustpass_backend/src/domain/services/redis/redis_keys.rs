@@ -19,3 +19,7 @@ pub fn mfa_session_key(session_token: &str) -> String {
 pub fn mfa_attempts_key(session_token: &str) -> String {
     format!("MfaService:attempts:{}", session_token)
 }
+
+pub fn auth_code_key(code: &Uuid) -> String {
+    format!("AuthCodeService:code:{}", code)
+}
