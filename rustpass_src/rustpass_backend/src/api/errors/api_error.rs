@@ -61,6 +61,10 @@ pub enum ApiError {
 
     #[error("Forbidden")]
     Forbidden,
+
+    #[error("Conflict: {0}")]
+    #[schema(value_type = String)]
+    ConflictError(String),
 }
 
 impl IntoResponse for ApiError {
@@ -118,6 +122,7 @@ impl IntoResponse for ApiError {
                 group_error(err)
             }
             ApiError::Forbidden => (StatusCode::FORBIDDEN, "Forbidden"),
+            ApiError::ConflictError(msg) => (StatusCode::CONFLICT, msg.as_str()),
         };
 
         let body = Json(json!({

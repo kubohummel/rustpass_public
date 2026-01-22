@@ -9,10 +9,13 @@ use crate::api::handlers::group::delete_group_handler::delete_group_handler;
 use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
 use crate::api::handlers::group::get_groups_by_realm_handler::get_groups_by_realm_handler;
 use crate::api::handlers::group::update_group_handler::update_group_handler;
+use crate::api::handlers::permission::assign_user_permission_handler::assign_user_permission_handler;
 use crate::api::handlers::permission::create_permission_handler::create_permission_handler;
 use crate::api::handlers::permission::delete_permission_handler::delete_permission_handler;
 use crate::api::handlers::permission::get_permission_by_id_handler::get_permission_by_id_handler;
 use crate::api::handlers::permission::get_permissions_by_realm_handler::get_permissions_by_realm_handler;
+use crate::api::handlers::permission::get_user_permissions_handler::get_user_permissions_handler;
+use crate::api::handlers::permission::remove_user_permission_handler::remove_user_permission_handler;
 use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
@@ -51,6 +54,15 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/", get(get_users_by_realm_handler))
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
+        .route(
+            "/{user_id}/permission",
+            post(assign_user_permission_handler),
+        )
+        .route("/{user_id}/permission", get(get_user_permissions_handler))
+        .route(
+            "/{user_id}/permission/{permission_id}",
+            delete(remove_user_permission_handler),
+        )
         .route("/invite", post(invite_user_handler))
         .route("/register", post(register_user_handler));
 
