@@ -14,7 +14,9 @@ pub async fn create_temp_session(
 
     let key = format!("{TEMP_SESSION_PREFIX}{}", temp_session.id);
 
-    let _ : () = conn.set_ex(&key, json, temp_session.expires_at as u64).await?;
-    
+    let _: () = conn
+        .set_ex(&key, json, temp_session.expires_at as u64)
+        .await?;
+
     Ok(())
 }

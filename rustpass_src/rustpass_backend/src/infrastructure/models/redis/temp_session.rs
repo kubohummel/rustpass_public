@@ -7,7 +7,6 @@ pub struct TempSession {
     // TODO Jani pridaj si sem co chces
 }
 
-
 impl TempSession {
     pub fn new(/* nejake parametre */) -> Self {
         TempSession {
@@ -15,6 +14,4 @@ impl TempSession {
             expires_at: chrono::Utc::now().timestamp() + 3600, // 1 hour expiry
         }
     }
-
-    
 }
