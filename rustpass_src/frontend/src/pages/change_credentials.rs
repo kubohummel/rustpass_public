@@ -1,7 +1,7 @@
 use uuid::Uuid;
 use yew::prelude::*;
 
-use crate::pages::credentials_form::{CredentialsForm, CurrentUser};
+use crate::components::credentials_form::{CredentialsForm, CurrentUser};
 use crate::utils::api::api_get;
 
 #[derive(Properties, PartialEq)]
