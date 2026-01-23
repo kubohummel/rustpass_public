@@ -90,10 +90,15 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
             authorize_user,
         ));
 
+    let protocol_routes = Router::new()
+        .route("/openid-connect/auth", get(hello_handler));
+        // .route("/openid-connect/token", post(neni implemented));
+
     let realm_routes = Router::new()
         .nest("/user", user_routes)
         .nest("/group", group_routes)
         .nest("/permission", permission_routes)
+        .nest("/protocol", protocol_routes)
         .nest("/client", client_routes)
         .route("/", get(get_realm_by_id_handler))
         .route("/", put(update_realm_handler))
