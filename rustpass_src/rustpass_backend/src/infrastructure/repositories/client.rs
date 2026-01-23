@@ -1,4 +1,4 @@
-use crate::domain::models::client::Client;
+use crate::api::models::client::Client;
 use crate::infrastructure::dtos::client::{CreateClientDto, UpdateClientDto};
 use tokio_postgres::Error;
 use uuid::Uuid;
@@ -17,6 +17,50 @@ pub async fn get_client(
 
     match row {
         Some(row) => Ok(Some(try_from_row(&row)?)),
+        None => Ok(None),
+    }
+}
+
+pub async fn get_client_with_redirect_and_origin_uris(
+    id: Uuid,
+    client: &tokio_postgres::Client,
+) -> Result<Option<crate::domain::models::client::Client>, Error> {
+    let row = client
+        .query_opt(
+            "SELECT id, realm_id, created_at, name, description \
+             FROM \"client\" WHERE id = $1",
+            &[&id],
+        )
+        .await?;
+
+    let urls = client
+        .query("SELECT name FROM redirect_url WHERE client_id = $1", &[&id])
+        .await?;
+    let origin_urls = client
+        .query(
+            "SELECT name \
+             FROM origin_url WHERE client_id = $1",
+            &[&id],
+        )
+        .await?;
+
+    match row {
+        Some(row) => {
+            let client = try_from_row(&row)?;
+
+            let mut client = crate::domain::models::client::Client::from(client);
+
+            client.redirect_uris = urls
+                .iter()
+                .map(|r| r.try_get("name"))
+                .collect::<Result<_, _>>()?;
+            client.origin_uris = origin_urls
+                .iter()
+                .map(|r| r.try_get("name"))
+                .collect::<Result<_, _>>()?;
+
+            Ok(Some(client))
+        }
         None => Ok(None),
     }
 }
