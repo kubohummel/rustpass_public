@@ -2,6 +2,7 @@ use crate::api::api_doc::ApiDoc;
 use crate::api::handlers::auth::get_invite_details_handler::get_invite_details_handler;
 use crate::api::handlers::auth::identity_handler::identity_handler;
 use crate::api::handlers::auth::login_handler::login_handler;
+use crate::api::handlers::auth::logout_handler::logout_admin_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
 use crate::api::handlers::auth::token_exchange_handler::token_exchange_handler;
 use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
@@ -89,6 +90,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
 
     let auth = Router::new()
         .route("/login", post(login_handler))
+        .route("/logout", post(logout_admin_handler))
         .route("/refresh", post(refresh_handler))
         .route("/mfa/verify", post(verify_mfa_handler))
         .route("/invite/{token}", get(get_invite_details_handler));

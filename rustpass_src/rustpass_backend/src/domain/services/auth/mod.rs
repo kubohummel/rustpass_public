@@ -5,6 +5,7 @@ pub mod exchange_auth_code;
 pub mod hash_password;
 pub mod jwt;
 pub mod login_user;
+pub mod logout;
 pub mod mfa;
 pub mod refresh_token;
 pub mod refresh_user;
