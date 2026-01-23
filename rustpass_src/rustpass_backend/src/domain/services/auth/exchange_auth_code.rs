@@ -1,9 +1,9 @@
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::auth::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::app_state::AppState;
-use std::sync::Arc;
 use crate::infrastructure::error::redis::RedisError;
 use crate::infrastructure::redis::get_jwt_with_auth_code::get_jwt_with_auth_code;
+use std::sync::Arc;
 
 pub async fn exchange_auth_code(
     state: Arc<AppState>,
@@ -15,7 +15,7 @@ pub async fn exchange_auth_code(
 
     let token = get_jwt_with_auth_code(redis_client, &auth_code)
         .await
-        .map_err(|e| ApiError::RedisError(e))?;
+        .map_err(ApiError::RedisError)?;
 
     match token {
         Some(jwt) => Ok(TokenExchangeResponse { token: jwt }),
