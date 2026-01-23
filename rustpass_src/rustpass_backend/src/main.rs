@@ -37,28 +37,29 @@ async fn main() {
     db_cfg.host = Some(app_cfg.database.host.clone());
     db_cfg.options = Some(app_cfg.database.options.clone());
 
-    let client = redis::Client::open(app_cfg.redis.host.clone()).unwrap();
+    let client =
+        redis::Client::open(app_cfg.redis.host.clone()).expect("Failed to create Redis client");
 
     let pool = db_cfg
         .create_pool(Some(Runtime::Tokio1), NoTls)
         .expect("failed to create Postgres pool");
 
-    let state = Arc::new(app_state::AppState {
-        pool,
-        redis_client: client,
-        mailer,
-        cfg: app_cfg.clone(),
-    });
+    let state = Arc::new(
+        app_state::AppState::new(pool, mailer, app_cfg.clone(), client)
+            .await
+            .expect("Failed to create AppState"),
+    );
 
     let app = api::routes::create_router(state).layer(cors);
 
     let listener = tokio::net::TcpListener::bind(app_cfg.app.host)
         .await
-        .unwrap();
+        .expect("Failed to bind to address");
 
     let addr = SocketAddr::from((app_cfg.app.addr, app_cfg.app.port));
     println!("Server running at http://{}", addr);
 
+    //TODO toto pred odovzdanim odjebat, aj tu webbrowser dependency
     // Open Swagger UI in default browser asynchronously
     task::spawn(async move {
         let url = format!("http://{}/swagger/index.html", addr);
@@ -68,6 +69,7 @@ async fn main() {
             println!("Failed to open browser. Please visit: {}", url);
         }
     });
-
-    axum::serve(listener, app).await.unwrap();
+    axum::serve(listener, app)
+        .await
+        .expect("Failed to start server");
 }

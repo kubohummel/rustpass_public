@@ -1,11 +1,13 @@
 use crate::components::sidebar_item::SidebarItem;
 use crate::models::realm::Realm;
 use crate::router::Route;
+use uuid::Uuid;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct SidebarProps {
     pub current_realm: Option<Realm>,
+    pub current_user_id: Uuid,
     pub is_superuser: bool,
     pub on_open_settings: Callback<()>,
 }
@@ -18,6 +20,7 @@ pub fn Sidebar(props: &SidebarProps) -> Html {
     };
 
     let r_id = props.current_realm.as_ref().map(|r| r.id);
+    let u_id = props.current_user_id;
 
     html! {
         <aside class="w-64 bg-gray-900 border border-gray-800 m-4 rounded-3xl flex flex-col shadow-2xl overflow-hidden">
@@ -49,15 +52,14 @@ pub fn Sidebar(props: &SidebarProps) -> Html {
             </div>
 
             <nav class="flex-1 px-3 py-6 space-y-1">
-                if let Some(id) = r_id {
-                    <SidebarItem route={Route::Users { realm_id: id }} label="Users" />
-                    <SidebarItem route={Route::Groups { realm_id: id }} label="Groups" />
-                    <SidebarItem route={Route::Permissions { realm_id: id }} label="Permissions" />
+                if let Some(r_id) = r_id {
+                    <SidebarItem route={Route::Users { realm_id: r_id }} label="Users" />
+                    <SidebarItem route={Route::Groups { realm_id: r_id }} label="Groups" />
+                    <SidebarItem route={Route::Permissions { realm_id: r_id }} label="Permissions" />
+                    <div class="border-t border-gray-800/50">
+                        <SidebarItem route={Route::Settings { realm_id: r_id, user_id: u_id } } label="Settings" />
+                    </div>
                 }
-
-                <div class="border-t border-gray-800/50">
-                    <SidebarItem route={Route::Settings} label="Settings" />
-                </div>
             </nav>
 
             <div class="p-6 bg-gray-950/40">

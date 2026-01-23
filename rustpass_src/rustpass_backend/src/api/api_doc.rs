@@ -1,6 +1,7 @@
-use crate::api::handlers::{auth, group, permission, realm, user};
+use crate::api::handlers::{auth, client, group, permission, realm, user};
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
+use crate::api::models::client::Client;
 use crate::api::models::auth::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::api::models::group::create_group_request::CreateGroupRequest;
 use crate::api::models::group::group_response::GroupResponse;
@@ -9,6 +10,7 @@ use crate::api::models::permission::update_permission_request::UpdatePermissionR
 use crate::api::models::realm::realm::Realm;
 use crate::api::models::user::user::UserResponse;
 use crate::domain::models::permission::permission::Permission;
+use crate::infrastructure::dtos::client::{CreateClientDto, UpdateClientDto};
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 
 use utoipa::openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme};
@@ -41,6 +43,13 @@ use utoipa::{Modify, OpenApi};
         permission::get_permission_by_id_handler::get_permission_by_id_handler,
         permission::get_permissions_by_realm_handler::get_permissions_by_realm_handler,
 
+        client::create_client_handler::create_client_handler,
+        client::get_client_by_id_handler::get_client_by_id_handler,
+        client::get_clients_by_realm_handler::get_clients_by_realm_handler,
+        client::get_all_clients_handler::get_all_clients_handler,
+        client::update_client_handler::update_client_handler,
+        client::delete_client_handler::delete_client_handler,
+
         auth::login_handler::login_handler,
         auth::refresh_handler::refresh_handler,
         auth::identity_handler::identity_handler,
@@ -56,6 +65,9 @@ use utoipa::{Modify, OpenApi};
         CreatePermissionRequest,
         UpdatePermissionRequest,
         Permission,
+        CreateClientDto,
+        UpdateClientDto,
+        Client,
         LoginRequest,
         AuthResult,
         UserResponse,
@@ -69,6 +81,7 @@ use utoipa::{Modify, OpenApi};
         (name = "realm", description = "realm controller"),
         (name = "group", description = "group controller"),
         (name = "permission", description = "permission controller"),
+        (name = "client", description = "client controller"),
     ),
     modifiers(&SecurityAddon)
 )]

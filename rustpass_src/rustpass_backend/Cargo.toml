@@ -13,9 +13,16 @@ thiserror = "2.0"
 chrono = { version = "0.4", features = ["serde"] }
 
 deadpool-postgres = "0.14"
-tokio-postgres = { version = "0.7", features = ["with-chrono-0_4", "with-uuid-1"] }
+tokio-postgres = { version = "0.7", features = [
+    "with-chrono-0_4",
+    "with-uuid-1",
+] }
 
-redis = { version = "1.0.2", features = ["tokio-comp", "json", "tokio-rustls-comp", ] }
+redis = { version = "1.0.2", features = [
+    "tokio-comp",
+    "json",
+    "tokio-rustls-comp",
+] }
 jsonwebtoken = { version = "10.2.0", features = ["rust_crypto"] }
 uuid = { version = "1.19.0", features = ["v4", "serde"] }
 
@@ -29,7 +36,15 @@ sha2 = "0.10.9"
 base64 = "0.22.1"
 hex = "0.4.3"
 
-lettre = { version = "0.11", default-features = false, features = ["smtp-transport", "tokio1", "builder", "tokio1-rustls", "ring", "rustls-platform-verifier"] }
+lettre = { version = "0.11", default-features = false, features = [
+    "smtp-transport",
+    "tokio1",
+    "builder",
+    "tokio1-rustls",
+    "ring",
+    "rustls-platform-verifier",
+] }
 
 validator = { version = "0.19", features = ["derive"] }
 tower-http = { version = "0.6.8", features = ["cors"] }
+dashmap = "6.1.0"

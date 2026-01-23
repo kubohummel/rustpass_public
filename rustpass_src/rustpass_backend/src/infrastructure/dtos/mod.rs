@@ -1,3 +1,4 @@
+pub mod client;
 pub mod create_realm_dto;
 pub mod group;
 pub mod permission;
