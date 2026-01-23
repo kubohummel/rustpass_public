@@ -1,13 +1,14 @@
 use redis::AsyncTypedCommands;
 
 use crate::infrastructure::{
-    models::redis::temp_session::TempSession, redis::constants::TEMP_SESSION_PREFIX,
+    error::redis::RedisError, models::redis::temp_session::TempSession,
+    redis::constants::TEMP_SESSION_PREFIX,
 };
 
 pub async fn get_temp_session(
     redis_client: &redis::Client,
     temp_session_id: &str,
-) -> Result<Option<TempSession>, redis::RedisError> {
+) -> Result<Option<TempSession>, RedisError> {
     let mut conn = redis_client.get_multiplexed_async_connection().await?;
 
     let key = format!("{TEMP_SESSION_PREFIX}{}", temp_session_id);

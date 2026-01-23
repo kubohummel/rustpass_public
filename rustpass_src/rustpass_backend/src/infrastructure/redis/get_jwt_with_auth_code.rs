@@ -1,5 +1,5 @@
-use crate::infrastructure::redis::constants::AUTH_CODE_JWT_PREFIX;
-use redis::{AsyncTypedCommands, RedisError};
+use crate::infrastructure::{error::redis::RedisError, redis::constants::AUTH_CODE_JWT_PREFIX};
+use redis::AsyncTypedCommands;
 
 pub async fn get_jwt_with_auth_code(
     redis_client: &redis::Client,

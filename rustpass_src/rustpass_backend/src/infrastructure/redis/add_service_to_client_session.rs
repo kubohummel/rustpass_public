@@ -1,6 +1,8 @@
-use redis::{AsyncTypedCommands, RedisError};
+use redis::AsyncTypedCommands;
 use uuid::Uuid;
 
+use crate::domain::services::redis::redis_keys::session_key;
+use crate::infrastructure::error::redis::RedisError;
 use crate::infrastructure::models::redis::client_session::ClientSession;
 use crate::infrastructure::redis::constants::SESSION_PREFIX;
 
@@ -15,12 +17,7 @@ pub async fn add_service_to_client_session(
 
     let session_json: String = match conn.get(&key).await? {
         Some(json) => json,
-        None => {
-            return Err(RedisError::from((
-                redis::ErrorKind::NoValidReplicasFoundBySentinel, //TOTO TREBA SPRAVNEJIE
-                "Client session not found",
-            )));
-        }
+        None => return Err(RedisError::SessionNotFound(session_id.to_string())),
     };
     let mut client_session: ClientSession = serde_json::from_str(&session_json)?;
 

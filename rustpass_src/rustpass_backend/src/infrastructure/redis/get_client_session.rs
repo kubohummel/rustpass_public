@@ -1,5 +1,4 @@
-use redis::RedisError;
-
+use crate::infrastructure::error::redis::RedisError;
 use crate::infrastructure::models::redis::client_session::ClientSession;
 use crate::infrastructure::redis::constants::SESSION_PREFIX;
 
