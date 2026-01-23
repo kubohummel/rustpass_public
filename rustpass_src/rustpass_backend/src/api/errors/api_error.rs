@@ -1,6 +1,8 @@
+use crate::api::errors::client_error::client_error;
 use crate::api::errors::group_error::group_error;
 use crate::api::errors::user_error::user_error;
 use crate::domain::errors::auth_error::AuthError;
+use crate::domain::errors::client_error::ClientError;
 use crate::domain::errors::group_error::GroupError;
 use crate::domain::errors::user_error::UserError;
 use axum::Json;
@@ -59,6 +61,10 @@ pub enum ApiError {
     #[schema(value_type = String)]
     GroupError(#[from] GroupError),
 
+    #[error("Client error: {0}")]
+    #[schema(value_type = String)]
+    ClientError(#[from] ClientError),
+
     #[error("Forbidden")]
     Forbidden,
 }
@@ -116,6 +122,10 @@ impl IntoResponse for ApiError {
             ApiError::GroupError(err) => {
                 eprintln!("Group error: {}", err);
                 group_error(err)
+            }
+            ApiError::ClientError(err) => {
+                eprintln!("Client error: {}", err);
+                client_error(err)
             }
             ApiError::Forbidden => (StatusCode::FORBIDDEN, "Forbidden"),
         };
