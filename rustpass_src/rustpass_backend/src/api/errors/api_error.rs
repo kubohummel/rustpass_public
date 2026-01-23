@@ -5,6 +5,7 @@ use crate::domain::errors::auth_error::AuthError;
 use crate::domain::errors::client_error::ClientError;
 use crate::domain::errors::group_error::GroupError;
 use crate::domain::errors::user_error::UserError;
+use crate::infrastructure::error::redis::RedisError;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -42,12 +43,9 @@ pub enum ApiError {
     #[schema(value_type = String)]
     LoginError(#[from] AuthError),
 
-    #[error("Invitation not found or expired")]
-    InviteNotFound,
-
-    #[error("Redis connection error: {0}")]
+    #[error("Redis error: {0}")]
     #[schema(value_type = String)]
-    RedisConnection(#[from] redis::RedisError),
+    RedisError(#[from] RedisError),
 
     #[error("Serialization/Deserialization error: {0}")]
     #[schema(value_type = String)]
@@ -103,10 +101,9 @@ impl IntoResponse for ApiError {
                 eprintln!("Email building error: {}", err);
                 (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
             }
-            ApiError::InviteNotFound => (StatusCode::NOT_FOUND, "Invitation not found or expired"),
-            ApiError::RedisConnection(err) => {
-                eprintln!("Redis connection error: {}", err);
-                (StatusCode::SERVICE_UNAVAILABLE, "Redis connection failed")
+            ApiError::RedisError(err) => {
+                eprintln!("Redis error: {}", err);
+                (StatusCode::SERVICE_UNAVAILABLE, "Redis error")
             }
             ApiError::SerdeError(err) => {
                 eprintln!("Serialization/Deserialization error: {}", err);
