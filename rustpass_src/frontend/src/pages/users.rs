@@ -1,6 +1,6 @@
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
+use crate::models::user::{User, UserRole};
 use crate::utils::api::{api_delete, api_get};
-use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
 
@@ -10,20 +10,9 @@ pub struct UsersPageProps {
     pub current_realm_id: Uuid,
 }
 
-#[derive(Clone, PartialEq, Serialize, Deserialize)]
-struct UserData {
-    id: Uuid,
-    realm_id: Uuid,
-    role_id: i64,
-    username: String,
-    email: String,
-    first_name: String,
-    last_name: String,
-}
-
 #[component]
 pub fn UsersPage(props: &UsersPageProps) -> Html {
-    let users = use_state(Vec::<UserData>::new);
+    let users = use_state(Vec::<User>::new);
     let loading = use_state(|| true);
     let is_invite_open = use_state(|| false);
     let user_to_edit = use_state(|| None::<UserRowProps>);
@@ -36,9 +25,9 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
         let loading = loading.clone();
         use_effect_with(current_realm_id, move |&r_id| {
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/realm/{}/user", r_id);
-                if let Ok(response) = api_get(&url).await
-                    && let Ok(data) = response.json::<Vec<UserData>>().await
+                let path = format!("/realm/{}/user", r_id);
+                if let Ok(response) = api_get(&path).await
+                    && let Ok(data) = response.json::<Vec<User>>().await
                 {
                     users.set(data);
                 }
@@ -57,9 +46,9 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/realm/{}/user", current_realm_id);
-                if let Ok(response) = api_get(&url).await
-                    && let Ok(data) = response.json::<Vec<UserData>>().await
+                let path = format!("/realm/{}/user", current_realm_id);
+                if let Ok(response) = api_get(&path).await
+                    && let Ok(data) = response.json::<Vec<User>>().await
                 {
                     users.set(data);
                 }
@@ -95,11 +84,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                 let user_id = user.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let _ = api_delete(&format!(
-                        "http://127.0.0.1:8888/realm/{}/user/{}",
-                        current_realm_id, user_id
-                    ))
-                    .await;
+                    let path = format!("/realm/{}/user/{}", current_realm_id, user_id);
+                    let _ = api_delete(&path).await;
                     on_close_all.emit(());
                 });
             }
@@ -275,42 +261,5 @@ fn UserRow(props: &UserRowProps) -> Html {
                 </div>
             </td>
         </tr>
-    }
-}
-
-#[derive(PartialEq, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum UserRole {
-    SystemAdmin,
-    Admin,
-    User,
-    Unknown(i64),
-}
-
-impl From<i64> for UserRole {
-    fn from(id: i64) -> Self {
-        match id {
-            1 => Self::SystemAdmin,
-            2 => Self::Admin,
-            3 => Self::User,
-            other => Self::Unknown(other),
-        }
-    }
-}
-
-impl UserRole {
-    pub fn to_config(&self) -> (&'static str, &'static str) {
-        match self {
-            Self::SystemAdmin => (
-                "SYSTEM ADMIN",
-                "text-purple-400 border-purple-900/50 bg-purple-950/30",
-            ),
-            Self::Admin => ("ADMIN", "text-blue-400 border-blue-900/50 bg-blue-950/30"),
-            Self::User => ("USER", "text-gray-400 border-gray-800 bg-gray-900/30"),
-            Self::Unknown(_) => (
-                "UNKNOWN",
-                "text-yellow-600 border-yellow-900/20 bg-yellow-950/10",
-            ),
-        }
     }
 }

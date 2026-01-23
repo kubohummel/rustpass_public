@@ -1,3 +1,4 @@
+pub mod credentials_form;
 pub mod delete_confirm;
 pub mod group_form;
 pub mod invite_user;

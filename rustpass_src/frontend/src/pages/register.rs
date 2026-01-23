@@ -1,5 +1,5 @@
 use crate::router::Route;
-use gloo_net::http::Request;
+use crate::utils::api::{public_api_get, public_api_post};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
@@ -47,10 +47,7 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
         let error_message = error_message.clone();
         use_effect_with((), move |_| {
             wasm_bindgen_futures::spawn_local(async move {
-                let response =
-                    Request::get(&format!("http://127.0.0.1:8888/user/invite/{}", token))
-                        .send()
-                        .await;
+                let response = public_api_get(&format!("/user/invite/{}", token)).await;
 
                 loading.set(false);
 
@@ -124,11 +121,7 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
             submitting.set(true);
 
             wasm_bindgen_futures::spawn_local(async move {
-                let response = Request::post("http://127.0.0.1:8888/user/register")
-                    .json(&request_body)
-                    .unwrap()
-                    .send()
-                    .await;
+                let response = public_api_post("/user/register", &request_body).await;
 
                 submitting.set(false);
 

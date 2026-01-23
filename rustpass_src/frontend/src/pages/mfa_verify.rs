@@ -1,5 +1,5 @@
 use crate::router::Route;
-use gloo_net::http::Request;
+use crate::utils::api::public_api_post;
 use serde::{Deserialize, Serialize};
 use yew::prelude::*;
 use yew_router::prelude::*;
@@ -70,11 +70,7 @@ pub fn MfaVerifyPage(props: &MfaVerifyProps) -> Html {
                     code: code_value,
                 };
 
-                let response = Request::post("http://127.0.0.1:8888/auth/mfa/verify")
-                    .json(&request_body)
-                    .unwrap()
-                    .send()
-                    .await;
+                let response = public_api_post("/auth/mfa/verify", &request_body).await;
 
                 submitting.set(false);
 
