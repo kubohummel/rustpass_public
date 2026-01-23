@@ -1,10 +1,9 @@
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
-use uuid::Uuid;
 
 #[derive(Deserialize, ToSchema)]
 pub struct TokenExchangeRequest {
-    pub auth_code: Uuid,
+    pub auth_code: String,
 }
 
 #[derive(Serialize, ToSchema)]

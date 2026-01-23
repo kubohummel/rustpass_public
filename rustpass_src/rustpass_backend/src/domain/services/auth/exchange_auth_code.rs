@@ -1,26 +1,24 @@
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::auth::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::app_state::AppState;
-use crate::domain::services::redis::redis_keys;
-use redis::AsyncCommands;
 use std::sync::Arc;
+use crate::infrastructure::error::redis::RedisError;
+use crate::infrastructure::redis::get_jwt_with_auth_code::get_jwt_with_auth_code;
 
 pub async fn exchange_auth_code(
     state: Arc<AppState>,
     req: TokenExchangeRequest,
 ) -> Result<TokenExchangeResponse, ApiError> {
-    let mut redis_conn = state
-        .redis_client
-        .get_multiplexed_async_connection()
-        .await?;
+    let redis_client = &state.redis_client;
 
     let auth_code = req.auth_code;
-    let key = redis_keys::auth_code_key(&auth_code);
 
-    let token = redis_conn.get(key).await?;
+    let token = get_jwt_with_auth_code(redis_client, &auth_code)
+        .await
+        .map_err(|e| ApiError::RedisError(e))?;
 
     match token {
         Some(jwt) => Ok(TokenExchangeResponse { token: jwt }),
-        None => Err(ApiError::InvalidAuthCode),
+        None => Err(ApiError::RedisError(RedisError::InviteNotFound)),
     }
 }
