@@ -69,7 +69,6 @@ async fn main() {
             println!("Failed to open browser. Please visit: {}", url);
         }
     });
-    dbg!(&listener.local_addr());
     axum::serve(listener, app)
         .await
         .expect("Failed to start server");
