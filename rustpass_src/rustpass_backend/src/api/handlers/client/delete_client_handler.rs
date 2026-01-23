@@ -1,0 +1,31 @@
+use crate::api::errors::api_error::ApiError;
+use crate::app_state::AppState;
+use crate::domain::services;
+use axum::Json;
+use axum::extract::{Path, State};
+use axum_macros::debug_handler;
+use serde_json::{json, Value};
+use std::sync::Arc;
+use uuid::Uuid;
+
+#[utoipa::path(
+    delete,
+    path = "/client/{client_id}",
+    params(
+        ("client_id" = Uuid, Path, description = "Client ID")
+    ),
+    responses(
+        (status = 200, body = String),
+        (status = 404, description = "client not found")
+    ),
+    tag = "client"
+)]
+#[debug_handler]
+pub async fn delete_client_handler(
+    State(state): State<Arc<AppState>>,
+    Path(client_id): Path<Uuid>,
+) -> Result<Json<Value>, ApiError> {
+    services::client::delete_client::delete_client(state, client_id).await?;
+
+    Ok(Json(json!({"message": "Client deleted successfully"})))
+}
