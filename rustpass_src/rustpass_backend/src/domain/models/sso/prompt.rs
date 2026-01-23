@@ -1,18 +1,18 @@
-use crate::domain::errors::auth_error::AuthError;
-
-#[derive(Debug, Clone, Copy)]
+use crate::domain::errors::oidc_error::OidcError;
+use serde::{Deserialize, Serialize};
+#[derive(Serialize, Deserialize, Debug, Clone, Copy)]
 pub enum Prompt {
     Default,
     None,
     Login,
 }
 impl Prompt {
-    fn parse(raw: Option<&str>) -> Result<Self, AuthError> {
-        match raw.unwrap_or("").trim() {
+    pub(crate) fn parse(raw: Option<String>) -> Result<Self, OidcError> {
+        match raw.unwrap_or_default().trim() {
             "" => Ok(Prompt::Default),
             "none" => Ok(Prompt::None),
             "login" => Ok(Prompt::Login),
-            _ => Err(AuthError::InvalidRequest("prompt")),
+            _ => Err(OidcError::InvalidRequest),
         }
     }
 }

@@ -1,98 +1,54 @@
-use std::sync::Arc;
-use axum::extract::State;
-use uuid::Uuid;
 use crate::app_state::AppState;
-use crate::domain::errors::auth_error::AuthError;
+use crate::domain::errors::oidc_error::OidcError;
 use crate::domain::models::sso::auth_query::OidcAuthQuery;
+use crate::domain::models::sso::prompt::Prompt;
 use crate::domain::models::sso::validated_auth::ValidatedOidcAuth;
+use crate::domain::services::auth::oidc::parse_scopes::parse_scopes;
+use crate::domain::services::auth::oidc::validate_pkce::validate_pkce;
+use crate::domain::services::auth::oidc::validate_redirect_uri::validate_redirect_uri;
+use std::sync::Arc;
+use uuid::Uuid;
 
-async fn validate_authorize_request(
-    State(state): State<Arc<AppState>>,
+pub async fn validate_authorize_request(
+    state: Arc<AppState>,
     realm_id: Uuid,
-    q: &OidcAuthQuery,
-) -> Result<ValidatedOidcAuth, AuthError> { //todo wrong error
-    // client_id is required
-    if q.client_id.trim().is_empty() {
-        return Err(AuthError::JwtError);
-    }
-
-    // Find client
+    q: OidcAuthQuery,
+) -> Result<ValidatedOidcAuth, OidcError> {
+    // find client
     let client = state
         .client_cache
-
-        .await
-        .ok_or(AuthError::UnauthorizedClient)?;
-
-    if !client.enabled {
-        return Err(AuthError::UnauthorizedClient);
-    }
+        .get(&q.client_id)
+        .ok_or(OidcError::UnauthorizedClient)?
+        .value()
+        .clone();
 
     // redirect_uri must be provided and must match allowlist
-    let redirect_uri = q
-        .redirect_uri
-        .as_deref()
-        .ok_or(AuthError::InvalidRequest("redirect_uri"))?;
-
-    validate_redirect_uri(&client, redirect_uri)?;
+    let redirect_uri = validate_redirect_uri(&client, &q.redirect_uri)?;
 
     // response_type must be "code"
-    let response_type = q.response_type.as_deref().unwrap_or("");
-    if response_type != "code" {
-        return Err(AuthError::UnsupportedResponseType);
+    if q.response_type.clone().unwrap_or_default() != "code" {
+        return Err(OidcError::InvalidRequest); //todo wrong response_type
     }
 
-    // scope must contain "openid"
-    let scopes_raw = q.scope.as_deref().ok_or(AuthError::InvalidRequest("scope"))?;
-    let scopes = parse_scopes(scopes_raw);
-
-    if !scopes.iter().any(|s| s == "openid") {
-        return Err(AuthError::InvalidScope);
-    }
-
-    // requested scopes must be subset of allowed scopes
-    for s in &scopes {
-        if !client.allowed_scopes.iter().any(|allowed| allowed == s) {
-            return Err(AuthError::InvalidScope);
-        }
-    }
+    let scopes = parse_scopes(&client, &q.scope)?;
 
     // prompt parsing
-    let prompt = Prompt::parse(q.prompt.as_deref())?;
+    let prompt = Prompt::parse(q.prompt.clone()).map_err(|_| OidcError::InvalidRequest)?; //todo add "prompt"
+    let pkce = validate_pkce(&client, &q)?;
 
-    // PKCE rules
-    let pkce_required = client.is_public || client.require_pkce;
-
-    let pkce = match (&q.code_challenge, &q.code_challenge_method) {
-        (Some(challenge), Some(method)) => {
-            if method != "S256" {
-                return Err(AuthError::InvalidRequest("code_challenge_method"));
-            }
-            validate_pkce_challenge(challenge)?;
-            Some(Pkce {
-                code_challenge: challenge.clone(),
-                method: method.clone(),
-            })
-        }
-        (None, None) if !pkce_required => None,
-        _ => {
-            // partially missing or required but absent
-            return Err(AuthError::InvalidRequest("pkce"));
-        }
-    };
-
-    // state is strongly recommended; you can enforce it
-    // If you want to enforce:
-    // if q.state.as_deref().unwrap_or("").is_empty() { return Err(AuthError::InvalidRequest("state")); }
+    if q.state.clone().unwrap_or_default().is_empty() {
+        return Err(OidcError::InvalidRequest);
+    } //todo add "state"
 
     // nonce recommended for OIDC
-    // Keycloak doesn't always hard-require it, but it’s a good idea.
-    // If you want to enforce:
-    // if q.nonce.as_deref().unwrap_or("").is_empty() { return Err(AuthError::InvalidRequest("nonce")); }
+    if q.nonce.clone().unwrap_or_default().is_empty() {
+        return Err(OidcError::InvalidRequest);
+    } //todo "nonce"
 
-    Ok(ValidatedAuthRequest {
-        realm: realm.to_string(),
-        client,
-        redirect_uri: redirect_uri.to_string(),
+    Ok(ValidatedOidcAuth {
+        realm_id,
+        client: client.clone(),
+        redirect_uri,
         scopes,
         state: q.state.clone(),
         nonce: q.nonce.clone(),

@@ -1,8 +1,9 @@
 use serde::Deserialize;
+use uuid::Uuid;
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone)]
 pub struct OidcAuthQuery {
-    pub client_id: String,
+    pub client_id: Uuid,
     pub redirect_uri: Option<String>,
     pub response_type: Option<String>,
     pub scope: Option<String>,

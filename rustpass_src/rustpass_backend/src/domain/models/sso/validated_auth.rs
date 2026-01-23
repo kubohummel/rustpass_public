@@ -1,10 +1,12 @@
 use crate::domain::models::client::Client;
 use crate::domain::models::sso::pkce::Pkce;
 use crate::domain::models::sso::prompt::Prompt;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
-#[derive(Debug)]
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ValidatedOidcAuth {
-    pub realm: String,
+    pub realm_id: Uuid,
     pub client: Client,
     pub redirect_uri: String,
     pub scopes: Vec<String>,

@@ -1,16 +1,17 @@
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use serde::Serialize;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Client {
     pub id: Uuid,
     pub realm_id: Uuid,
-    pub enabled: bool,
 
     pub created_at: chrono::NaiveDateTime,
     pub name: String,
     pub description: Option<String>,
 
-    pub redirect_uris: Vec<String>,     // allowlist
+    pub redirect_uris: Vec<String>, // allowlist
     pub require_pkce: bool,
+    pub origin_uris: Vec<String>,
+    pub allowed_scopes: Vec<String>,
 }

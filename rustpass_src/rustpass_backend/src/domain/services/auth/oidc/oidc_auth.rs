@@ -1,71 +1,83 @@
-use std::sync::Arc;
-use axum::extract::{Query, State};
-use tower_cookies::Cookies;
-use uuid::Uuid;
+use crate::api::models::protocol::oidc_auth_response::OidcAuthResponse;
 use crate::app_state::AppState;
+use crate::domain::errors::oidc_error::OidcError;
 use crate::domain::models::sso::auth_query::OidcAuthQuery;
 use crate::domain::models::sso::prompt::Prompt;
+use crate::domain::services::auth::cookie::create_session_cookie;
+use crate::domain::services::auth::oidc::validate_auth_request::validate_authorize_request;
+use crate::infrastructure::redis::create_temp_session::create_temp_session;
+use crate::infrastructure::redis::get_client_session::get_client_session;
+use crate::infrastructure::redis::store_auth_data::store_auth_code;
+use axum::Json;
+use std::sync::Arc;
+use tower_cookies::Cookies;
+use uuid::Uuid;
 
 pub async fn oidc_auth(
-    State(state): State<Arc<AppState>>,
+    state: Arc<AppState>,
     cookies: Cookies,
     realm_id: Uuid,
-    query: Query<OidcAuthQuery>
-) {
-    let sso_session_cookie = cookies.get("SSO_SESSION").map(|c| c.value().to_string());
+    query: OidcAuthQuery,
+) -> Result<Json<OidcAuthResponse>, OidcError> {
+    // validate the request
+    let validated = validate_authorize_request(state.clone(), realm_id, query).await?;
 
-    let validated = match validate_authorize_request(&state, &realm, &q).await {
-        Ok(v) => v,
-        Err(e) => {
-            // If redirect_uri is valid we redirect errors there,
-            // otherwise show local error page.
-            return auth_error_response(&state, &realm, &q, e).await;
-        }
-    };
+    // check if user has session
+    let sso_session_id = cookies
+        .get("SSO_SESSION")
+        .and_then(|c| Uuid::parse_str(c.value()).ok());
 
-    //check if client requests force login
+    // prompt=login forces ignoring SSO
     let force_login = matches!(validated.prompt, Prompt::Login);
 
-    let user_session = if !force_login {
-        if let Some(sso_id) = sso_session_cookie {
-            state.sessions.get_session(&sso_id).await //todo redis
-        } else {
-            None
+    // resolve user session -> user_id from Redis
+    let user_session = if !force_login && let Some(sid) = sso_session_id {
+        match get_client_session(&state.redis_client, sid)
+            .await
+            .map_err(|e| OidcError::InvalidRequest)?
+        {
+            Some(sess) => Some(sess),
+            None => None,
         }
     } else {
         None
     };
 
+    // If prompt is None and no user session, return error
     if matches!(validated.prompt, Prompt::None) && user_session.is_none() {
-        return redirect_oauth_error(
-            &validated.redirect_uri,
-            "login_required",
-            "User not logged in",
-            validated.state.as_deref(),
+        let redirect_to = format!(
+            "{}?error=login_required&state={}",
+            validated.redirect_uri,
+            validated.state.clone().unwrap_or_default()
         );
+        return Ok(Json(OidcAuthResponse::ErrorRedirect {
+            redirect_to,
+            error: "login_required".to_string(),
+            state: validated.state.clone(),
+        }));
     }
 
+    let code = Uuid::new_v4().to_string();
+
+    // if user has a session -> generate auth code and redirect
     if let Some(session) = user_session {
-        let code = ""; //todo create tmp auth code
-        // let code = state
-        //     .codes
-        //     .mint_code(MintCodeInput {
-        //         realm: validated.realm.clone(),
-        //         client_id: validated.client.client_id.clone(),
-        //         user_id: session.user_id,
-        //         redirect_uri: validated.redirect_uri.clone(),
-        //         scopes: validated.scopes.clone(),
-        //         nonce: validated.nonce.clone(),
-        //         pkce: validated.pkce.clone(),
-        //     })
-        //     .await;
+        store_auth_code(&state.redis_client, &code, &validated, session.user_id)
+            .await
+            .map_err(|e| OidcError::InvalidRequest)?;
 
-        return redirect_success(&validated.redirect_uri, &code, validated.state.as_deref());
+        let mut redirect_to = format!("{}?code={}", validated.redirect_uri, code);
+        if let Some(state_param) = &validated.state {
+            redirect_to.push_str(&format!("&state={}", state_param));
+        }
+
+        return Ok(Json(OidcAuthResponse::Redirect { redirect_to }));
     }
 
-    //todo create auth session here
-
-    (StatusCode::OK, body).into_response()
-
-
+    // no user session -> create temp auth session and redirect to login URL
+    create_temp_session(&state.redis_client, validated, code)
+        .await
+        .map_err(|e| OidcError::InvalidRequest)?;
+    Ok(Json(OidcAuthResponse::LoginRequired {
+        login_url: "/login".to_string(), //todo put the correct path here
+    }))
 }
