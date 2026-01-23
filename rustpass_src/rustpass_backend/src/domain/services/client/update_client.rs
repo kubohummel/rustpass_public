@@ -1,6 +1,6 @@
+use crate::api::models::client::Client;
 use crate::app_state::AppState;
 use crate::domain::errors::client_error::ClientError;
-use crate::domain::models::client::Client;
 use crate::infrastructure::dtos::client::UpdateClientDto;
 use crate::infrastructure::repositories;
 use std::sync::Arc;
@@ -20,7 +20,16 @@ pub async fn update_client(
 
     let client = repositories::client::update_client(client_id, data, &db_conn).await?;
 
-    state.client_cache.insert(client_id, client.clone());
+    let client_from_cache = state.client_cache.get(&client_id);
+
+    match client_from_cache {
+        Some(cached_client) => {
+            let mut cached_client = cached_client.clone();
+            cached_client.update_from_api_model(&client);
+            state.client_cache.insert(client_id, cached_client);
+        }
+        _ => {}
+    };
 
     Ok(client)
 }

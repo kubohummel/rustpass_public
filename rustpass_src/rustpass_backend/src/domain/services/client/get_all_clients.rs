@@ -1,6 +1,6 @@
+use crate::api::models::client::Client;
 use crate::app_state::AppState;
 use crate::domain::errors::client_error::ClientError;
-use crate::domain::models::client::Client;
 use crate::infrastructure::repositories;
 use std::sync::Arc;
 

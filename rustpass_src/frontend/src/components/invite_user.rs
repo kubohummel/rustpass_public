@@ -71,8 +71,8 @@ pub fn UserInviteForm(props: &UserInviteFormProps) -> Html {
             let r_id = realm_id;
 
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/realm/{}/user/invite", r_id);
-                let resp = api_post(&url, &dto).await;
+                let path = format!("/realm/{}/user/invite", r_id);
+                let resp = api_post(&path, &dto).await;
 
                 is_loading.set(false);
                 if let Ok(r) = resp

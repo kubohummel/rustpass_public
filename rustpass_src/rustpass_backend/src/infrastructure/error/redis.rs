@@ -10,4 +10,7 @@ pub enum RedisError {
 
     #[error("Redis session not found: {0}")]
     SessionNotFound(String),
+
+    #[error("Invite not found")]
+    InviteNotFound,
 }

@@ -1,7 +1,6 @@
 use redis::AsyncTypedCommands;
 use uuid::Uuid;
 
-use crate::domain::services::redis::redis_keys::session_key;
 use crate::infrastructure::error::redis::RedisError;
 use crate::infrastructure::models::redis::client_session::ClientSession;
 use crate::infrastructure::redis::constants::SESSION_PREFIX;

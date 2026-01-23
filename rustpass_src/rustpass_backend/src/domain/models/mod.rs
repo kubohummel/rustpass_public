@@ -5,3 +5,4 @@ pub mod permission;
 pub mod realm;
 pub mod sso;
 pub mod user;
+pub mod user_permission;

@@ -53,10 +53,16 @@ pub fn RealmForm(props: &RealmFormProps) -> Html {
             let error = error.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
-                let result = if let Some(id) = realm_id {
-                    api_put(&format!("http://127.0.0.1:8888/realm/{}", id), &payload).await
+                let path = if let Some(id) = realm_id {
+                    format!("/realm/{}", id)
                 } else {
-                    api_post("http://127.0.0.1:8888/realm/create", &payload).await
+                    "/realm/create".to_string()
+                };
+
+                let result = if let Some(id) = realm_id {
+                    api_put(&path, &payload).await
+                } else {
+                    api_post(&path, &payload).await
                 };
 
                 if result.is_ok() {

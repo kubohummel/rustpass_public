@@ -1,6 +1,7 @@
 use crate::api::handlers::{auth, client, group, permission, realm, user};
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
+use crate::api::models::auth::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::api::models::client::Client;
 use crate::api::models::group::create_group_request::CreateGroupRequest;
 use crate::api::models::group::group_response::GroupResponse;
@@ -53,6 +54,7 @@ use utoipa::{Modify, OpenApi};
         auth::refresh_handler::refresh_handler,
         auth::identity_handler::identity_handler,
         auth::get_invite_details_handler::get_invite_details_handler,
+        auth::token_exchange_handler::token_exchange_handler,
 
         crate::api::routes::hello_handler),
     components(schemas(
@@ -70,6 +72,8 @@ use utoipa::{Modify, OpenApi};
         AuthResult,
         UserResponse,
         IdentityResponse,
+        TokenExchangeRequest,
+        TokenExchangeResponse,
     )),
     tags(
         (name = "user", description = "user controller"),

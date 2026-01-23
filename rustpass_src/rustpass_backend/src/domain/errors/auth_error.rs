@@ -22,6 +22,9 @@ pub enum AuthError {
 
     #[error("Json Web Token error: {0}")]
     JwtError(#[from] jsonwebtoken::errors::Error),
+
+    #[error("Invalid session ID format: {0}")]
+    InvalidSessionId(#[from] uuid::Error),
 }
 
 use axum::{
@@ -40,6 +43,7 @@ impl IntoResponse for AuthError {
             | AuthError::DatabaseConnectionError(_)
             | AuthError::DatabaseQueryError(_)
             | AuthError::SerdeError(_)
+            | AuthError::InvalidSessionId(_)
             | AuthError::PasswordHashCreationError => StatusCode::INTERNAL_SERVER_ERROR,
         };
 

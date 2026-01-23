@@ -1,7 +1,9 @@
 use uuid::Uuid;
 use yew::prelude::*;
 
-use crate::pages::credentials_form::{CredentialsForm, CurrentUser};
+use crate::components::credentials_form::CredentialsForm;
+use crate::models::user::User;
+use crate::utils::api::api_get;
 
 #[derive(Properties, PartialEq)]
 pub struct ChangeCredentialsProps {
@@ -11,7 +13,7 @@ pub struct ChangeCredentialsProps {
 
 #[component]
 pub fn ChangeCredentialsPage(props: &ChangeCredentialsProps) -> Html {
-    let current_user = use_state(|| None::<CurrentUser>);
+    let current_user = use_state(|| None::<User>);
     let loading = use_state(|| true);
     let realm_id = props.realm_id;
     let user_id = props.user_id;
@@ -26,10 +28,11 @@ pub fn ChangeCredentialsPage(props: &ChangeCredentialsProps) -> Html {
             let loading = loading.clone();
 
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/realm/{}/user/{}", r_id, u_id);
-                match crate::utils::api::api_get(&url).await {
+                let path = format!("/realm/{}/user/{}", r_id, u_id);
+
+                match api_get(&path).await {
                     Ok(response) if response.ok() => {
-                        if let Ok(user) = response.json::<CurrentUser>().await {
+                        if let Ok(user) = response.json::<User>().await {
                             current_user.set(Some(user));
                         }
                     }
