@@ -1,5 +1,17 @@
 # Configuration
-### copy config.example.json into config.json and modify it to your needs.
+Copy config.example.json into config.json and modify it to your needs.
+
+
+## Setup TLS Certificates
+
+1. Install mkcert: `sudo apt install mkcert` (or equivalent)
+2. Generate certificates:
+   ```bash
+   cd certs
+   mkcert -install
+   mkcert -key-file backend-key.pem -cert-file backend.pem localhost 127.0.0.1 ::
+   ```
+or just ingore the browser warnings in the browser
 
 # test
 
