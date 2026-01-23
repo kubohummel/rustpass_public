@@ -96,12 +96,8 @@ pub fn GroupsPage(props: &GroupsPageProps) -> Html {
                 let group_id = group.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let path = format!(
-                        "/realm/{}/group/{}",
-                        current_realm_id, group_id
-                    );
-                    let _ = api_delete(&path)
-                    .await;
+                    let path = format!("/realm/{}/group/{}", current_realm_id, group_id);
+                    let _ = api_delete(&path).await;
                     on_close_all.emit(());
                 });
             }

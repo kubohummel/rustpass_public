@@ -94,8 +94,7 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
                     let path = format!("/realm/{}/permission/{}", current_realm_id, perm_id);
-                    let _ = api_delete(&path)
-                    .await;
+                    let _ = api_delete(&path).await;
                     on_close_all.emit(());
                 });
             }

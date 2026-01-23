@@ -18,7 +18,6 @@ struct AuthResult {
     refresh_token: String,
 }
 
-
 const API_BASE_URL: &str = "http://127.0.0.1:8888";
 
 fn get_url(path: &str) -> String {
@@ -123,7 +122,10 @@ pub async fn api_post(
 }
 
 #[allow(dead_code)]
-pub async fn api_put(path: &str, body: &impl Serialize) -> Result<gloo_net::http::Response, String> {
+pub async fn api_put(
+    path: &str,
+    body: &impl Serialize,
+) -> Result<gloo_net::http::Response, String> {
     let url = get_url(path);
     let token = get_token();
 
@@ -187,7 +189,10 @@ pub async fn public_api_get(path: &str) -> Result<gloo_net::http::Response, Stri
         .map_err(|_| "Failed to send request".to_string())
 }
 
-pub async fn public_api_post(path: &str, body: &impl Serialize) -> Result<gloo_net::http::Response, String> {
+pub async fn public_api_post(
+    path: &str,
+    body: &impl Serialize,
+) -> Result<gloo_net::http::Response, String> {
     Request::post(&get_url(path))
         .json(body)
         .map_err(|_| "Failed to create request".to_string())?

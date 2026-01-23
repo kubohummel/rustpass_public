@@ -1,9 +1,8 @@
-use gloo_net::http::Request;
+use crate::utils::api::{api_post, api_put};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
-use crate::utils::api::{api_post, api_put};
 
 #[derive(Serialize, Deserialize, Clone)]
 struct CreatePermissionDto {

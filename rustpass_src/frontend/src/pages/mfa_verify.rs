@@ -1,9 +1,8 @@
 use crate::router::Route;
-use gloo_net::http::Request;
+use crate::utils::api::public_api_post;
 use serde::{Deserialize, Serialize};
 use yew::prelude::*;
 use yew_router::prelude::*;
-use crate::utils::api::public_api_post;
 
 #[derive(Properties, PartialEq)]
 pub struct MfaVerifyProps {

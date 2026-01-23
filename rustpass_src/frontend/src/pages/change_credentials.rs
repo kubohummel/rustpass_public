@@ -28,7 +28,7 @@ pub fn ChangeCredentialsPage(props: &ChangeCredentialsProps) -> Html {
 
             wasm_bindgen_futures::spawn_local(async move {
                 let path = format!("/realm/{}/user/{}", r_id, u_id);
-                
+
                 match api_get(&path).await {
                     Ok(response) if response.ok() => {
                         if let Ok(user) = response.json::<CurrentUser>().await {

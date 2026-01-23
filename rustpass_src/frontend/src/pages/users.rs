@@ -96,8 +96,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
                     let path = format!("/realm/{}/user/{}", current_realm_id, user_id);
-                    let _ = api_delete(&path)
-                    .await;
+                    let _ = api_delete(&path).await;
                     on_close_all.emit(());
                 });
             }

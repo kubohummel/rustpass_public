@@ -1,10 +1,9 @@
 use crate::router::Route;
-use gloo_net::http::Request;
+use crate::utils::api::{public_api_get, public_api_post};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
-use crate::utils::api::{public_api_get, public_api_post};
 
 #[derive(Properties, PartialEq)]
 pub struct RegisterProps {
