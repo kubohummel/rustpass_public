@@ -1,5 +1,5 @@
 {
-  "database" : {
+  "database": {
     "host": "localhost",
     "port": 5432,
     "user": "postgres",
@@ -7,7 +7,7 @@
     "dbname": "rustpass",
     "options": "-c search_path=main,public"
   },
-  "redis" : {
+  "redis": {
     "host": "redis://:TvojaMamkaJePizda@127.0.0.1:6379/"
   },
   "app": {
