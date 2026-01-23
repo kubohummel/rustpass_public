@@ -3,6 +3,7 @@ use crate::api::handlers::auth::get_invite_details_handler::get_invite_details_h
 use crate::api::handlers::auth::identity_handler::identity_handler;
 use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
+use crate::api::handlers::auth::token_exchange_handler::token_exchange_handler;
 use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
 use crate::api::handlers::client::create_client_handler::create_client_handler;
 use crate::api::handlers::client::delete_client_handler::delete_client_handler;
@@ -128,6 +129,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/user/register", post(register_user_handler))
         .nest("/auth", auth)
         .nest("/auth", protected_auth)
+        .route("/token", post(token_exchange_handler))
         .with_state(app_state.clone())
         .merge(
             SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),
