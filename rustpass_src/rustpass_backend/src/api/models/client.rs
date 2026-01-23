@@ -1,13 +1,18 @@
 use chrono::NaiveDateTime;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-#[derive(Debug, Serialize, ToSchema)]
+#[derive(Debug, Serialize, ToSchema, Clone, Deserialize)]
 pub struct Client {
     pub id: Uuid,
     pub realm_id: Uuid,
-    pub created_at: i64,
+    #[schema(
+        value_type = String,
+        format = "date-time",
+        example = "2024-01-01T12:30:00"
+    )]
+    pub created_at: NaiveDateTime,
     pub name: String,
     pub description: Option<String>,
 }

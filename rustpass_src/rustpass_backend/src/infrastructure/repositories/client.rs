@@ -34,11 +34,11 @@ pub async fn get_client_with_redirect_and_origin_uris(
         .await?;
 
     let urls = client
-        .query("SELECT name FROM redirect_url WHERE client_id = $1", &[&id])
+        .query("SELECT url FROM redirect_url WHERE client_id = $1", &[&id])
         .await?;
     let origin_urls = client
         .query(
-            "SELECT name \
+            "SELECT url \
              FROM origin_url WHERE client_id = $1",
             &[&id],
         )

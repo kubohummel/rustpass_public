@@ -1,3 +1,4 @@
+use chrono::NaiveDateTime;
 use serde::Serialize;
 use uuid::Uuid;
 
@@ -6,7 +7,7 @@ pub struct Client {
     pub id: Uuid,
     pub realm_id: Uuid,
 
-    pub created_at: i64,
+    pub created_at: NaiveDateTime,
     pub name: String,
     pub description: Option<String>,
 
