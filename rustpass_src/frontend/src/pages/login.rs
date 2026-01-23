@@ -1,10 +1,10 @@
-use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
 use crate::router::Route;
+use crate::utils::api::public_api_post;
 
 #[derive(Serialize)]
 struct LoginRequest {
@@ -70,11 +70,7 @@ pub fn LoginPage() -> Html {
             wasm_bindgen_futures::spawn_local(async move {
                 let request_body = LoginRequest { username, password };
 
-                let response = Request::post("http://127.0.0.1:8888/auth/login")
-                    .json(&request_body)
-                    .unwrap()
-                    .send()
-                    .await;
+                let response = public_api_post("/auth/login", &request_body).await;
 
                 loading.set(false);
 

@@ -1,5 +1,4 @@
 mod change_credentials;
-mod credentials_form;
 mod generator;
 pub mod groups;
 mod login;

@@ -1,10 +1,9 @@
+use crate::models::user::UserRole;
+use crate::pages;
+use crate::utils::api::get_claims_from_token;
 use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
-
-use crate::pages;
-use crate::pages::users::UserRole;
-use crate::utils::api::get_claims_from_token;
 
 #[derive(Clone, Routable, PartialEq, Eq, Debug)]
 pub enum Route {

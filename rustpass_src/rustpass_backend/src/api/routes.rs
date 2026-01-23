@@ -3,6 +3,7 @@ use crate::api::handlers::auth::get_invite_details_handler::get_invite_details_h
 use crate::api::handlers::auth::identity_handler::identity_handler;
 use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
+use crate::api::handlers::auth::token_exchange_handler::token_exchange_handler;
 use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
 use crate::api::handlers::client::create_client_handler::create_client_handler;
 use crate::api::handlers::client::delete_client_handler::delete_client_handler;
@@ -15,10 +16,13 @@ use crate::api::handlers::group::delete_group_handler::delete_group_handler;
 use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
 use crate::api::handlers::group::get_groups_by_realm_handler::get_groups_by_realm_handler;
 use crate::api::handlers::group::update_group_handler::update_group_handler;
+use crate::api::handlers::permission::assign_user_permission_handler::assign_user_permission_handler;
 use crate::api::handlers::permission::create_permission_handler::create_permission_handler;
 use crate::api::handlers::permission::delete_permission_handler::delete_permission_handler;
 use crate::api::handlers::permission::get_permission_by_id_handler::get_permission_by_id_handler;
 use crate::api::handlers::permission::get_permissions_by_realm_handler::get_permissions_by_realm_handler;
+use crate::api::handlers::permission::get_user_permissions_handler::get_user_permissions_handler;
+use crate::api::handlers::permission::remove_user_permission_handler::remove_user_permission_handler;
 use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
@@ -64,6 +68,15 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/", get(get_users_by_realm_handler))
         .route("/{user_id}", put(update_user_handler))
         .route("/{user_id}", delete(delete_user_handler))
+        .route(
+            "/{user_id}/permission",
+            post(assign_user_permission_handler),
+        )
+        .route("/{user_id}/permission", get(get_user_permissions_handler))
+        .route(
+            "/{user_id}/permission/{permission_id}",
+            delete(remove_user_permission_handler),
+        )
         .route("/invite", post(invite_user_handler))
         .route("/register", post(register_user_handler));
 
@@ -116,6 +129,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/user/register", post(register_user_handler))
         .nest("/auth", auth)
         .nest("/auth", protected_auth)
+        .route("/token", post(token_exchange_handler))
         .with_state(app_state.clone())
         .merge(
             SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),

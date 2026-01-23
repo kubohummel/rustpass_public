@@ -1,4 +1,4 @@
-use gloo_net::http::Request;
+use crate::utils::api::{api_post, api_put};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use web_sys::HtmlInputElement;
@@ -78,24 +78,17 @@ pub fn GroupForm(props: &GroupFormProps) -> Html {
                     .and_then(|s| s.get_item("auth_token").ok().flatten())
                     .unwrap_or_default();
 
-                let url = if let Some(id) = group_id {
-                    format!("http://127.0.0.1:8888/realm/{}/group/{}", realm_id, id)
+                let path = if let Some(id) = group_id {
+                    format!("/realm/{}/group/{}", realm_id, id)
                 } else {
-                    format!("http://127.0.0.1:8888/realm/{}/group/create", realm_id)
+                    format!("/realm/{}/group/create", realm_id)
                 };
 
-                let request = if group_id.is_some() {
-                    Request::put(&url)
+                let response = if group_id.is_some() {
+                    api_put(&path, &dto).await
                 } else {
-                    Request::post(&url)
+                    api_post(&path, &dto).await
                 };
-
-                let response = request
-                    .header("Authorization", &format!("Bearer {}", token))
-                    .json(&dto)
-                    .unwrap()
-                    .send()
-                    .await;
 
                 loading.set(false);
 
