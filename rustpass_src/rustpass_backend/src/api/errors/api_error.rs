@@ -91,7 +91,7 @@ impl IntoResponse for ApiError {
             ApiError::NotFound(msg) => (StatusCode::NOT_FOUND, msg.as_str()),
             ApiError::LoginError(err) => match err {
                 AuthError::InvalidSessionId(_) => {
-                    (StatusCode::BAD_REQUEST, "Invalid session format")
+                    (StatusCode::INTERNAL_SERVER_ERROR, "Invalid session format")
                 }
                 AuthError::WrongCredentials => (StatusCode::UNAUTHORIZED, "Invalid credentials"),
                 _ => (StatusCode::INTERNAL_SERVER_ERROR, "Auth failed"),

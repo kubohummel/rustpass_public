@@ -1,7 +1,6 @@
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::auth::logout_request::LogoutRequest;
 use crate::app_state::AppState;
-use crate::domain::services::auth::authentication::AuthenticatedUser;
 use crate::domain::services::auth::logout::logout_admin;
 use axum::Json;
 use axum::extract::State;
@@ -26,10 +25,9 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn logout_admin_handler(
     State(state): State<Arc<AppState>>,
-    user: AuthenticatedUser,
     Json(payload): Json<LogoutRequest>,
 ) -> Result<impl IntoResponse, ApiError> {
-    logout_admin(state, user.id, &payload.refresh_token).await?;
+    logout_admin(state, &payload.refresh_token).await?;
 
     Ok((
         StatusCode::OK,

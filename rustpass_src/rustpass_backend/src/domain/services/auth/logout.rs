@@ -6,11 +6,7 @@ use redis::AsyncCommands;
 use std::sync::Arc;
 use uuid::Uuid;
 
-pub async fn logout_admin(
-    state: Arc<AppState>,
-    user_id: Uuid,
-    refresh_token: &str,
-) -> Result<(), AuthError> {
+pub async fn logout_admin(state: Arc<AppState>, refresh_token: &str) -> Result<(), AuthError> {
     let mut redis_conn = state
         .redis_client
         .get_multiplexed_async_connection()
@@ -18,17 +14,15 @@ pub async fn logout_admin(
 
     let refresh_hash = hash_refresh_token(refresh_token);
     let refresh_key = redis_keys::refresh_token_key(&refresh_hash);
-    let _: () = redis_conn.del(refresh_key).await?;
 
-    let sessions_key = redis_keys::user_sessions_key(&user_id);
-    let session_ids: Vec<String> = redis_conn.smembers(&sessions_key).await?;
+    let sid_str: Option<String> = redis_conn.get(&refresh_key).await?;
 
-    for sid in session_ids {
+    if let Some(sid) = sid_str {
         let sid_uuid = Uuid::parse_str(&sid).map_err(AuthError::InvalidSessionId)?;
         let _: () = redis_conn.del(redis_keys::session_key(&sid_uuid)).await?;
     }
 
-    let _: () = redis_conn.del(&sessions_key).await?;
+    let _: () = redis_conn.del(refresh_key).await?;
 
     Ok(())
 }

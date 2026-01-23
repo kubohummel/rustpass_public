@@ -92,7 +92,7 @@ pub fn Sidebar(props: &SidebarProps) -> Html {
                 </button>
 
                 <div class="px-2 pt-2 border-t border-gray-800/30">
-                     <h2 class="text-lg font-black tracking-tighter text-gray-800 group-hover:text-gray-700 transition-colors">{"RUSTPASS"}</h2>
+                     <h2 class="text-lg font-black tracking-tighter text-gray-800 transition-colors">{"RUSTPASS"}</h2>
                 </div>
             </div>
         </aside>
