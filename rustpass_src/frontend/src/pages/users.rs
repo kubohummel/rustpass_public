@@ -1,7 +1,6 @@
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
-use crate::models::user::UserRole;
+use crate::models::user::{User, UserRole};
 use crate::utils::api::{api_delete, api_get};
-use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
 
@@ -11,20 +10,9 @@ pub struct UsersPageProps {
     pub current_realm_id: Uuid,
 }
 
-#[derive(Clone, PartialEq, Serialize, Deserialize)]
-struct UserData {
-    id: Uuid,
-    realm_id: Uuid,
-    role_id: i64,
-    username: String,
-    email: String,
-    first_name: String,
-    last_name: String,
-}
-
 #[component]
 pub fn UsersPage(props: &UsersPageProps) -> Html {
-    let users = use_state(Vec::<UserData>::new);
+    let users = use_state(Vec::<User>::new);
     let loading = use_state(|| true);
     let is_invite_open = use_state(|| false);
     let user_to_edit = use_state(|| None::<UserRowProps>);
@@ -39,7 +27,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
             wasm_bindgen_futures::spawn_local(async move {
                 let path = format!("/realm/{}/user", r_id);
                 if let Ok(response) = api_get(&path).await
-                    && let Ok(data) = response.json::<Vec<UserData>>().await
+                    && let Ok(data) = response.json::<Vec<User>>().await
                 {
                     users.set(data);
                 }
@@ -60,7 +48,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
             wasm_bindgen_futures::spawn_local(async move {
                 let path = format!("/realm/{}/user", current_realm_id);
                 if let Ok(response) = api_get(&path).await
-                    && let Ok(data) = response.json::<Vec<UserData>>().await
+                    && let Ok(data) = response.json::<Vec<User>>().await
                 {
                     users.set(data);
                 }

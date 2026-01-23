@@ -12,6 +12,29 @@ pub struct InviteUserDto {
     pub realm_id: Uuid,
 }
 
+#[derive(Serialize, Deserialize, Clone, PartialEq)]
+pub struct User {
+    pub id: Uuid,
+    pub realm_id: Uuid,
+    pub role_id: i64,
+    pub username: String,
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
+}
+
+#[derive(Serialize)]
+pub struct UpdateCredentialsRequest {
+    pub realm_id: Uuid,
+    pub role_id: i64,
+    pub username: String,
+    pub email: String,
+    pub password_hash: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub created_by: Option<Uuid>,
+}
+
 #[derive(PartialEq, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum UserRole {

@@ -1,37 +1,14 @@
+use crate::models::user::{UpdateCredentialsRequest, User};
 use crate::router::Route;
 use crate::utils::api::api_put;
-use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
-#[derive(Serialize, Deserialize, Clone, PartialEq)]
-pub struct CurrentUser {
-    pub id: Uuid,
-    pub realm_id: Uuid,
-    pub role_id: i64,
-    pub username: String,
-    pub email: String,
-    pub first_name: String,
-    pub last_name: String,
-}
-
-#[derive(Serialize)]
-struct UpdateCredentialsRequest {
-    realm_id: Uuid,
-    role_id: i64,
-    username: String,
-    email: String,
-    password_hash: String,
-    first_name: String,
-    last_name: String,
-    created_by: Option<Uuid>,
-}
-
 #[derive(Properties, PartialEq)]
 pub struct CredentialsFormProps {
-    pub user: Option<CurrentUser>,
+    pub user: Option<User>,
     pub loading: bool,
     pub realm_id: Uuid,
     pub on_submit: Callback<()>,
