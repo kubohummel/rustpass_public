@@ -1,5 +1,6 @@
 pub mod authentication;
 pub mod authorization;
+pub mod cookie;
 pub mod exchange_auth_code;
 pub mod hash_password;
 pub mod jwt;
