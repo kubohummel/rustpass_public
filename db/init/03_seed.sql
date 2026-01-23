@@ -9,7 +9,7 @@ INSERT INTO "realm" (id, name, description)
 VALUES ('00000000-0000-0000-0000-000000000001', 'rustpass', 'The best realm there is.');
 
 INSERT INTO "user" (id, realm_id, role_id, created_by, username, email, password_hash, first_name, last_name)
-VALUES ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 1, NULL, 'admin', 'admin@rust.rs', 'password_hash', 'Admin', 'User');
+VALUES ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 1, NULL, 'admin', 'rustpass.bot@gmail.com', '$argon2id$v=19$m=19456,t=2,p=1$0Ql3by7Rg7U3aCZSvSdbDA$KGS/TYZkkyVjaSvlqIIYLGeEvHbyyuaXg1TxE3uqV8c', 'Admin', 'User');
 
 INSERT INTO "group" (id, realm_id, created_by, name, description)
 VALUES ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'BigBoss', 'group with elevated permissions'),

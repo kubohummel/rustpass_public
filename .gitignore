@@ -13,6 +13,15 @@ Cargo.lock
 *.pdb
 *.idea
 
+# Certificate files
+certs/*.pem
+certs/*.key
+certs/*.crt
+certs/*.csr
+
+# Keep the directory structure
+!certs/.gitkeep
+
 config.json
 
 **/dist/**
