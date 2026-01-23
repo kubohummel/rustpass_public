@@ -1,4 +1,4 @@
-use crate::pages::users::UserRole;
+use crate::models::user::UserRole;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use gloo_net::http::Request;
