@@ -1,5 +1,6 @@
 use crate::infrastructure::{
-    error::redis::RedisError, models::redis::temp_session::TempSession, redis::constants::TEMP_SESSION_PREFIX
+    error::redis::RedisError, models::redis::temp_session::TempSession,
+    redis::constants::TEMP_SESSION_PREFIX,
 };
 use redis::AsyncTypedCommands;
 

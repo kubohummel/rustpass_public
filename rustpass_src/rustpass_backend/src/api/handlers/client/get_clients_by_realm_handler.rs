@@ -25,7 +25,8 @@ pub async fn get_clients_by_realm_handler(
     State(state): State<Arc<AppState>>,
     Path(realm_id): Path<Uuid>,
 ) -> Result<Json<Vec<Client>>, ApiError> {
-    let clients = services::client::get_clients_by_realm::get_clients_by_realm(state, realm_id).await?;
+    let clients =
+        services::client::get_clients_by_realm::get_clients_by_realm(state, realm_id).await?;
 
     Ok(Json(clients.into_iter().map(Client::from).collect()))
 }
