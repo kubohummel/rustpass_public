@@ -8,8 +8,10 @@ pub mod permissions;
 mod register;
 mod settings;
 pub mod users;
+pub mod clients;
 
 pub use change_credentials::ChangeCredentialsPage;
+pub use clients::ClientsPage;
 pub use groups::GroupsPage;
 pub use login::LoginPage;
 pub use mfa_verify::MfaVerifyPage;
