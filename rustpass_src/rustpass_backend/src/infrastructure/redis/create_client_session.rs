@@ -1,8 +1,9 @@
-use redis::{AsyncTypedCommands, RedisError};
+use redis::AsyncTypedCommands;
 use uuid::Uuid;
 
 use crate::infrastructure::{
-    models::redis::client_session::ClientSession, redis::constants::SESSION_PREFIX,
+    error::redis::RedisError, models::redis::client_session::ClientSession,
+    redis::constants::SESSION_PREFIX,
 };
 
 pub async fn create_redis_client_session(
@@ -28,17 +29,7 @@ pub async fn create_redis_client_session(
     );
 
     let _ = conn
-        .set_ex(
-            &key,
-            serde_json::to_string(&client_session).map_err(|e| {
-                RedisError::from((
-                    redis::ErrorKind::Serialize,
-                    "Failed to serialize updated client session",
-                    format!("{}", e),
-                ))
-            })?,
-            expires_at,
-        )
+        .set_ex(&key, serde_json::to_string(&client_session)?, expires_at)
         .await?;
 
     Ok(())

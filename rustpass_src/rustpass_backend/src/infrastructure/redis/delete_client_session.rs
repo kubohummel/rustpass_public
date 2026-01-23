@@ -1,5 +1,5 @@
-use crate::infrastructure::redis::constants::SESSION_PREFIX;
-use redis::{AsyncTypedCommands, RedisError};
+use crate::infrastructure::{error::redis::RedisError, redis::constants::SESSION_PREFIX};
+use redis::AsyncTypedCommands;
 use uuid::Uuid;
 
 pub async fn delete_client_session(
