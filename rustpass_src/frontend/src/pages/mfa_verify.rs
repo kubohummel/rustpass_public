@@ -3,6 +3,7 @@ use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
 use yew::prelude::*;
 use yew_router::prelude::*;
+use crate::utils::api::public_api_post;
 
 #[derive(Properties, PartialEq)]
 pub struct MfaVerifyProps {
@@ -70,11 +71,7 @@ pub fn MfaVerifyPage(props: &MfaVerifyProps) -> Html {
                     code: code_value,
                 };
 
-                let response = Request::post("http://127.0.0.1:8888/auth/mfa/verify")
-                    .json(&request_body)
-                    .unwrap()
-                    .send()
-                    .await;
+                let response = public_api_post("/auth/mfa/verify", &request_body).await;
 
                 submitting.set(false);
 

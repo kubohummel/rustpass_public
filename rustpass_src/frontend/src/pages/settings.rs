@@ -2,7 +2,7 @@ use uuid::Uuid;
 use yew::prelude::*;
 
 use crate::pages::credentials_form::{CredentialsForm, CurrentUser};
-use crate::utils::api::get_claims_from_token;
+use crate::utils::api::{api_get, get_claims_from_token};
 
 #[component]
 pub fn SettingsPage() -> Html {
@@ -29,11 +29,8 @@ pub fn SettingsPage() -> Html {
                 {
                     current_realm_id.set(claims.realm_id);
 
-                    let url = format!(
-                        "http://127.0.0.1:8888/realm/{}/user/{}",
-                        claims.realm_id, claims.sub
-                    );
-                    match crate::utils::api::api_get(&url).await {
+                    let path = format!("/realm/{}/user/{}", claims.realm_id, claims.sub);
+                    match api_get(&path).await {
                         Ok(response) if response.ok() => {
                             if let Ok(user) = response.json::<CurrentUser>().await {
                                 current_user.set(Some(user));

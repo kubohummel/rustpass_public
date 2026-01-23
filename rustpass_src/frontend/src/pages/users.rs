@@ -36,8 +36,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
         let loading = loading.clone();
         use_effect_with(current_realm_id, move |&r_id| {
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/realm/{}/user", r_id);
-                if let Ok(response) = api_get(&url).await
+                let path = format!("/realm/{}/user", r_id);
+                if let Ok(response) = api_get(&path).await
                     && let Ok(data) = response.json::<Vec<UserData>>().await
                 {
                     users.set(data);
@@ -57,8 +57,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/realm/{}/user", current_realm_id);
-                if let Ok(response) = api_get(&url).await
+                let path = format!("/realm/{}/user", current_realm_id);
+                if let Ok(response) = api_get(&path).await
                     && let Ok(data) = response.json::<Vec<UserData>>().await
                 {
                     users.set(data);
@@ -95,10 +95,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                 let user_id = user.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let _ = api_delete(&format!(
-                        "http://127.0.0.1:8888/realm/{}/user/{}",
-                        current_realm_id, user_id
-                    ))
+                    let path = format!("/realm/{}/user/{}", current_realm_id, user_id);
+                    let _ = api_delete(&path)
                     .await;
                     on_close_all.emit(());
                 });

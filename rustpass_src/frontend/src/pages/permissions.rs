@@ -35,8 +35,8 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
         let loading = loading.clone();
         use_effect_with(current_realm_id, move |&r_id| {
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/realm/{}/permission", r_id);
-                if let Ok(response) = api_get(&url).await
+                let path = format!("/realm/{}/permission", r_id);
+                if let Ok(response) = api_get(&path).await
                     && let Ok(data) = response.json::<Vec<PermissionData>>().await
                 {
                     permissions.set(data);
@@ -55,11 +55,8 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!(
-                    "http://127.0.0.1:8888/realm/{}/permission",
-                    current_realm_id
-                );
-                if let Ok(response) = api_get(&url).await
+                let path = format!("/realm/{}/permission", current_realm_id);
+                if let Ok(response) = api_get(&path).await
                     && let Ok(data) = response.json::<Vec<PermissionData>>().await
                 {
                     permissions.set(data);
@@ -96,10 +93,8 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
                 let perm_id = perm.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let _ = api_delete(&format!(
-                        "http://127.0.0.1:8888/realm/{}/permission/{}",
-                        current_realm_id, perm_id
-                    ))
+                    let path = format!("/realm/{}/permission/{}", current_realm_id, perm_id);
+                    let _ = api_delete(&path)
                     .await;
                     on_close_all.emit(());
                 });

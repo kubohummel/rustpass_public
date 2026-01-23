@@ -137,9 +137,9 @@ pub fn CredentialsForm(props: &CredentialsFormProps) -> Html {
                     created_by: None,
                 };
 
-                let url = format!("http://127.0.0.1:8888/realm/{}/user/{}", realm_id, user_id);
+                let path = format!("/realm/{}/user/{}", realm_id, user_id);
 
-                match api_put(&url, &request_body).await {
+                match api_put(&path, &request_body).await {
                     Ok(response) if response.ok() => {
                         success_message.set(true);
                         on_submit.emit(());
