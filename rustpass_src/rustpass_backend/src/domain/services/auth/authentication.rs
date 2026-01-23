@@ -2,9 +2,7 @@ use crate::app_state::AppState;
 use crate::domain::enums::roles::UserRole;
 use crate::domain::errors::auth_error::AuthError;
 use crate::domain::services::auth::jwt::validate_jwt::validate_jwt;
-use crate::domain::services::redis::redis_keys;
 use axum::{extract::FromRequestParts, http::request::Parts};
-use redis::AsyncCommands;
 use std::sync::Arc;
 use uuid::Uuid;
 
