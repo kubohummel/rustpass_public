@@ -1,3 +1,4 @@
+pub mod credentials_form;
 pub mod delete_confirm;
 pub mod group_form;
 pub mod invite_user;
@@ -8,7 +9,6 @@ pub mod realm_management;
 pub mod sidebar;
 pub mod sidebar_item;
 pub mod user_form;
-pub mod credentials_form;
 
 pub use delete_confirm::DeleteConfirm;
 pub use group_form::GroupForm;
