@@ -1,3 +1,4 @@
+use chrono::NaiveDateTime;
 use serde::Serialize;
 use uuid::Uuid;
 
@@ -5,7 +6,34 @@ use uuid::Uuid;
 pub struct Client {
     pub id: Uuid,
     pub realm_id: Uuid,
-    pub created_at: chrono::NaiveDateTime,
+
+    pub created_at: NaiveDateTime,
     pub name: String,
     pub description: Option<String>,
+
+    pub redirect_uris: Vec<String>, // allowlist
+    pub require_pkce: bool,
+    pub origin_uris: Vec<String>, // allowlist
+}
+
+impl From<crate::api::models::client::Client> for Client {
+    fn from(client: crate::api::models::client::Client) -> Self {
+        Self {
+            id: client.id,
+            realm_id: client.realm_id,
+            created_at: client.created_at,
+            name: client.name,
+            description: client.description,
+            redirect_uris: vec![],
+            require_pkce: false,
+            origin_uris: vec![],
+        }
+    }
+}
+
+impl Client {
+    pub fn update_from_api_model(&mut self, api_model: &crate::api::models::client::Client) {
+        self.name = api_model.name.clone();
+        self.description = api_model.description.clone();
+    }
 }
