@@ -7,26 +7,25 @@
     "dbname": "rustpass",
     "options": "-c search_path=main,public"
   },
+  "redis": {
+    "host": "redis://:TvojaMamkaJePizda@127.0.0.1:6379/"
+  },
   "app": {
     "host": "127.0.0.1:8888",
     "port": 8888,
-    "addr": [
-      127,
-      0,
-      0,
-      1
-    ]
+    "addr": [127, 0, 0, 1]
   },
   "mail": {
     "smtp_server": "smtp.gmail.com",
-    "account": "example@example.ex",
-    "password": "zzzz zzzz zzzz zzzz"
+    "account": "tvoja.mamka@gmail.com",
+    "password": "hehe"
   },
-  "redis": {
-    "host": "redis://localhost:6379"
-  },
-  "jwt_secret": "your_jwt_secret_key_here",
-  "jwt_expiry_seconds": 3600,
-  "refresh_token_expiry_seconds": 86400,
-  "frontend_url": "http://localhost:8080"
+  "jwt_secret": "MAGICAL_ULTRA_SECRET_SECRET_TO_BE_REPLACED_TVOJA_MAMA",
+  "jwt_expiry_seconds": 2,
+  "refresh_token_expiry_seconds": 604800,
+  "frontend_url": "http://localhost:8080",
+  "tls": {
+    "cert_path": "certs/backend.pem",
+    "key_path": "certs/backend-key.pem"
+  }
 }
