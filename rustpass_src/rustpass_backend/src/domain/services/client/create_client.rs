@@ -19,5 +19,8 @@ pub async fn create_client(
 
     let client = repositories::client::create_client(data, &db_conn).await?;
 
+    // Add to cache
+    state.client_cache.insert(client.id, client.clone());
+
     Ok(client)
 }
