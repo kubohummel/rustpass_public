@@ -1,7 +1,8 @@
 use crate::infrastructure::{
-    models::redis::temp_session::TempSession, redis::constants::TEMP_SESSION_PREFIX,
+    error::redis::RedisError, models::redis::temp_session::TempSession,
+    redis::constants::TEMP_SESSION_PREFIX,
 };
-use redis::{AsyncTypedCommands, RedisError};
+use redis::AsyncTypedCommands;
 
 pub async fn create_temp_session(
     redis_client: &redis::Client, /*nejake dalsie veci */

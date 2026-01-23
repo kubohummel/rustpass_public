@@ -4,6 +4,12 @@ use crate::api::handlers::auth::identity_handler::identity_handler;
 use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
 use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
+use crate::api::handlers::client::create_client_handler::create_client_handler;
+use crate::api::handlers::client::delete_client_handler::delete_client_handler;
+use crate::api::handlers::client::get_all_clients_handler::get_all_clients_handler;
+use crate::api::handlers::client::get_client_by_id_handler::get_client_by_id_handler;
+use crate::api::handlers::client::get_clients_by_realm_handler::get_clients_by_realm_handler;
+use crate::api::handlers::client::update_client_handler::update_client_handler;
 use crate::api::handlers::group::create_group_handler::create_group_handler;
 use crate::api::handlers::group::delete_group_handler::delete_group_handler;
 use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
@@ -49,6 +55,13 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/{permission_id}", put(update_permission_handler))
         .route("/{permission_id}", delete(delete_permission_handler));
 
+    let client_routes = Router::new()
+        .route("/{client_id}", get(get_client_by_id_handler))
+        .route("/", get(get_clients_by_realm_handler))
+        .route("/create", post(create_client_handler))
+        .route("/{client_id}", put(update_client_handler))
+        .route("/{client_id}", delete(delete_client_handler));
+
     let user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))
         .route("/", get(get_users_by_realm_handler))
@@ -93,6 +106,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .nest("/user", user_routes)
         .nest("/group", group_routes)
         .nest("/permission", permission_routes)
+        .nest("/client", client_routes)
         .route("/", get(get_realm_by_id_handler))
         .route("/", put(update_realm_handler))
         .route("/", delete(delete_realm_handler))
@@ -108,6 +122,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/hello", get(hello_handler))
         .route("/realm/create", post(create_realm_handler))
         .route("/realm", get(get_all_realms_handler))
+        .route("/client", get(get_all_clients_handler))
         .nest("/realm/{realm_id}", realm_routes)
         .route("/user/invite/{token}", get(get_invite_details_handler))
         .route("/user/register", post(register_user_handler))
