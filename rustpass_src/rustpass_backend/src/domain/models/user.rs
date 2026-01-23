@@ -1,4 +1,3 @@
-use crate::domain::enums::roles::UserRole;
 use chrono::NaiveDateTime;
 use uuid::Uuid;
 
@@ -6,8 +5,6 @@ use uuid::Uuid;
 pub struct User {
     pub id: Uuid,
     pub realm_id: Uuid,
-    pub role_id: UserRole,
-    pub username: String,
     pub email: String,
     pub password_hash: String,
     pub first_name: String,

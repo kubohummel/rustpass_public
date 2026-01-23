@@ -2,10 +2,10 @@ use crate::api::models::auth::auth::{LoginRequest, MfaRequiredResponse};
 use crate::api::models::redis::mfa::RedisMfaSession;
 use crate::app_state::AppState;
 use crate::domain::errors::auth_error::AuthError;
-use crate::domain::services::auth::verify_user::verify_user_password;
+use crate::domain::services::auth::verify_user::verify_admin_password;
 use crate::domain::services::mail::send_mfa_code_mail::send_mfa_code_mail;
 use crate::domain::services::redis::redis_keys;
-use crate::infrastructure::repositories::user::get_user_by_username;
+use crate::infrastructure::repositories::admin::get_admin_by_email;
 use redis::AsyncCommands;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -19,9 +19,11 @@ pub async fn login_user(
     state: Arc<AppState>,
 ) -> Result<LoginResponse, AuthError> {
     let client = state.pool.get().await?;
-    let user = get_user_by_username(&login_info.username, &client).await?;
-    let user = user.ok_or(AuthError::WrongCredentials)?;
-    verify_user_password(login_info.password.as_str(), &user)?;
+    let admin = get_admin_by_email(&login_info.email, &client)
+        .await?
+        .ok_or(AuthError::WrongCredentials)?;
+
+    verify_admin_password(login_info.password.as_str(), &admin)?;
 
     let code: u32 = {
         use rand::Rng;
@@ -38,11 +40,11 @@ pub async fn login_user(
     let mfa_session_token = Uuid::new_v4().to_string();
 
     let mfa_data = RedisMfaSession {
-        user_id: user.id,
+        user_id: admin.id,
         code: code_str.clone(),
-        email: user.email.clone(),
-        realm_id: user.realm_id,
-        role_id: user.role_id,
+        email: admin.email.clone(),
+        realm_id: admin.realm_id.unwrap(),
+        role_id: admin.role,
     };
 
     let mfa_json = serde_json::to_string(&mfa_data)?;
@@ -54,14 +56,14 @@ pub async fn login_user(
         )
         .await?;
 
-    send_mfa_code_mail(state, &user.email, &code_str)
+    send_mfa_code_mail(state, &admin.email, &code_str)
         .await
         .map_err(|err| {
-            eprintln!("Failed to send MFA code email to {}: {}", user.email, err);
+            eprintln!("Failed to send MFA code email to {}: {}", admin.email, err);
             AuthError::WrongCredentials
         })?;
 
-    let masked_email = mask_email(&user.email);
+    let masked_email = mask_email(&admin.email);
 
     Ok(LoginResponse::MfaRequired(MfaRequiredResponse {
         masked_email,

@@ -1,6 +1,8 @@
+use crate::api::errors::admin_error::admin_error;
 use crate::api::errors::client_error::client_error;
 use crate::api::errors::group_error::group_error;
 use crate::api::errors::user_error::user_error;
+use crate::domain::errors::admin_error::AdminError;
 use crate::domain::errors::auth_error::AuthError;
 use crate::domain::errors::client_error::ClientError;
 use crate::domain::errors::group_error::GroupError;
@@ -69,6 +71,10 @@ pub enum ApiError {
     #[error("Conflict: {0}")]
     #[schema(value_type = String)]
     ConflictError(String),
+    
+    #[schema(value_type = String)]
+    #[error("Admin error: {0}")]
+    AdminError(#[from] AdminError),
 }
 
 impl IntoResponse for ApiError {
@@ -130,8 +136,11 @@ impl IntoResponse for ApiError {
             }
             ApiError::Forbidden => (StatusCode::FORBIDDEN, "Forbidden"),
             ApiError::ConflictError(msg) => (StatusCode::CONFLICT, msg.as_str()),
+            ApiError::AdminError(err) => {
+                eprintln!("Admin error: {}", err);
+                admin_error(err)
+            }
         };
-
         let body = Json(json!({
             "error": error_message,
         }));

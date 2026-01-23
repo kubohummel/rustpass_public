@@ -1,0 +1,13 @@
+use uuid::Uuid;
+
+use crate::domain::enums::roles::UserRole;
+
+pub struct AdminDto {
+    pub id: Uuid,
+    pub realm_id: Uuid,
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub role: UserRole,
+    pub created_at: chrono::NaiveDateTime,
+}

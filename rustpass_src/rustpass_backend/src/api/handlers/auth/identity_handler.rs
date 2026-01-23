@@ -1,8 +1,8 @@
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::auth::identity_response::IdentityResponse;
 use crate::app_state::AppState;
-use crate::domain::errors::user_error::UserError;
-use crate::domain::services;
+use crate::domain::errors::admin_error::AdminError;
+use crate::domain::services::admin::get_admin_by_id::get_admin_by_id;
 use crate::domain::services::auth::authentication::AuthenticatedUser;
 use axum::Json;
 use axum::extract::State;
@@ -26,9 +26,9 @@ pub async fn identity_handler(
     State(state): State<Arc<AppState>>,
     user: AuthenticatedUser,
 ) -> Result<Json<IdentityResponse>, ApiError> {
-    let user = services::user::get_user_by_id::get_user_by_id(state, user.id)
+    let admin = get_admin_by_id(state, user.id)
         .await?
-        .ok_or(UserError::UserNotFound)?;
+        .ok_or(AdminError::AdminNotFound(user.id))?;
 
-    Ok(Json(IdentityResponse::from(user)))
+    Ok(Json(IdentityResponse::from(admin)))
 }

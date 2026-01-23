@@ -1,5 +1,5 @@
 use crate::domain::enums::roles::UserRole;
-use crate::domain::models::user::User;
+use crate::domain::models::admin::Admin;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -19,11 +19,11 @@ pub struct IdentityResponse {
     pub last_name: String,
 }
 
-impl From<User> for IdentityResponse {
-    fn from(user: User) -> Self {
+impl From<Admin> for IdentityResponse {
+    fn from(user: Admin) -> Self {
         IdentityResponse {
-            role: user.role_id,
-            realm_id: user.realm_id,
+            role: user.role,
+            realm_id: user.realm_id.unwrap_or_default(),
             first_name: user.first_name,
             last_name: user.last_name,
         }

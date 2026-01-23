@@ -14,6 +14,7 @@ pub struct Client {
     pub redirect_uris: Vec<String>, // allowlist
     pub require_pkce: bool,
     pub origin_uris: Vec<String>, // allowlist
+    pub allowed_scopes: Vec<String>,
 }
 
 impl From<crate::api::models::client::Client> for Client {
@@ -27,6 +28,7 @@ impl From<crate::api::models::client::Client> for Client {
             redirect_uris: vec![],
             require_pkce: false,
             origin_uris: vec![],
+            allowed_scopes: vec![],
         }
     }
 }

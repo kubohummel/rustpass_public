@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::auth::auth::{AuthResult, RefreshRequest};
 use crate::app_state::AppState;
-use crate::domain::services::auth::refresh_user::refresh_user;
+use crate::domain::services::auth::refresh_user::refresh_admin;
 
 #[utoipa::path(
     post,
@@ -23,5 +23,5 @@ pub async fn refresh_handler(
     State(state): State<Arc<AppState>>,
     Json(req): Json<RefreshRequest>,
 ) -> Result<AuthResult, ApiError> {
-    Ok(refresh_user(state, req).await?)
+    Ok(refresh_admin(state, req).await?)
 }

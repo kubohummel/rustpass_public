@@ -10,12 +10,6 @@ pub struct UserResponse {
     #[schema(example = "")]
     pub realm_id: Uuid,
 
-    #[schema(example = 2)]
-    pub role_id: i64,
-
-    #[schema(example = "johndoe")]
-    pub username: String,
-
     #[schema(example = "")]
     pub email: String,
 
@@ -41,8 +35,6 @@ impl From<crate::domain::models::user::User> for UserResponse {
         UserResponse {
             id: user.id,
             realm_id: user.realm_id,
-            role_id: user.role_id as i64,
-            username: user.username,
             email: user.email,
             first_name: user.first_name,
             last_name: user.last_name,
