@@ -1,10 +1,10 @@
-use uuid::Uuid;
-use yew::{hook, use_effect_with, use_state, Callback};
 use crate::models::admin::Admin;
 use crate::services::admin_service;
+use uuid::Uuid;
+use yew::{Callback, hook, use_effect_with, use_state};
 
 pub struct AdminPageState {
-    pub admins: Vec::<Admin>,
+    pub admins: Vec<Admin>,
     pub loading: bool,
     pub refresh: Callback<()>,
 }
@@ -41,7 +41,6 @@ pub fn use_admin_page_logic(current_realm_id: Uuid) -> AdminPageState {
             });
         })
     };
-
 
     AdminPageState {
         admins: (*admins).clone(),

@@ -1,7 +1,7 @@
 use crate::models::admin::Admin;
+use crate::pages::admin::admin_row::{AdminRow, AdminRowProps};
 use uuid::Uuid;
 use yew::prelude::*;
-use crate::pages::admin::admin_row::{AdminRow, AdminRowProps};
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct AdminTableProps {

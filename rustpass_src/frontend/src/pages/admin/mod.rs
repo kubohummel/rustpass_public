@@ -7,10 +7,10 @@ use crate::models::admin::Admin;
 use crate::pages::admin::admin_row::{AdminRow, AdminRowProps};
 use crate::pages::admin::admin_table::AdminTable;
 use crate::pages::admin::hooks::use_admin_page_logic;
+use crate::services::admin_service;
 use uuid::Uuid;
 use web_sys::MouseEvent;
 use yew::{Callback, Html, Properties, component, html, use_effect_with, use_state};
-use crate::services::admin_service;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct AdminsPageProps {

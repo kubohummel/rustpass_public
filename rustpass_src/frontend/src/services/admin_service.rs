@@ -1,7 +1,7 @@
-use uuid::Uuid;
 use crate::models::admin::Admin;
 use crate::models::user::User;
 use crate::utils::api::{api_delete, api_get};
+use uuid::Uuid;
 
 pub async fn delete(realm_id: Uuid, admin_id: Uuid) -> bool {
     let path = format!("/realm/{}/admin/{}", realm_id, admin_id);
@@ -14,8 +14,7 @@ pub async fn get_all(realm_id: Uuid) -> Vec<Admin> {
         && let Ok(data) = response.json::<Vec<Admin>>().await
     {
         data
-    }
-    else {
+    } else {
         Vec::new()
     }
 }

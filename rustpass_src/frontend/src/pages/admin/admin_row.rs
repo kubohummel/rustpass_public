@@ -1,7 +1,7 @@
+use crate::models::admin::AdminRole;
 use uuid::Uuid;
 use web_sys::MouseEvent;
-use yew::{component, html, Callback, Html, Properties};
-use crate::models::admin::AdminRole;
+use yew::{Callback, Html, Properties, component, html};
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct AdminRowProps {
