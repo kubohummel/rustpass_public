@@ -1,10 +1,10 @@
 use axum::{
     Json,
     extract::{Query, State},
-    response::{IntoResponse, Redirect},
+    response::IntoResponse,
 };
 use axum_macros::debug_handler;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tower_cookies::Cookies;
 
@@ -19,16 +19,23 @@ pub struct OidcLoginQuery {
     pub code: String,
 }
 
+#[derive(Serialize)]
+pub struct OidcLoginResponse {
+    pub redirect_to: String,
+}
+
 #[debug_handler]
 pub async fn oidc_login_handler(
     State(state): State<Arc<AppState>>,
     Query(query): Query<OidcLoginQuery>,
     cookies: Cookies,
     Json(payload): Json<OidcLoginPayload>,
-) -> Result<Redirect, OidcError> {
+) -> Result<Json<OidcLoginResponse>, OidcError> {
     let (redirect_url, cookie) = oidc_login(state, query.code, payload).await?;
 
     cookies.add(cookie);
 
-    Ok(Redirect::to(&redirect_url))
+    Ok(Json(OidcLoginResponse {
+        redirect_to: redirect_url,
+    }))
 }

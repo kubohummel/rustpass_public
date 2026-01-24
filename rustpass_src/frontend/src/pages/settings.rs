@@ -1,7 +1,7 @@
 use uuid::Uuid;
 use yew::prelude::*;
 
-use crate::components::credentials_form::CredentialsForm;
+use crate::components::forms::credentials_form::CredentialsForm;
 use crate::models::admin::Admin;
 use crate::utils::api::{api_get, get_claims_from_token};
 

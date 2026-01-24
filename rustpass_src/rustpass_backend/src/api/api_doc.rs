@@ -1,5 +1,5 @@
 use crate::api::handlers::{admin, auth, client, group, permission, realm, user};
-use crate::api::handlers::{origin_url, protocol, redirect_url};
+use crate::api::handlers::{origin_url, redirect_url};
 use crate::api::models::admin::Admin;
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
@@ -48,6 +48,7 @@ use utoipa::{Modify, OpenApi};
         permission::delete_permission_handler::delete_permission_handler,
         permission::get_permission_by_id_handler::get_permission_by_id_handler,
         permission::get_permissions_by_realm_handler::get_permissions_by_realm_handler,
+        permission::get_permissions_by_client_handler::get_permissions_by_client_handler,
 
         client::create_client_handler::create_client_handler,
         client::get_client_by_id_handler::get_client_by_id_handler,

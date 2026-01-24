@@ -79,10 +79,10 @@ pub async fn oidc_auth(
     }
 
     // no user session -> create temp auth session and redirect to login URL
-    create_temp_session(&state.redis_client, validated, code)
+    create_temp_session(&state.redis_client, validated, code.clone())
         .await
         .map_err(|e| OidcError::RedisError(e))?;
     Ok(Json(OidcAuthResponse::LoginRequired {
-        login_url: format!("/realms/{}/login", realm_id),
+        login_url: format!("/oidc-login/{}/{}", realm_id, code),
     }))
 }

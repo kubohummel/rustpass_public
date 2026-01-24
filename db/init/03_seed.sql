@@ -46,3 +46,15 @@ INSERT INTO "realm"
     (name, description)
 VALUES
     ('example_realm', 'An example realm for demonstration purposes.');
+
+INSERT INTO "redirect_url"
+    (client_id, url)
+VALUES
+    ('00000000-0000-0000-0000-000000000001', 'https://example.com/oauth2/callback'),
+    ('00000000-0000-0000-0000-000000000001', 'https://example.org/redirect');
+
+INSERT INTO "origin_url"
+    (client_id, url)
+VALUES
+    ('00000000-0000-0000-0000-000000000001', 'https://example.com'),
+    ('00000000-0000-0000-0000-000000000001', 'https://example.org');

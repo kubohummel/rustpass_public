@@ -1,3 +1,4 @@
+SET search_path TO "main", public;
 drop table if exists "user_group";
 drop table if exists "user_permission";
 drop table if exists "group_permission";
