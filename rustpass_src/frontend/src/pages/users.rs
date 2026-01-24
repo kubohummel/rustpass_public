@@ -1,5 +1,5 @@
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
-use crate::models::user::{User};
+use crate::models::user::User;
 use crate::utils::api::{api_delete, api_get};
 use uuid::Uuid;
 use yew::prelude::*;

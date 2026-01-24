@@ -1,5 +1,5 @@
 use crate::components::{Modal, OriginUrlForm, RedirectUrlForm};
-use crate::utils::api::api_get;
+use crate::utils::api::{api_delete, api_get};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
@@ -51,6 +51,8 @@ pub fn ClientDetailsModal(props: &ClientDetailsModalProps) -> Html {
     let loading = use_state(|| true);
     let show_add_redirect = use_state(|| false);
     let show_add_origin = use_state(|| false);
+    let confirm_delete_redirect = use_state(|| None::<Uuid>);
+    let confirm_delete_origin = use_state(|| None::<Uuid>);
 
     let realm_id = props.realm_id;
     let client_id = props.client_id;
@@ -151,6 +153,44 @@ pub fn ClientDetailsModal(props: &ClientDetailsModalProps) -> Html {
         Callback::from(move |_: MouseEvent| show_add_origin.set(false))
     };
 
+    let on_delete_redirect = {
+        let confirm_delete = confirm_delete_redirect.clone();
+        let refresh = refresh_data.clone();
+        Callback::from(move |url_id: Uuid| {
+            let confirm_delete = confirm_delete.clone();
+            let refresh = refresh.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                let path = format!(
+                    "/realm/{}/client/{}/redirect_url/{}",
+                    realm_id, client_id, url_id
+                );
+                if api_delete(&path).await.is_ok() {
+                    confirm_delete.set(None);
+                    refresh.emit(());
+                }
+            });
+        })
+    };
+
+    let on_delete_origin = {
+        let confirm_delete = confirm_delete_origin.clone();
+        let refresh = refresh_data.clone();
+        Callback::from(move |url_id: Uuid| {
+            let confirm_delete = confirm_delete.clone();
+            let refresh = refresh.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                let path = format!(
+                    "/realm/{}/client/{}/origin_url/{}",
+                    realm_id, client_id, url_id
+                );
+                if api_delete(&path).await.is_ok() {
+                    confirm_delete.set(None);
+                    refresh.emit(());
+                }
+            });
+        })
+    };
+
     let tab_class = |tab: DetailTab| {
         if *active_tab == tab {
             "px-6 py-3 font-bold text-sm border-b-2 border-blue-500 text-blue-400 transition-all"
@@ -199,12 +239,14 @@ pub fn ClientDetailsModal(props: &ClientDetailsModalProps) -> Html {
                                 <RedirectUrlsTab
                                     urls={(*redirect_urls).clone()}
                                     on_add={let s = show_add_redirect.clone(); Callback::from(move |_| s.set(true))}
+                                    on_delete_request={let s = confirm_delete_redirect.clone(); Callback::from(move |id| s.set(Some(id)))}
                                 />
                             },
                             DetailTab::OriginUrls => html! {
                                 <OriginUrlsTab
                                     urls={(*origin_urls).clone()}
                                     on_add={let s = show_add_origin.clone(); Callback::from(move |_| s.set(true))}
+                                    on_delete_request={let s = confirm_delete_origin.clone(); Callback::from(move |id| s.set(Some(id)))}
                                 />
                             },
                         }
@@ -231,6 +273,50 @@ pub fn ClientDetailsModal(props: &ClientDetailsModalProps) -> Html {
                         on_success={on_origin_success.clone()}
                         on_cancel={on_close_origin_modal.clone()}
                     />
+                </Modal>
+            }
+
+            if let Some(redirect_id) = *confirm_delete_redirect {
+                <Modal title="Confirm Delete" on_close={let s = confirm_delete_redirect.clone(); Callback::from(move |_| s.set(None))}>
+                    <div class="space-y-4">
+                        <p class="text-gray-300">{"Are you sure you want to delete this redirect URL?"}</p>
+                        <div class="flex gap-3 justify-end">
+                            <button
+                                onclick={let s = confirm_delete_redirect.clone(); move |_| s.set(None)}
+                                class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-bold text-xs transition-all"
+                            >
+                                {"Cancel"}
+                            </button>
+                            <button
+                                onclick={let cb = on_delete_redirect.clone(); move |_| cb.emit(redirect_id)}
+                                class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg font-bold text-xs transition-all"
+                            >
+                                {"Delete"}
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
+            }
+
+            if let Some(origin_id) = *confirm_delete_origin {
+                <Modal title="Confirm Delete" on_close={let s = confirm_delete_origin.clone(); Callback::from(move |_| s.set(None))}>
+                    <div class="space-y-4">
+                        <p class="text-gray-300">{"Are you sure you want to delete this origin URL?"}</p>
+                        <div class="flex gap-3 justify-end">
+                            <button
+                                onclick={let s = confirm_delete_origin.clone(); move |_| s.set(None)}
+                                class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-bold text-xs transition-all"
+                            >
+                                {"Cancel"}
+                            </button>
+                            <button
+                                onclick={let cb = on_delete_origin.clone(); move |_| cb.emit(origin_id)}
+                                class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg font-bold text-xs transition-all"
+                            >
+                                {"Delete"}
+                            </button>
+                        </div>
+                    </div>
                 </Modal>
             }
         </div>
@@ -300,6 +386,7 @@ fn InfoTab(props: &InfoTabProps) -> Html {
 struct RedirectUrlsTabProps {
     urls: Vec<RedirectUrl>,
     on_add: Callback<()>,
+    on_delete_request: Callback<Uuid>,
 }
 
 #[component]
@@ -329,12 +416,19 @@ fn RedirectUrlsTab(props: &RedirectUrlsTabProps) -> Html {
                     html! {
                         <div class="space-y-2">
                             { for props.urls.iter().map(|url| {
+                                let url_id = url.id;
                                 html! {
-                                    <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4 hover:bg-gray-900/50 transition-colors">
+                                    <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4 hover:bg-gray-900/50 transition-colors group">
                                         <div class="flex items-start gap-3">
                                             <span class="text-blue-500 font-bold text-xs mt-0.5 flex-shrink-0">{"↪"}</span>
                                             <code class="text-sm font-mono text-gray-300 flex-1 break-all">{&url.url}</code>
-                                            <span class="text-[10px] text-gray-600 font-mono flex-shrink-0">{url.id.to_string()[..8].to_string()}</span>
+                                            <button
+                                                onclick={let cb = props.on_delete_request.clone(); move |_| cb.emit(url_id)}
+                                                class="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-400 transition-all px-2 py-1 text-xs font-bold flex-shrink-0"
+                                                title="Delete"
+                                            >
+                                                {"✕"}
+                                            </button>
                                         </div>
                                     </div>
                                 }
@@ -351,6 +445,7 @@ fn RedirectUrlsTab(props: &RedirectUrlsTabProps) -> Html {
 struct OriginUrlsTabProps {
     urls: Vec<OriginUrl>,
     on_add: Callback<()>,
+    on_delete_request: Callback<Uuid>,
 }
 
 #[component]
@@ -380,12 +475,19 @@ fn OriginUrlsTab(props: &OriginUrlsTabProps) -> Html {
                     html! {
                         <div class="space-y-2">
                             { for props.urls.iter().map(|url| {
+                                let url_id = url.id;
                                 html! {
-                                    <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4 hover:bg-gray-900/50 transition-colors">
+                                    <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4 hover:bg-gray-900/50 transition-colors group">
                                         <div class="flex items-start gap-3">
                                             <span class="text-green-500 font-bold text-xs mt-0.5 flex-shrink-0">{"⊕"}</span>
                                             <code class="text-sm font-mono text-gray-300 flex-1 break-all">{&url.url}</code>
-                                            <span class="text-[10px] text-gray-600 font-mono flex-shrink-0">{url.id.to_string()[..8].to_string()}</span>
+                                            <button
+                                                onclick={let cb = props.on_delete_request.clone(); move |_| cb.emit(url_id)}
+                                                class="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-400 transition-all px-2 py-1 text-xs font-bold flex-shrink-0"
+                                                title="Delete"
+                                            >
+                                                {"✕"}
+                                            </button>
                                         </div>
                                     </div>
                                 }
