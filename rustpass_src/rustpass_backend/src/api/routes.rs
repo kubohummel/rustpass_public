@@ -57,6 +57,7 @@ use axum::{Router, middleware, routing::get};
 use std::sync::Arc;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
+use tower_cookies::CookieManagerLayer;
 
 pub fn create_router(app_state: Arc<AppState>) -> Router {
     // clone the state for the middleware because with_state will move the original
@@ -154,7 +155,8 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
     let protocol_routes = Router::new()
         .route("/openid-connect/auth", get(oidc_auth_handler))
         .route("/openid-connect/token", post(oidc_token_handler))
-        .route("/login", post(oidc_login_handler));
+        .route("/login", post(oidc_login_handler))
+        .layer(CookieManagerLayer::new());
 
     let realm_routes = Router::new()
         .nest("/user", user_routes)

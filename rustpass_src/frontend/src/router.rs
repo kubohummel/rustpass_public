@@ -36,6 +36,12 @@ pub enum Route {
     #[at("/register/:token")]
     Register { token: String },
 
+    #[at("/oidc-auth/:realm_id")]
+    OidcAuth { realm_id: String },
+
+    #[at("/oidc-login/:realm_id/:code")]
+    OidcLogin { realm_id: String, code: String },
+
     #[not_found]
     #[at("/404")]
     NotFound,
@@ -78,6 +84,12 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         }
         Route::Register { token } => {
             html! { <pages::RegisterPage token={token} realm_id={realm_id}  /> }
+        }
+        Route::OidcAuth { realm_id } => {
+            html! { <pages::OidcAuthPage realm_id={realm_id} /> }
+        }
+        Route::OidcLogin { realm_id, code } => {
+            html! { <pages::OidcLoginPage realm_id={realm_id} code={code} /> }
         }
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }
