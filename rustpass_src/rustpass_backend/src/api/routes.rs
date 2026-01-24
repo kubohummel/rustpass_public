@@ -64,7 +64,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
     let permission_routes = Router::new()
         .route("/{permission_id}", get(get_permission_by_id_handler))
         .route("/", get(get_permissions_by_realm_handler))
-        .route("/create", post(create_permission_handler))
+        .route("/client/{client_id}", post(create_permission_handler))
         .route(
             "/client/{client_id}",
             get(get_permissions_by_client_handler),

@@ -12,14 +12,15 @@ use uuid::Uuid;
 
 #[utoipa::path(
     post,
-    path = "/realm/{realm_id}/permission/create",
+    path = "/realm/{realm_id}/permission/client/{client_id}",
     request_body = CreatePermissionRequest,
     responses(
         (status = 200, body = Permission),
         (status = 404, description = "permission not found")
     ),
      params(
-        ("realm_id" = i64, Path, description = "ID of the realm to create permissions for")
+        ("realm_id" = i64, Path, description = "ID of the realm to create permissions for"),
+        ("client_id" = i64, Path, description = "ID of the client to create permissions for")
     ),
     tag = "permission"
 )]
@@ -27,10 +28,10 @@ use uuid::Uuid;
 pub async fn create_permission_handler(
     State(state): State<Arc<AppState>>,
     user: AuthenticatedUser,
-    Path(realm_id): Path<Uuid>,
+    Path((realm_id, client_id)): Path<(Uuid, Uuid)>,
     Json(permission_create_dto): Json<CreatePermissionRequest>,
 ) -> Result<Json<Permission>, ApiError> {
-    let data = CreatePermission::from(permission_create_dto, user.id, realm_id);
+    let data = CreatePermission::from(permission_create_dto, user.id, realm_id, client_id);
 
     let permission =
         services::permission::create_permission::create_permission(state, data).await?;

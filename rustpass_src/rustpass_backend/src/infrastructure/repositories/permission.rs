@@ -68,7 +68,7 @@ pub async fn create_permission(
     let row = client
         .query_one(
             "INSERT INTO permission (realm_id, created_by, name, description, client_id) \
-             VALUES ($1, $2, $3, $4) \
+             VALUES ($1, $2, $3, $4, $5) \
              RETURNING id, realm_id, created_by, created_at, name, description, client_id",
             &[
                 &permission.realm_id,
