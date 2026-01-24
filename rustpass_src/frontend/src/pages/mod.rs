@@ -1,4 +1,5 @@
 mod change_credentials;
+pub mod clients;
 mod generator;
 pub mod groups;
 mod login;
@@ -10,6 +11,7 @@ mod settings;
 pub mod users;
 
 pub use change_credentials::ChangeCredentialsPage;
+pub use clients::ClientsPage;
 pub use groups::GroupsPage;
 pub use login::LoginPage;
 pub use mfa_verify::MfaVerifyPage;

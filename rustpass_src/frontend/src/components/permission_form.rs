@@ -75,11 +75,6 @@ pub fn PermissionForm(props: &PermissionFormProps) -> Html {
                     description,
                 };
 
-                let token = web_sys::window()
-                    .and_then(|w| w.local_storage().ok().flatten())
-                    .and_then(|s| s.get_item("auth_token").ok().flatten())
-                    .unwrap_or_default();
-
                 let path = if let Some(id) = permission_id {
                     format!("/realm/{}/permission/{}", realm_id, id)
                 } else {

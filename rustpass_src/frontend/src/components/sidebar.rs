@@ -71,6 +71,7 @@ pub fn Sidebar(props: &SidebarProps) -> Html {
 
             <nav class="flex-1 px-3 py-6 space-y-1">
                 if let Some(r_id) = r_id {
+                    <SidebarItem route={Route::Clients { realm_id: r_id }} label="Clients" />
                     <SidebarItem route={Route::Users { realm_id: r_id }} label="Users" />
                     <SidebarItem route={Route::Groups { realm_id: r_id }} label="Groups" />
                     <SidebarItem route={Route::Permissions { realm_id: r_id }} label="Permissions" />

@@ -26,7 +26,7 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn update_client_handler(
     State(state): State<Arc<AppState>>,
-    Path(client_id): Path<Uuid>,
+    Path((_realm_id, client_id)): Path<(Uuid, Uuid)>,
     Json(dto): Json<UpdateClientDto>,
 ) -> Result<Json<Client>, ApiError> {
     let client = services::client::update_client::update_client(state, client_id, dto).await?;

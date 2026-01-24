@@ -73,11 +73,6 @@ pub fn GroupForm(props: &GroupFormProps) -> Html {
                     description,
                 };
 
-                let token = web_sys::window()
-                    .and_then(|w| w.local_storage().ok().flatten())
-                    .and_then(|s| s.get_item("auth_token").ok().flatten())
-                    .unwrap_or_default();
-
                 let path = if let Some(id) = group_id {
                     format!("/realm/{}/group/{}", realm_id, id)
                 } else {

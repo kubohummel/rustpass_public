@@ -59,6 +59,7 @@ fn AppContent() -> Html {
     let current_route = use_route::<Route>().unwrap_or(Route::Start);
 
     let url_realm_id = match &current_route {
+        Route::Clients { realm_id } => Some(*realm_id),
         Route::Users { realm_id } => Some(*realm_id),
         Route::Groups { realm_id } => Some(*realm_id),
         Route::Permissions { realm_id } => Some(*realm_id),

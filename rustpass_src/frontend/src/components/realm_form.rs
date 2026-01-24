@@ -59,7 +59,7 @@ pub fn RealmForm(props: &RealmFormProps) -> Html {
                     "/realm/create".to_string()
                 };
 
-                let result = if let Some(id) = realm_id {
+                let result = if let Some(_) = realm_id {
                     api_put(&path, &payload).await
                 } else {
                     api_post(&path, &payload).await
