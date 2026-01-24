@@ -15,7 +15,7 @@ use crate::api::models::user::user::UserResponse;
 use crate::domain::models::origin_url::origin_url::OriginUrl;
 use crate::domain::models::permission::permission::Permission;
 use crate::domain::models::redirect_url::redirect_url::RedirectUrl;
-use crate::infrastructure::dtos::admin::{CreateAdminDto, UpdateAdminDto};
+use crate::infrastructure::dtos::admin::UpdateAdminDto;
 use crate::infrastructure::dtos::client::{CreateClientDto, UpdateClientDto};
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 
@@ -86,7 +86,6 @@ use utoipa::{Modify, OpenApi};
         CreateClientDto,
         UpdateClientDto,
         Client,
-        CreateAdminDto,
         UpdateAdminDto,
         Admin,
         CreateRedirectUrlRequest,

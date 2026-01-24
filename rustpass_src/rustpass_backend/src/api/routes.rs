@@ -34,6 +34,7 @@ use crate::api::handlers::permission::update_permission_handler::update_permissi
 use crate::api::handlers::protocol::oidc_auth_handler::oidc_auth_handler;
 use crate::api::handlers::protocol::oidc_certs_handler::oidc_certs_handler;
 use crate::api::handlers::protocol::oidc_login_handler::oidc_login_handler;
+use crate::api::handlers::protocol::oidc_mfa_verify_handler::oidc_mfa_verify_handler;
 use crate::api::handlers::protocol::oidc_token_handler::oidc_token_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
@@ -158,6 +159,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/openid-connect/token", post(oidc_token_handler))
         .route("/openid-connect/certs", post(oidc_certs_handler))
         .route("/login", post(oidc_login_handler))
+        .route("/mfa/verify", post(oidc_mfa_verify_handler))
         .layer(CookieManagerLayer::new());
 
     let realm_routes = Router::new()

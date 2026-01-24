@@ -1,9 +1,7 @@
 use serde::Deserialize;
-use web_sys::UrlSearchParams;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
-use crate::router::Route;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct OidcAuthProps {

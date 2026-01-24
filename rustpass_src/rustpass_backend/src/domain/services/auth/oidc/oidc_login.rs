@@ -1,30 +1,42 @@
 use std::sync::Arc;
 
 use cookie::Cookie;
+use redis::AsyncCommands;
 use uuid::Uuid;
 
 use crate::{
-    api::models::auth::oidc_login_payload::OidcLoginPayload,
+    api::models::{auth::oidc_login_payload::OidcLoginPayload, redis::mfa::RedisMfaSession},
     app_state::AppState,
     domain::{
+        enums::roles::UserRole,
         errors::oidc_error::OidcError,
-        services::auth::{cookie::create_session_cookie, verify_user::verify_admin_password},
+        services::{
+            auth::{login_user::mask_email, verify_user::verify_admin_password},
+            mail::send_mfa_code_mail::send_mfa_code_mail,
+            redis::redis_keys,
+        },
     },
     infrastructure::{
-        redis::{
-            create_client_session::create_redis_client_session,
-            create_validated_session::create_validated_session,
-            delete_temp_session::delete_temp_session, get_temp_session::get_temp_session,
-        },
-        repositories::user::get_user_by_email,
+        redis::get_temp_session::get_temp_session, repositories::user::get_user_by_email,
     },
 };
+
+pub enum OidcLoginResult {
+    MfaRequired {
+        mfa_session_token: String,
+        masked_email: String,
+    },
+    Success {
+        redirect_uri: String,
+        cookie: Cookie<'static>,
+    },
+}
 
 pub async fn oidc_login(
     state: Arc<AppState>,
     auth_code: String,
     oidc_login_payload: OidcLoginPayload,
-) -> Result<(String, Cookie<'static>), OidcError> {
+) -> Result<OidcLoginResult, OidcError> {
     let temp_session = get_temp_session(&state.redis_client, &auth_code).await?;
 
     let temp_session = match temp_session {
@@ -32,12 +44,10 @@ pub async fn oidc_login(
         None => return Err(OidcError::SessionNotFound),
     };
 
-    let validated_session = match temp_session.validated_auth {
-        Some(sess) => sess,
-        None => return Err(OidcError::SessionNotFound),
-    };
-
-    let redirect_uri = validated_session.redirect_uri.clone();
+    // Verify the session has validated auth before proceeding
+    if temp_session.validated_auth.is_none() {
+        return Err(OidcError::SessionNotFound);
+    }
 
     let mut conn = state.pool.get().await?;
 
@@ -45,24 +55,63 @@ pub async fn oidc_login(
 
     let user = match user {
         Some(user) => user,
-        None => {
-            dbg!("kpkot");
-            return Err(OidcError::UnauthorizedClient);
-        }
+        None => return Err(OidcError::UnauthorizedClient),
     };
 
     verify_admin_password(&oidc_login_payload.password, &user.password_hash)
         .map_err(|_| OidcError::UnauthorizedClient)?;
 
-    delete_temp_session(&state.redis_client, &auth_code).await?;
+    // Generate MFA code
+    let code: u32 = {
+        use rand::Rng;
+        let mut rng = rand::rng();
+        rng.random_range(100_000..1_000_000)
+    };
+    let code_str = code.to_string();
 
-    create_validated_session(&state.redis_client, validated_session, &auth_code).await?;
-    let session_id = Uuid::new_v4();
-
-    create_redis_client_session(&state.redis_client, user.id, session_id, "oidc".to_string())
+    let mut redis_conn = state
+        .redis_client
+        .get_multiplexed_async_connection()
         .await?;
 
-    let cookie = create_session_cookie(session_id);
+    let mfa_session_token = Uuid::new_v4().to_string();
 
-    Ok((redirect_uri, cookie))
+    // Store MFA session with auth_code reference for OIDC flow
+    let mfa_data = RedisMfaSession {
+        user_id: user.id,
+        code: code_str.clone(),
+        email: user.email.clone(),
+        realm_id: user.realm_id,
+        role_id: UserRole::Admin, // Users accessing via OIDC get Admin role by default
+    };
+
+    let mfa_json = serde_json::to_string(&mfa_data)?;
+    let _: () = redis_conn
+        .set_ex(
+            redis_keys::mfa_session_key(&mfa_session_token),
+            mfa_json,
+            300, // 5 minutes
+        )
+        .await?;
+
+    // Store auth_code reference in MFA session for later lookup
+    let _: () = redis_conn
+        .set_ex(
+            format!("oidc:mfa:{}:auth_code", mfa_session_token),
+            &auth_code,
+            300, // 5 minutes
+        )
+        .await?;
+
+    // Send MFA email
+    send_mfa_code_mail(state, &user.email, &code_str)
+        .await
+        .map_err(|_| OidcError::InternalServerError)?;
+
+    let masked_email = mask_email(&user.email);
+
+    Ok(OidcLoginResult::MfaRequired {
+        mfa_session_token,
+        masked_email,
+    })
 }

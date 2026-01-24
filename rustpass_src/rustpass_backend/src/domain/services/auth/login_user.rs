@@ -73,7 +73,7 @@ pub async fn login_user(
     }))
 }
 
-fn mask_email(email: &str) -> String {
+pub fn mask_email(email: &str) -> String {
     let parts: Vec<&str> = email.split('@').collect();
     if parts.len() != 2 {
         // If the email format is unexpected, do not echo it back.

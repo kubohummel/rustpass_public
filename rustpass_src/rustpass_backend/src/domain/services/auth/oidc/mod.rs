@@ -4,6 +4,7 @@ pub mod mint_id_token;
 pub mod oidc_auth;
 pub mod oidc_certs;
 pub mod oidc_login;
+pub mod oidc_mfa_verify;
 pub mod oidc_token;
 pub mod parse_scopes;
 pub mod pkce;

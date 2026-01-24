@@ -22,11 +22,23 @@ pub enum OidcError {
     #[error("Session not found")]
     SessionNotFound,
 
+    #[error("Invalid or expired MFA code")]
+    InvalidCode,
+
+    #[error("Internal server error")]
+    InternalServerError,
+
     #[error("Database error: {0}")]
     DatabaseError(#[from] tokio_postgres::Error),
 
     #[error("Redis error: {0}")]
     RedisError(#[from] crate::infrastructure::error::redis::RedisError),
+
+    #[error("Redis command error: {0}")]
+    RedisCommandError(#[from] redis::RedisError),
+
+    #[error("JSON serialization error: {0}")]
+    JsonError(#[from] serde_json::Error),
 
     #[error("database connection error: {0}")]
     DatabaseConnectionError(#[from] deadpool_postgres::PoolError),
@@ -51,6 +63,14 @@ impl IntoResponse for OidcError {
             OidcError::SessionNotFound => {
                 (StatusCode::UNAUTHORIZED, "Session not found".to_string())
             }
+            OidcError::InvalidCode => (
+                StatusCode::UNAUTHORIZED,
+                "Invalid or expired MFA code".to_string(),
+            ),
+            OidcError::InternalServerError => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Internal server error".to_string(),
+            ),
             _ => (StatusCode::UNAUTHORIZED, "Unauthorized".to_string()),
         };
 

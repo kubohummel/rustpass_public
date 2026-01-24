@@ -1,4 +1,3 @@
-pub mod add_service_to_client_session;
 pub mod constants;
 pub mod consume_auth_code_meta_data;
 pub mod create_client_session;

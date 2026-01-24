@@ -4,7 +4,7 @@ use crate::app_state::AppState;
 use crate::domain::errors::oidc_error::OidcError;
 use crate::domain::services::auth::oidc::oidc_token::oidc_token;
 use axum::extract::Path;
-use axum::{Json, extract::State, response::IntoResponse};
+use axum::{Json, extract::State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
 use uuid::Uuid;

@@ -42,6 +42,13 @@ pub enum Route {
     #[at("/oidc-login/:realm_id/:code")]
     OidcLogin { realm_id: String, code: String },
 
+    #[at("/oidc-mfa-verify/:realm_id/:mfa_session_token/:masked_email")]
+    OidcMfaVerify {
+        realm_id: String,
+        mfa_session_token: String,
+        masked_email: String,
+    },
+
     #[not_found]
     #[at("/404")]
     NotFound,
@@ -90,6 +97,13 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         }
         Route::OidcLogin { realm_id, code } => {
             html! { <pages::OidcLoginPage realm_id={realm_id} code={code} /> }
+        }
+        Route::OidcMfaVerify {
+            realm_id,
+            mfa_session_token,
+            masked_email,
+        } => {
+            html! { <pages::OidcMfaVerifyPage realm_id={realm_id} mfa_session_token={mfa_session_token} masked_email={masked_email} /> }
         }
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }

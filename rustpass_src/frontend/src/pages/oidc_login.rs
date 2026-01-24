@@ -1,10 +1,7 @@
+use crate::utils::api::public_api_post_with_credentials;
 use serde::{Deserialize, Serialize};
 use web_sys::{HtmlInputElement, UrlSearchParams};
 use yew::prelude::*;
-use yew_router::prelude::*;
-
-use crate::router::Route;
-use crate::utils::api::public_api_post_with_credentials;
 
 #[derive(Properties, PartialEq)]
 pub struct OidcLoginProps {
@@ -19,8 +16,15 @@ struct OidcLoginRequest {
 }
 
 #[derive(Deserialize)]
-struct OidcLoginResponse {
-    redirect_to: String,
+#[serde(untagged)]
+enum OidcLoginResponseType {
+    MfaRequired {
+        mfa_session_token: String,
+        masked_email: String,
+    },
+    Success {
+        redirect_to: String,
+    },
 }
 
 #[component]
@@ -77,12 +81,26 @@ pub fn OidcLoginPage(props: &OidcLoginProps) -> Html {
 
                 match response {
                     Ok(resp) if resp.ok() => {
-                        // Parse JSON response with redirect URL
-                        match resp.json::<OidcLoginResponse>().await {
-                            Ok(login_response) => {
+                        // Parse JSON response - could be MFA requirement or direct success
+                        match resp.json::<OidcLoginResponseType>().await {
+                            Ok(OidcLoginResponseType::MfaRequired {
+                                mfa_session_token,
+                                masked_email,
+                            }) => {
+                                // Redirect to OIDC MFA verification page
+                                let encoded_email = urlencoding::encode(&masked_email).to_string();
+                                if let Some(window) = web_sys::window() {
+                                    let mfa_url = format!(
+                                        "/oidc-mfa-verify/{}/{}/{}",
+                                        realm_id, mfa_session_token, encoded_email
+                                    );
+                                    let _ = window.location().set_href(&mfa_url);
+                                }
+                            }
+                            Ok(OidcLoginResponseType::Success { redirect_to }) => {
                                 // Redirect to the client application
                                 if let Some(window) = web_sys::window() {
-                                    let _ = window.location().set_href(&login_response.redirect_to);
+                                    let _ = window.location().set_href(&redirect_to);
                                 }
                             }
                             Err(_) => {
