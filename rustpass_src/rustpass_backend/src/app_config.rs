@@ -22,6 +22,22 @@ pub struct AppConfig {
     pub jwt_expiry_seconds: u64,
     pub refresh_token_expiry_seconds: u64,
     pub frontend_url: String,
+
+    pub tls: TlsConfig,
+    // JWT signing (RS256)
+    pub jwt_kid: String,
+    pub rsa_private_key_path: String,
+    pub rsa_public_key_path: String,
+}
+
+impl AppConfig {
+    pub fn load_rsa_private_pem(&self) -> std::io::Result<String> {
+        std::fs::read_to_string(&self.rsa_private_key_path)
+    }
+
+    pub fn load_rsa_public_pem(&self) -> std::io::Result<String> {
+        std::fs::read_to_string(&self.rsa_public_key_path)
+    }
 }
 
 /// Database configuration values.
@@ -79,6 +95,12 @@ pub struct MailConfig {
     pub smtp_server: String,
     pub account: String,
     pub password: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TlsConfig {
+    pub cert_path: String,
+    pub key_path: String,
 }
 
 pub fn load_config() -> AppConfig {

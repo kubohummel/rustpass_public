@@ -1,4 +1,4 @@
-use crate::api::models::admin::Admin;
+use crate::api::models::admin::admin_response::AdminResponse;
 use crate::app_state::AppState;
 use crate::domain::errors::admin_error::AdminError;
 use crate::infrastructure::dtos::admin::UpdateAdminDto;
@@ -10,7 +10,7 @@ pub async fn update_admin(
     state: Arc<AppState>,
     admin_id: Uuid,
     data: UpdateAdminDto,
-) -> Result<Admin, AdminError> {
+) -> Result<AdminResponse, AdminError> {
     let db_conn = state.pool.get().await?;
 
     // Verify admin exists
@@ -29,5 +29,5 @@ pub async fn update_admin(
     )
     .await?;
 
-    Ok(Admin::from(updated_admin))
+    Ok(AdminResponse::from(updated_admin))
 }

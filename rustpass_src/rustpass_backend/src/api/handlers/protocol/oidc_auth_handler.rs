@@ -1,7 +1,7 @@
 use crate::api::models::protocol::oidc_auth_response::OidcAuthResponse;
 use crate::app_state::AppState;
 use crate::domain::errors::oidc_error::OidcError;
-use crate::domain::models::sso::auth_query::OidcAuthQuery;
+use crate::domain::models::oidc::auth_query::OidcAuthQuery;
 use crate::domain::services::auth::oidc::oidc_auth::oidc_auth;
 use axum::Json;
 use axum::extract::{Path, Query, State};

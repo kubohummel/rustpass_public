@@ -1,7 +1,6 @@
 pub mod authentication;
 pub mod authorization;
 pub mod cookie;
-pub mod exchange_auth_code;
 pub mod hash_password;
 pub mod jwt;
 pub mod login_user;
@@ -10,4 +9,6 @@ pub mod mfa;
 pub mod oidc;
 pub mod refresh_token;
 pub mod refresh_user;
+pub mod request_password_reset;
+pub mod reset_password;
 pub mod verify_user;
