@@ -1,5 +1,6 @@
 use uuid::Uuid;
 
+use crate::domain::models::admin::CreateAdmin;
 use crate::domain::{enums::roles::UserRole, models::admin::Admin};
 
 pub async fn get_admin_by_id(
@@ -52,9 +53,10 @@ pub async fn delete_admin(
 }
 
 pub async fn create_admin(
-    admin: &Admin,
+    admin: &CreateAdmin,
     client: &tokio_postgres::Client,
 ) -> Result<Admin, tokio_postgres::Error> {
+    let role_id = admin.role.clone() as i64;
     let row = client
         .query_one(
             "INSERT INTO \"admin\" (realm_id, email, first_name, last_name, role_id, password_hash) \
@@ -65,7 +67,7 @@ pub async fn create_admin(
                 &admin.email,
                 &admin.first_name,
                 &admin.last_name,
-                &(admin.role.clone() as i32),
+                &role_id,
                 &admin.password_hash,
             ],
         )

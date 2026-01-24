@@ -71,7 +71,10 @@ fn AppContent() -> Html {
             } else {
                 let is_public = matches!(
                     route,
-                    Route::Login | Route::Register { .. } | Route::MfaVerify { .. }
+                    Route::Login
+                        | Route::Register { .. }
+                        | Route::AdminRegister { .. }
+                        | Route::MfaVerify { .. }
                 );
                 if !is_public {
                     navigator.push(&Route::Login);
@@ -129,7 +132,10 @@ fn AppContent() -> Html {
     let active_realm_id = url_realm_id.unwrap_or(*current_realm_id);
     let is_public_route = matches!(
         current_route,
-        Route::Login | Route::Register { .. } | Route::MfaVerify { .. }
+        Route::Login
+            | Route::Register { .. }
+            | Route::AdminRegister { .. }
+            | Route::MfaVerify { .. }
     );
 
     // Show login pages without sidebar, authenticated pages with sidebar

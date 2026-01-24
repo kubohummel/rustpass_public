@@ -1,4 +1,5 @@
 pub mod add_service_to_client_session;
+pub mod admin_invites;
 pub mod constants;
 pub mod create_client_session;
 pub mod create_jwt_with_auth_code;
@@ -7,5 +8,5 @@ pub mod delete_client_session;
 pub mod get_client_session;
 pub mod get_jwt_with_auth_code;
 pub mod get_temp_session;
-pub mod invites;
 pub mod store_auth_data;
+pub mod user_invites;

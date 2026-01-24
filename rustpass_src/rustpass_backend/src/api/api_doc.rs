@@ -1,6 +1,7 @@
 use crate::api::handlers::{admin, auth, client, group, permission, realm, user};
 use crate::api::handlers::{origin_url, protocol, redirect_url};
-use crate::api::models::admin::Admin;
+use crate::api::models::admin::register_admin_request::RegisterAdminRequest;
+use crate::api::models::admin::register_admin_response::RegisterAdminResponse;
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
 use crate::api::models::client::Client;
@@ -16,7 +17,7 @@ use crate::api::models::user::user::UserResponse;
 use crate::domain::models::origin_url::origin_url::OriginUrl;
 use crate::domain::models::permission::permission::Permission;
 use crate::domain::models::redirect_url::redirect_url::RedirectUrl;
-use crate::infrastructure::dtos::admin::{CreateAdminDto, UpdateAdminDto};
+use crate::infrastructure::dtos::admin::UpdateAdminDto;
 use crate::infrastructure::dtos::client::{CreateClientDto, UpdateClientDto};
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 
@@ -68,7 +69,7 @@ use utoipa::{Modify, OpenApi};
         auth::login_handler::login_handler,
         auth::refresh_handler::refresh_handler,
         auth::identity_handler::identity_handler,
-        auth::get_invite_details_handler::get_invite_details_handler,
+        auth::register_admin_handler::register_admin_handler,
         protocol::token_exchange_handler::token_exchange_handler,
 
         admin::get_admin_by_id_handler::get_admin_by_id_handler,
@@ -88,9 +89,7 @@ use utoipa::{Modify, OpenApi};
         CreateClientDto,
         UpdateClientDto,
         Client,
-        CreateAdminDto,
         UpdateAdminDto,
-        Admin,
         CreateRedirectUrlRequest,
         RedirectUrl,
         CreateOriginUrlRequest,
@@ -99,6 +98,8 @@ use utoipa::{Modify, OpenApi};
         AuthResult,
         UserResponse,
         IdentityResponse,
+        RegisterAdminRequest,
+        RegisterAdminResponse,
         TokenExchangeRequest,
         TokenExchangeResponse,
     )),

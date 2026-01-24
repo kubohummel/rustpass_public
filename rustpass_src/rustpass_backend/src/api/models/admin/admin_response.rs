@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::domain::enums::roles::UserRole;
 
 #[derive(Debug, Serialize, ToSchema, Clone, Deserialize)]
-pub struct Admin {
+pub struct AdminResponse {
     pub id: Uuid,
     pub realm_id: Option<Uuid>,
     pub email: String,
@@ -21,7 +21,7 @@ pub struct Admin {
     pub created_at: NaiveDateTime,
 }
 
-impl From<crate::domain::models::admin::Admin> for Admin {
+impl From<crate::domain::models::admin::Admin> for AdminResponse {
     fn from(admin: crate::domain::models::admin::Admin) -> Self {
         Self {
             id: admin.id,

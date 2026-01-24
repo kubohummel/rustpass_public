@@ -3,7 +3,7 @@ use crate::api::models::user::invite_user_request::InviteUserRequest;
 use crate::app_state::AppState;
 use crate::domain::errors::user_error::UserError;
 use crate::domain::services::mail::send_invite_mail;
-use crate::infrastructure::redis::invites::set_invite_details::set_invite_details;
+use crate::infrastructure::redis::user_invites::set_invite_details::set_invite_details;
 use crate::infrastructure::repositories;
 use std::sync::Arc;
 use uuid::Uuid;

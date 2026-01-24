@@ -1,3 +1,4 @@
+mod admin_register;
 pub mod admins;
 pub mod clients;
 mod generator;
@@ -9,6 +10,7 @@ mod register;
 mod settings;
 pub mod users;
 
+pub use admin_register::AdminRegisterPage;
 pub use admins::AdminsPage;
 pub use clients::ClientsPage;
 pub use login::LoginPage;

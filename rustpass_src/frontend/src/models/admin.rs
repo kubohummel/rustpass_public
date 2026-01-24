@@ -11,6 +11,16 @@ pub struct Admin {
     pub role: AdminRole,
 }
 
+#[derive(Serialize)]
+pub struct InviteAdminDto {
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub invited_by: Uuid,
+    pub realm_id: Option<Uuid>,
+    pub role: AdminRole,
+}
+
 #[derive(Serialize, Deserialize, Clone, PartialEq)]
 pub struct UpdateAdminRequest {
     pub email: String,

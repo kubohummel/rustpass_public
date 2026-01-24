@@ -1,5 +1,5 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::admin::Admin;
+use crate::api::models::admin::admin_response::AdminResponse;
 use crate::app_state::AppState;
 use crate::domain::services;
 use axum::Json;
@@ -16,7 +16,7 @@ use uuid::Uuid;
         ("admin_id" = Uuid, Path, description = "Admin ID")
     ),
     responses(
-        (status = 200, body = Admin),
+        (status = 200, body = AdminResponse),
         (status = 404, description = "admin not found")
     ),
     tag = "admin"
@@ -25,7 +25,7 @@ use uuid::Uuid;
 pub async fn get_admin_by_id_handler(
     State(state): State<Arc<AppState>>,
     Path((_realm_id, admin_id)): Path<(Uuid, Uuid)>,
-) -> Result<Json<Admin>, ApiError> {
+) -> Result<Json<AdminResponse>, ApiError> {
     let admin = services::admin::get_admin_by_id::get_admin_by_id(state, admin_id)
         .await?
         .ok_or_else(|| {
@@ -34,5 +34,5 @@ pub async fn get_admin_by_id_handler(
             )
         })?;
 
-    Ok(Json(Admin::from(admin)))
+    Ok(Json(AdminResponse::from(admin)))
 }

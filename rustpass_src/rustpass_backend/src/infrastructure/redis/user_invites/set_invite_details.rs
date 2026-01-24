@@ -16,7 +16,7 @@ pub async fn set_invite_details(
 
     let key = format!(
         "{}{}",
-        constants::INVITE_DETAILS_PREFIX,
+        constants::USER_INVITE_DETAILS_PREFIX,
         invite_details.token
     );
 

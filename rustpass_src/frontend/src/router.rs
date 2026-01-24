@@ -36,6 +36,9 @@ pub enum Route {
     #[at("/register/:token")]
     Register { token: String },
 
+    #[at("/admin/register/:token")]
+    AdminRegister { token: String },
+
     #[not_found]
     #[at("/404")]
     NotFound,
@@ -78,6 +81,9 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         }
         Route::Register { token } => {
             html! { <pages::RegisterPage token={token} realm_id={realm_id}  /> }
+        }
+        Route::AdminRegister { token } => {
+            html! { <pages::AdminRegisterPage token={token} /> }
         }
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }
