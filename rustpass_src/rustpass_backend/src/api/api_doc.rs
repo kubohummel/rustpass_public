@@ -1,6 +1,6 @@
-use crate::api::handlers::{
-    auth, client, group, origin_url, permission, protocol, realm, redirect_url, user,
-};
+use crate::api::handlers::{admin, auth, client, group, permission, realm, user};
+use crate::api::handlers::{origin_url, protocol, redirect_url};
+use crate::api::models::admin::Admin;
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
 use crate::api::models::client::Client;
@@ -16,6 +16,7 @@ use crate::api::models::user::user::UserResponse;
 use crate::domain::models::origin_url::origin_url::OriginUrl;
 use crate::domain::models::permission::permission::Permission;
 use crate::domain::models::redirect_url::redirect_url::RedirectUrl;
+use crate::infrastructure::dtos::admin::{CreateAdminDto, UpdateAdminDto};
 use crate::infrastructure::dtos::client::{CreateClientDto, UpdateClientDto};
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 
@@ -69,6 +70,11 @@ use utoipa::{Modify, OpenApi};
         auth::get_invite_details_handler::get_invite_details_handler,
         protocol::token_exchange_handler::token_exchange_handler,
 
+        admin::get_admin_by_id_handler::get_admin_by_id_handler,
+        admin::get_admins_by_realm_handler::get_admins_by_realm_handler,
+        admin::update_admin_handler::update_admin_handler,
+        admin::delete_admin_handler::delete_admin_handler,
+
         crate::api::routes::hello_handler),
     components(schemas(
         CreateRealmDto,
@@ -81,6 +87,9 @@ use utoipa::{Modify, OpenApi};
         CreateClientDto,
         UpdateClientDto,
         Client,
+        CreateAdminDto,
+        UpdateAdminDto,
+        Admin,
         CreateRedirectUrlRequest,
         RedirectUrl,
         CreateOriginUrlRequest,
@@ -99,6 +108,7 @@ use utoipa::{Modify, OpenApi};
         (name = "group", description = "group controller"),
         (name = "permission", description = "permission controller"),
         (name = "client", description = "client controller"),
+        (name = "admin", description = "admin controller"),
         (name = "redirect_url", description = "redirect URL controller"),
         (name = "origin_url", description = "origin URL controller"),
     ),

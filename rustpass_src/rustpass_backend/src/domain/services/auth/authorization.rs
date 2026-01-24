@@ -29,19 +29,6 @@ pub async fn authorize_user(
         return Ok(next.run(request).await);
     }
 
-    // only allowed to GET and PUT their own user data
-    if role == UserRole::User {
-        match request.method() {
-            &Method::GET | &Method::PUT => {
-                if is_accessing_own_user_data(path, user_realm, auth_user.id) {
-                    return Ok(next.run(request).await);
-                }
-            }
-            _ => {}
-        }
-        return Err(ApiError::Forbidden);
-    }
-
     Err(ApiError::Forbidden)
 }
 

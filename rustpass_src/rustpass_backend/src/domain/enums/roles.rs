@@ -6,5 +6,4 @@ use utoipa::ToSchema;
 pub enum UserRole {
     SystemAdmin = 1,
     Admin = 2,
-    User = 3,
 }

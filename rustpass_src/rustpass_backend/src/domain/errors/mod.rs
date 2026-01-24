@@ -1,3 +1,4 @@
+pub mod admin_error;
 pub mod auth_error;
 pub mod client_error;
 pub mod group_error;

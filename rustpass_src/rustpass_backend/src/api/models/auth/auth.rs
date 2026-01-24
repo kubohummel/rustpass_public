@@ -5,7 +5,7 @@ use utoipa::ToSchema;
 #[derive(serde::Deserialize, Serialize, Debug, Clone, ToSchema)]
 pub struct LoginRequest {
     #[schema(example = "johndoe")]
-    pub username: String,
+    pub email: String,
 
     #[schema(example = "strongpassword123")]
     pub password: String,
