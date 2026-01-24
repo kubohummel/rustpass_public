@@ -94,9 +94,7 @@ fn AppContent() -> Html {
             // Allow access to Login, Register, MFA verify pages without full app context
             let is_public_route = matches!(
                 route,
-                Route::Login
-                    | Route::Register { .. }
-                    | Route::MfaVerify { .. }
+                Route::Login | Route::Register { .. } | Route::MfaVerify { .. }
             );
 
             if !authenticated && !is_public_route {
@@ -129,7 +127,10 @@ fn AppContent() -> Html {
     use_effect_with((*is_auth, *refresh_trigger), {
         let realms = realms.clone();
         let is_superuser = is_superuser.clone();
+        let initial_realm_id = initial_realm_id.clone();
         let r_id = *initial_realm_id;
+        let navigator = navigator.clone();
+        
         move |(is_auth, _)| {
             if *is_auth {
                 wasm_bindgen_futures::spawn_local(async move {
@@ -142,6 +143,11 @@ fn AppContent() -> Html {
                     if let Ok(response) = api_get(&path).await {
                         if *is_superuser {
                             if let Ok(data) = response.json::<Vec<Realm>>().await {
+                                // For system admins, set the first realm as initial if they don't have one
+                                if !data.is_empty()  {
+                                    initial_realm_id.set(data[0].id);
+                                    navigator.push(&Route::Users { realm_id: data[0].id });
+                                }
                                 realms.set(data.clone());
                             }
                         } else if let Ok(single_realm) = response.json::<Realm>().await {
@@ -154,48 +160,60 @@ fn AppContent() -> Html {
         }
     });
 
+    let is_public_route = matches!(
+        current_route,
+        Route::Login | Route::Register { .. } | Route::MfaVerify { .. }
+    );
 
-    // Show full app with sidebar when authenticated
-    html! {
-        <div class="flex h-screen bg-gray-950 text-gray-100 font-sans">
-            if *is_realm_modal_open {
-                <RealmManagementModal
-                    realms={(*realms).clone()}
-                    current_realm_id={url_realm_id}
-                    on_close={
-                        let s = is_realm_modal_open.clone();
-                        Callback::from(move |_| s.set(false))
-                    }
-                    on_refresh={
-                        let rt = refresh_trigger.clone();
-                        Callback::from(move |_| rt.set(*rt + 1))
-                    }
-                    on_select={on_realm_select}
-                />
-            }
-
-            <Sidebar
-                current_realm={current_realm_obj.clone()}
-                current_user_id={*admin_id}
-                is_superuser={*is_superuser}
-                on_open_settings={
-                    let s = is_realm_modal_open.clone();
-                    Callback::from(move |_| s.set(true))
+    // Show login pages without sidebar, authenticated pages with sidebar
+    if is_public_route {
+        html! {
+            <div class="h-screen bg-gray-950 text-gray-100 font-sans">
+                <Switch<Route> render={move |route| router::switch(route, a_id, active_realm_id)} />
+            </div>
+        }
+    } else {
+        html! {
+            <div class="flex h-screen bg-gray-950 text-gray-100 font-sans">
+                if *is_realm_modal_open {
+                    <RealmManagementModal
+                        realms={(*realms).clone()}
+                        current_realm_id={url_realm_id}
+                        on_close={
+                            let s = is_realm_modal_open.clone();
+                            Callback::from(move |_| s.set(false))
+                        }
+                        on_refresh={
+                            let rt = refresh_trigger.clone();
+                            Callback::from(move |_| rt.set(*rt + 1))
+                        }
+                        on_select={on_realm_select}
+                    />
                 }
-            />
 
-            <main class="flex-1 overflow-y-auto bg-black">
-                <div class="p-8 max-w-7xl mx-auto">
-                    if *admin_id != Uuid::nil() {
-                        <Switch<Route> render={move |route| router::switch(route, a_id, active_realm_id)} />
-                    } else {
-                        <div class="flex flex-col items-center justify-center p-12">
-                            <div class="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
-                            <div class="text-gray-500">{"Authenticating session..."}</div>
-                        </div>
+                <Sidebar
+                    current_realm={current_realm_obj.clone()}
+                    current_user_id={*admin_id}
+                    is_superuser={*is_superuser}
+                    on_open_settings={
+                        let s = is_realm_modal_open.clone();
+                        Callback::from(move |_| s.set(true))
                     }
-                </div>
-            </main>
-        </div>
+                />
+
+                <main class="flex-1 overflow-y-auto bg-black">
+                    <div class="p-8 max-w-7xl mx-auto">
+                        if *admin_id != Uuid::nil() {
+                            <Switch<Route> render={move |route| router::switch(route, a_id, active_realm_id)} />
+                        } else {
+                            <div class="flex flex-col items-center justify-center p-12">
+                                <div class="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"></div>
+                                <div class="text-gray-500">{"Authenticating session..."}</div>
+                            </div>
+                        }
+                    </div>
+                </main>
+            </div>
+        }
     }
 }

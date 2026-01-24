@@ -32,7 +32,6 @@ pub async fn get_admin_by_email(
         )
         .await?;
 
-
     match row {
         Some(row) => Ok(Some(try_from_row(&row)?)),
         None => Ok(None),
@@ -102,7 +101,7 @@ pub async fn get_admins_by_realm(
     let rows = client
         .query(
             "SELECT id, role_id, email, first_name, last_name, created_at, realm_id, password_hash \
-             FROM \"admin\" WHERE realm_id = $1 AND delete_flag = false \
+             FROM \"admin\" WHERE (realm_id = $1 OR realm_id IS NULL) AND delete_flag = false \
              ORDER BY created_at DESC",
             &[&realm_id],
         )
