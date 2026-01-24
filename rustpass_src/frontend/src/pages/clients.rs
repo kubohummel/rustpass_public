@@ -5,6 +5,7 @@ use crate::models::client::Client;
 use crate::utils::api::{api_delete, api_get};
 use uuid::Uuid;
 use yew::prelude::*;
+use crate::components::modal::ModalSize;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct ClientsPageProps {
@@ -197,7 +198,7 @@ pub fn ClientsPage(props: &ClientsPageProps) -> Html {
             }
 
             if let Some(client) = &*client_to_view {
-                <Modal title="Client Details" on_close={on_close_modal.clone()}>
+                <Modal title="Client Details" size={ModalSize::Large} on_close={on_close_modal.clone()}>
                     <ClientDetailsModal
                         realm_id={current_realm_id}
                         client_id={client.id}

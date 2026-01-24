@@ -108,7 +108,7 @@ pub fn OriginUrlForm(props: &OriginUrlFormProps) -> Html {
             <div class="flex gap-3 pt-4">
                 <button
                     type="submit"
-                    class="flex-1 bg-green-600 hover:bg-green-500 text-white py-3 rounded-xl font-bold transition-all shadow-lg shadow-green-900/20 active:scale-95 disabled:opacity-50"
+                    class="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-900/20 active:scale-95 disabled:opacity-50"
                     disabled={*loading}
                 >
                     { if *loading { "Adding..." } else { "Add Origin URL" } }

@@ -40,7 +40,6 @@ pub fn RedirectUrlsTab(props: &RedirectUrlsTabProps) -> Html {
                                 html! {
                                     <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4 hover:bg-gray-900/50 transition-colors group">
                                         <div class="flex items-start gap-3">
-                                            <span class="text-blue-500 font-bold text-xs mt-0.5 flex-shrink-0">{"↪"}</span>
                                             <code class="text-sm font-mono text-gray-300 flex-1 break-all">{&url.url}</code>
                                             <button
                                                 onclick={let cb = props.on_delete_request.clone(); move |_| cb.emit(url_id)}

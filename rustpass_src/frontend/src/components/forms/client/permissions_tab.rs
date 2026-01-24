@@ -19,7 +19,7 @@ pub fn PermissionsTab(props: &PermissionsTabProps) -> Html {
                 </p>
                 <button
                     onclick={let cb = props.on_add.clone(); move |_| cb.emit(())}
-                    class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg font-bold text-xs transition-all shadow-lg shadow-purple-900/20 active:scale-95 whitespace-nowrap ml-4"
+                    class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-bold text-xs transition-all shadow-lg shadow-blue-900/20 active:scale-95 whitespace-nowrap ml-4"
                 >
                     {"+ Add Permission"}
                 </button>
@@ -40,7 +40,6 @@ pub fn PermissionsTab(props: &PermissionsTabProps) -> Html {
                                 html! {
                                     <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4 hover:bg-gray-900/50 transition-colors group">
                                         <div class="flex items-start gap-3">
-                                            <span class="text-purple-500 font-bold text-xs mt-0.5 flex-shrink-0">{"🔐"}</span>
                                             <div class="flex-1">
                                                 <div class="flex items-start justify-between gap-3">
                                                     <div class="flex-1">

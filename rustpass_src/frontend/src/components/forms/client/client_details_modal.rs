@@ -231,52 +231,29 @@ pub fn ClientDetailsModal(props: &ClientDetailsModalProps) -> Html {
     };
 
     let tab_class = |tab: DetailTab| {
+        let base = "px-8 py-4 font-black text-[11px] tracking-[0.2em] border-b-2 transition-all duration-300 uppercase";
         if *active_tab == tab {
-            "px-6 py-3 font-bold text-sm border-b-2 border-blue-500 text-blue-400 transition-all"
+            format!("{} border-blue-500 text-blue-400 bg-blue-500/5", base)
         } else {
-            "px-6 py-3 font-bold text-sm border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-all cursor-pointer"
+            format!("{} border-transparent text-gray-500 hover:text-gray-300 hover:bg-gray-800/30 cursor-pointer", base)
         }
     };
 
     html! {
-        <div class="w-full max-w-[1400px]">
-            // Tabs navigation
-            <div class="flex border-b border-gray-800 mb-6">
-                <button
-                    onclick={let s = active_tab.clone(); move |_| s.set(DetailTab::Info)}
-                    class={tab_class(DetailTab::Info)}
-                >
-                    {"CLIENT INFO"}
-                </button>
-                <button
-                    onclick={let s = active_tab.clone(); move |_| s.set(DetailTab::RedirectUrls)}
-                    class={tab_class(DetailTab::RedirectUrls)}
-                >
-                    {"REDIRECT URLs"}
-                </button>
-                <button
-                    onclick={let s = active_tab.clone(); move |_| s.set(DetailTab::OriginUrls)}
-                    class={tab_class(DetailTab::OriginUrls)}
-                >
-                    {"ORIGIN URLs"}
-                </button>
-                <button
-                    onclick={let s = active_tab.clone(); move |_| s.set(DetailTab::Permissions)}
-                    class={tab_class(DetailTab::Permissions)}
-                >
-                    {"PERMISSIONS"}
-                </button>
+       <div class="flex flex-col space-y-8">
+            // Navigation
+            <div class="flex border-b border-gray-800 bg-gray-900/20 rounded-t-xl overflow-hidden">
+                <button onclick={let s = active_tab.clone(); move |_| s.set(DetailTab::Info)} class={tab_class(DetailTab::Info)}>{"General"}</button>
+                <button onclick={let s = active_tab.clone(); move |_| s.set(DetailTab::RedirectUrls)} class={tab_class(DetailTab::RedirectUrls)}>{"Redirects"}</button>
+                <button onclick={let s = active_tab.clone(); move |_| s.set(DetailTab::OriginUrls)} class={tab_class(DetailTab::OriginUrls)}>{"Origins"}</button>
+                <button onclick={let s = active_tab.clone(); move |_| s.set(DetailTab::Permissions)} class={tab_class(DetailTab::Permissions)}>{"Permissions"}</button>
             </div>
 
-            // Tab content
-            <div class="min-h-[400px] max-h-[600px] overflow-y-auto">
+            // Content Area
+            <div class="min-h-[400px]">
                 {
                     if *loading {
-                        html! {
-                            <div class="flex items-center justify-center h-[400px]">
-                                <p class="text-gray-500">{"Loading client details..."}</p>
-                            </div>
-                        }
+                        html! { <div class="flex items-center justify-center h-[400px] animate-pulse text-gray-600 font-mono">{"// SYNCING_DATA..."}</div> }
                     } else {
                         match *active_tab {
                             DetailTab::Info => html! { <InfoTab client={client_details.as_ref().cloned()} /> },
