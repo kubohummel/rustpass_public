@@ -1,4 +1,5 @@
-use crate::api::handlers::{auth, client, group, permission, realm, user};
+use crate::api::handlers::{admin, auth, client, group, permission, realm, user};
+use crate::api::models::admin::Admin;
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
 use crate::api::models::auth::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
@@ -10,6 +11,7 @@ use crate::api::models::permission::update_permission_request::UpdatePermissionR
 use crate::api::models::realm::realm::Realm;
 use crate::api::models::user::user::UserResponse;
 use crate::domain::models::permission::permission::Permission;
+use crate::infrastructure::dtos::admin::{CreateAdminDto, UpdateAdminDto};
 use crate::infrastructure::dtos::client::{CreateClientDto, UpdateClientDto};
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 
@@ -56,6 +58,11 @@ use utoipa::{Modify, OpenApi};
         auth::get_invite_details_handler::get_invite_details_handler,
         auth::token_exchange_handler::token_exchange_handler,
 
+        admin::get_admin_by_id_handler::get_admin_by_id_handler,
+        admin::get_admins_by_realm_handler::get_admins_by_realm_handler,
+        admin::update_admin_handler::update_admin_handler,
+        admin::delete_admin_handler::delete_admin_handler,
+
         crate::api::routes::hello_handler),
     components(schemas(
         CreateRealmDto,
@@ -68,6 +75,9 @@ use utoipa::{Modify, OpenApi};
         CreateClientDto,
         UpdateClientDto,
         Client,
+        CreateAdminDto,
+        UpdateAdminDto,
+        Admin,
         LoginRequest,
         AuthResult,
         UserResponse,
@@ -82,6 +92,7 @@ use utoipa::{Modify, OpenApi};
         (name = "group", description = "group controller"),
         (name = "permission", description = "permission controller"),
         (name = "client", description = "client controller"),
+        (name = "admin", description = "admin controller"),
     ),
     modifiers(&SecurityAddon)
 )]

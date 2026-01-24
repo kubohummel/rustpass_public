@@ -71,7 +71,7 @@ pub enum ApiError {
     #[error("Conflict: {0}")]
     #[schema(value_type = String)]
     ConflictError(String),
-    
+
     #[schema(value_type = String)]
     #[error("Admin error: {0}")]
     AdminError(#[from] AdminError),

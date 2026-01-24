@@ -14,5 +14,9 @@ pub async fn delete_admin(
     if existing_admin.is_none() {
         return Err(crate::domain::errors::admin_error::AdminError::AdminNotFound(admin_id));
     }
+
+    // Actually delete the admin, obviously
+    crate::infrastructure::repositories::admin::delete_admin(admin_id, &db_conn).await?;
+
     Ok(())
 }
