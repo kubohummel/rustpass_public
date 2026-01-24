@@ -104,5 +104,5 @@ create table if not exists "user_permission"
     primary key (user_id, permission_id),
 
     created_at    timestamp not null default current_timestamp,
-    created_by    uuid      not null references "user" (id) on delete cascade
+    created_by    uuid      not null references "admin" (id) on delete cascade
 );
