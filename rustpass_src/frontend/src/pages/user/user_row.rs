@@ -14,24 +14,22 @@ pub struct UserRowProps {
 }
 
 #[component]
-fn UserRow(props: &UserRowProps) -> Html {
+pub fn UserRow(props: &UserRowProps) -> Html {
     let on_view = {
         let props = props.clone();
         Callback::from(move |_: MouseEvent| props.on_view.emit(props.clone()))
     };
-
     let on_edit = {
         let props = props.clone();
         Callback::from(move |_: MouseEvent| props.on_edit.emit(props.clone()))
     };
-
     let on_delete = {
         let props = props.clone();
         Callback::from(move |_: MouseEvent| props.on_delete.emit(props.clone()))
     };
 
     html! {
-        <tr class="border-b border-gray-800/50 hover:bg-blue-500/[0.03] transition-colors group cursor-pointer" onclick={on_view.clone()}>
+        <tr class="border-b border-gray-800/50 hover:bg-blue-500/[0.03] transition-colors group cursor-pointer" onclick={on_view}>
             <td class="px-6 py-4">
                 <div class="flex items-center gap-2">
                     <span class="text-blue-500 font-bold">{"@"}</span>
