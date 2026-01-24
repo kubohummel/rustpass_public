@@ -30,6 +30,7 @@ use crate::api::handlers::permission::get_permissions_by_realm_handler::get_perm
 use crate::api::handlers::permission::get_user_permissions_handler::get_user_permissions_handler;
 use crate::api::handlers::permission::remove_user_permission_handler::remove_user_permission_handler;
 use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
+use crate::api::handlers::protocol::oidc_auth_handler::oidc_auth_handler;
 use crate::api::handlers::protocol::token_exchange_handler::token_exchange_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
@@ -54,7 +55,6 @@ use axum::{Router, middleware, routing::get};
 use std::sync::Arc;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
-use crate::api::handlers::protocol::oidc_auth_handler::oidc_auth_handler;
 
 pub fn create_router(app_state: Arc<AppState>) -> Router {
     // clone the state for the middleware because with_state will move the original

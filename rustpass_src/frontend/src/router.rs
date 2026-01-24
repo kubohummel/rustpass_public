@@ -1,4 +1,5 @@
 use crate::pages;
+use crate::utils::api::{get_claims_from_token, get_token};
 use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
@@ -16,7 +17,7 @@ pub enum Route {
         mfa_session_token: String,
         masked_email: String,
     },
-    
+
     #[at("/:realm_id/settings/:user_id")]
     Settings { realm_id: Uuid, user_id: Uuid },
 
@@ -43,8 +44,13 @@ pub enum Route {
 }
 
 pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
+    let token = get_token();
+
     match route {
         Route::Start => {
+            if let Some(claims) = get_claims_from_token(&token) {
+                return html! { <Redirect<Route> to={Route::Clients { realm_id: claims.realm_id }} /> };
+            }
             html! { <Redirect<Route> to={Route::Login} /> }
         }
         Route::Login => html! { <pages::LoginPage /> },

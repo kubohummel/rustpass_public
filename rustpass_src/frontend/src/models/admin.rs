@@ -28,7 +28,6 @@ pub struct UpdateCredentialsRequest {
     pub last_name: String,
 }
 
-
 #[derive(PartialEq, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AdminRole {

@@ -130,7 +130,7 @@ fn AppContent() -> Html {
         let initial_realm_id = initial_realm_id.clone();
         let r_id = *initial_realm_id;
         let navigator = navigator.clone();
-        
+
         move |(is_auth, _)| {
             if *is_auth {
                 wasm_bindgen_futures::spawn_local(async move {
@@ -144,9 +144,11 @@ fn AppContent() -> Html {
                         if *is_superuser {
                             if let Ok(data) = response.json::<Vec<Realm>>().await {
                                 // For system admins, set the first realm as initial if they don't have one
-                                if !data.is_empty()  {
+                                if !data.is_empty() {
                                     initial_realm_id.set(data[0].id);
-                                    navigator.push(&Route::Users { realm_id: data[0].id });
+                                    navigator.push(&Route::Users {
+                                        realm_id: data[0].id,
+                                    });
                                 }
                                 realms.set(data.clone());
                             }
