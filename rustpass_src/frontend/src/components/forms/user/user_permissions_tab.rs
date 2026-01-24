@@ -1,6 +1,5 @@
 use crate::models::permission_with_assignment::PermissionWithAssignment;
 use crate::pages::user::hooks::{group_permissions, use_permission_actions};
-use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
 

@@ -3,6 +3,7 @@ use crate::models::client::{Client, CreateClientDto, Url, UrlType};
 use crate::models::permission::Permission;
 use crate::pages::client::client_row::ClientRowProps;
 use crate::services::client_service;
+use crate::services::client_service::CreatePermissionDto;
 use uuid::Uuid;
 use yew::prelude::*;
 
@@ -209,11 +210,19 @@ pub fn use_client_details_logic(realm_id: Uuid, client_id: Uuid) -> ClientDetail
     };
 
     let on_delete_url = {
+        let active_modal = active_modal.clone();
         let refresh = refresh.clone();
+        let realm_id = realm_id;
+        let client_id = client_id;
+
         Callback::from(move |(url_id, url_type): (Uuid, UrlType)| {
+            let active_modal = active_modal.clone();
             let refresh = refresh.clone();
+
             wasm_bindgen_futures::spawn_local(async move {
                 if client_service::delete_client_url(realm_id, client_id, url_id, url_type).await {
+                    active_modal.set(ClientDetailModal::None);
+
                     refresh.emit(());
                 }
             });
@@ -221,11 +230,17 @@ pub fn use_client_details_logic(realm_id: Uuid, client_id: Uuid) -> ClientDetail
     };
 
     let on_delete_perm = {
+        let active_modal = active_modal.clone();
+
         let refresh = refresh.clone();
         Callback::from(move |perm_id: Uuid| {
+            let active_modal = active_modal.clone();
+
             let refresh = refresh.clone();
             wasm_bindgen_futures::spawn_local(async move {
                 if client_service::delete_permission(realm_id, perm_id).await {
+                    active_modal.set(ClientDetailModal::None);
+
                     refresh.emit(());
                 }
             });
@@ -251,5 +266,134 @@ pub fn use_client_details_logic(realm_id: Uuid, client_id: Uuid) -> ClientDetail
         refresh,
         on_delete_url,
         on_delete_perm,
+    }
+}
+
+pub struct PermissionFormState {
+    pub name: UseStateHandle<String>,
+    pub description: UseStateHandle<String>,
+    pub error: UseStateHandle<Option<String>>,
+    pub loading: bool,
+    pub on_submit: Callback<SubmitEvent>,
+}
+
+#[hook]
+pub fn use_permission_form_logic(
+    realm_id: Uuid,
+    client_id: Uuid,
+    on_success: Callback<()>,
+) -> PermissionFormState {
+    let name = use_state(String::new);
+    let description = use_state(String::new);
+    let error = use_state(|| None::<String>);
+    let loading = use_state(|| false);
+
+    let on_submit = {
+        let (name, desc, error, loading) = (
+            name.clone(),
+            description.clone(),
+            error.clone(),
+            loading.clone(),
+        );
+        let on_success = on_success.clone();
+
+        Callback::from(move |e: SubmitEvent| {
+            e.prevent_default();
+
+            if name.len() < 3 {
+                error.set(Some("Permission name is too short".into()));
+                return;
+            }
+
+            let (name, desc, error, loading, on_success) = (
+                (*name).clone(),
+                (*desc).clone(),
+                error.clone(),
+                loading.clone(),
+                on_success.clone(),
+            );
+
+            loading.set(true);
+            error.set(None);
+
+            wasm_bindgen_futures::spawn_local(async move {
+                let dto = CreatePermissionDto {
+                    name,
+                    description: desc,
+                };
+                if client_service::create_permission(realm_id, client_id, dto).await {
+                    on_success.emit(());
+                } else {
+                    error.set(Some("Failed to create permission".into()));
+                }
+                loading.set(false);
+            });
+        })
+    };
+
+    PermissionFormState {
+        name,
+        description,
+        error,
+        loading: *loading,
+        on_submit,
+    }
+}
+
+pub struct UrlFormState {
+    pub url: UseStateHandle<String>,
+    pub error: UseStateHandle<Option<String>>,
+    pub loading: bool,
+    pub on_submit: Callback<SubmitEvent>,
+}
+
+#[hook]
+pub fn use_url_form_logic(
+    realm_id: Uuid,
+    client_id: Uuid,
+    url_type: UrlType,
+    on_success: Callback<()>,
+) -> UrlFormState {
+    let url = use_state(String::new);
+    let error = use_state(|| None::<String>);
+    let loading = use_state(|| false);
+
+    let on_submit = {
+        let (url_handle, error, loading) = (url.clone(), error.clone(), loading.clone());
+        let on_success = on_success.clone();
+
+        Callback::from(move |e: SubmitEvent| {
+            e.prevent_default();
+            let val = (*url_handle).clone();
+
+            if val.len() < 3 {
+                error.set(Some("URL is too short".into()));
+                return;
+            }
+            if !val.starts_with("http://") && !val.starts_with("https://") {
+                error.set(Some("URL must start with http:// or https://".into()));
+                return;
+            }
+
+            loading.set(true);
+            error.set(None);
+
+            let (error, loading, on_success) = (error.clone(), loading.clone(), on_success.clone());
+            wasm_bindgen_futures::spawn_local(async move {
+                if client_service::add_client_url(realm_id, client_id, url_type, val).await {
+                    on_success.emit(());
+                } else {
+                    error.set(Some(format!("Failed to add {}", url_type.label())));
+                }
+                loading.set(false);
+            });
+        })
+    };
+
+    UrlFormState {
+        url,
+        error,
+        loading: *loading,
+        on_submit,
     }
 }

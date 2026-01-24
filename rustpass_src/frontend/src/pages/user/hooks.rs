@@ -175,7 +175,7 @@ pub struct PermissionGroup<'a> {
     pub perms: Vec<&'a PermissionWithAssignment>,
 }
 
-pub fn group_permissions(permissions: &[PermissionWithAssignment]) -> Vec<PermissionGroup> {
+pub fn group_permissions(permissions: &[PermissionWithAssignment]) -> Vec<PermissionGroup<'_>> {
     let mut groups: std::collections::HashMap<String, Vec<&PermissionWithAssignment>> =
         std::collections::HashMap::new();
     for perm in permissions {

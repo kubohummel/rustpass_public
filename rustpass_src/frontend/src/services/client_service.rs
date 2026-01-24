@@ -1,4 +1,4 @@
-use crate::models::client::{Client, CreateClientDto, Url, UrlType};
+use crate::models::client::{Client, CreateClientDto, CreateUrlRequest, Url, UrlType};
 use crate::models::permission::Permission;
 use crate::utils::api::{api_delete, api_get, api_post, api_put};
 use uuid::Uuid;
@@ -91,4 +91,33 @@ pub async fn delete_client_url(
 pub async fn delete_permission(realm_id: Uuid, permission_id: Uuid) -> bool {
     let path = format!("/realm/{}/permission/{}", realm_id, permission_id);
     api_delete(&path).await.is_ok()
+}
+
+#[derive(serde::Serialize)]
+pub struct CreatePermissionDto {
+    pub name: String,
+    pub description: String,
+}
+
+pub async fn create_permission(realm_id: Uuid, client_id: Uuid, dto: CreatePermissionDto) -> bool {
+    let path = format!("/realm/{}/permission/client/{}", realm_id, client_id);
+
+    api_post(&path, &dto).await.map(|r| r.ok()).unwrap_or(false)
+}
+
+pub async fn add_client_url(
+    realm_id: Uuid,
+    client_id: Uuid,
+    url_type: UrlType,
+    url: String,
+) -> bool {
+    let path = format!(
+        "/realm/{}/client/{}/{}/create",
+        realm_id,
+        client_id,
+        url_type.endpoint_segment()
+    );
+    let dto = CreateUrlRequest { url };
+
+    api_post(&path, &dto).await.map(|r| r.ok()).unwrap_or(false)
 }
