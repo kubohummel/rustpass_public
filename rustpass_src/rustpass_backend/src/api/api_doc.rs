@@ -3,13 +3,13 @@ use crate::api::handlers::{
 };
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
-use crate::api::models::protocol::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::api::models::client::Client;
 use crate::api::models::group::create_group_request::CreateGroupRequest;
 use crate::api::models::group::group_response::GroupResponse;
 use crate::api::models::origin_url::create_origin_url_request::CreateOriginUrlRequest;
 use crate::api::models::permission::create_permission_request::CreatePermissionRequest;
 use crate::api::models::permission::update_permission_request::UpdatePermissionRequest;
+use crate::api::models::protocol::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::api::models::realm::realm::Realm;
 use crate::api::models::redirect_url::create_redirect_url_request::CreateRedirectUrlRequest;
 use crate::api::models::user::user::UserResponse;
@@ -52,7 +52,6 @@ use utoipa::{Modify, OpenApi};
         client::create_client_handler::create_client_handler,
         client::get_client_by_id_handler::get_client_by_id_handler,
         client::get_clients_by_realm_handler::get_clients_by_realm_handler,
-        client::get_all_clients_handler::get_all_clients_handler,
         client::update_client_handler::update_client_handler,
         client::delete_client_handler::delete_client_handler,
 
