@@ -27,7 +27,7 @@ pub enum Route {
 
     #[at("/:realm_id/users")]
     Users { realm_id: Uuid },
-    
+
     #[at("/:realm_id/clients")]
     Clients { realm_id: Uuid },
 

@@ -1,8 +1,8 @@
+use crate::models::client::CreateClientDto;
 use crate::utils::api::{api_post, api_put};
 use uuid::Uuid;
 use web_sys::HtmlInputElement;
 use yew::prelude::*;
-use crate::models::client::CreateClientDto;
 
 #[derive(Properties, PartialEq)]
 pub struct ClientFormProps {

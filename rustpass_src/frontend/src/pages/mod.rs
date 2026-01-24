@@ -1,4 +1,5 @@
 mod change_credentials;
+pub mod clients;
 mod generator;
 pub mod groups;
 mod login;
@@ -8,7 +9,6 @@ pub mod permissions;
 mod register;
 mod settings;
 pub mod users;
-pub mod clients;
 
 pub use change_credentials::ChangeCredentialsPage;
 pub use clients::ClientsPage;

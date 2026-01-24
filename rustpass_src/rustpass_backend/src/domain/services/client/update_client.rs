@@ -23,7 +23,7 @@ pub async fn update_client(
     let client_from_cache = state.client_cache.remove(&client_id);
 
     match client_from_cache {
-        Some((uuid, cached_client)) => {
+        Some((_, cached_client)) => {
             let mut cached_client = cached_client;
             cached_client.update_from_api_model(&client);
             state.client_cache.insert(client_id, cached_client);
