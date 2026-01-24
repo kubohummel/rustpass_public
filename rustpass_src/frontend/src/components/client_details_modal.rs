@@ -1,31 +1,11 @@
-use crate::components::{Modal, OriginUrlForm, RedirectUrlForm};
+use crate::components::info_tab::InfoTab;
+use crate::components::{
+    DeleteConfirm, Modal, OriginUrlForm, OriginUrlsTab, RedirectUrlForm, RedirectUrlsTab,
+};
+use crate::models::client::{Client, OriginUrl, RedirectUrl};
 use crate::utils::api::{api_delete, api_get};
-use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
-
-#[derive(Clone, PartialEq, Serialize, Deserialize, Debug)]
-struct RedirectUrl {
-    id: Uuid,
-    client_id: Uuid,
-    url: String,
-}
-
-#[derive(Clone, PartialEq, Serialize, Deserialize, Debug)]
-struct OriginUrl {
-    id: Uuid,
-    client_id: Uuid,
-    url: String,
-}
-
-#[derive(Clone, PartialEq, Serialize, Deserialize, Debug)]
-struct ClientDetails {
-    id: Uuid,
-    realm_id: Uuid,
-    created_at: String,
-    name: String,
-    description: String,
-}
 
 #[derive(Properties, PartialEq)]
 pub struct ClientDetailsModalProps {
@@ -45,7 +25,7 @@ enum DetailTab {
 #[component]
 pub fn ClientDetailsModal(props: &ClientDetailsModalProps) -> Html {
     let active_tab = use_state(|| DetailTab::Info);
-    let client_details = use_state(|| None::<ClientDetails>);
+    let client_details = use_state(|| None::<Client>);
     let redirect_urls = use_state(Vec::<RedirectUrl>::new);
     let origin_urls = use_state(Vec::<OriginUrl>::new);
     let loading = use_state(|| true);
@@ -71,7 +51,7 @@ pub fn ClientDetailsModal(props: &ClientDetailsModalProps) -> Html {
                 // Fetch client details
                 let client_path = format!("/realm/{}/client/{}", r_id, c_id);
                 if let Ok(response) = api_get(&client_path).await
-                    && let Ok(data) = response.json::<ClientDetails>().await
+                    && let Ok(data) = response.json::<Client>().await
                 {
                     client_details.set(Some(data));
                 }
@@ -278,223 +258,24 @@ pub fn ClientDetailsModal(props: &ClientDetailsModalProps) -> Html {
 
             if let Some(redirect_id) = *confirm_delete_redirect {
                 <Modal title="Confirm Delete" on_close={let s = confirm_delete_redirect.clone(); Callback::from(move |_| s.set(None))}>
-                    <div class="space-y-4">
-                        <p class="text-gray-300">{"Are you sure you want to delete this redirect URL?"}</p>
-                        <div class="flex gap-3 justify-end">
-                            <button
-                                onclick={let s = confirm_delete_redirect.clone(); move |_| s.set(None)}
-                                class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-bold text-xs transition-all"
-                            >
-                                {"Cancel"}
-                            </button>
-                            <button
-                                onclick={let cb = on_delete_redirect.clone(); move |_| cb.emit(redirect_id)}
-                                class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg font-bold text-xs transition-all"
-                            >
-                                {"Delete"}
-                            </button>
-                        </div>
-                    </div>
+                    <DeleteConfirm
+                        name={format!("{}", redirect_id)}
+                        entity_type={"Redirect URL".to_string()}
+                        on_cancel={let s = confirm_delete_redirect.clone(); Callback::from(move |_| s.set(None))}
+                        on_confirm={let cb = on_delete_redirect.clone(); move |_| cb.emit(redirect_id)}
+                    />
                 </Modal>
             }
 
             if let Some(origin_id) = *confirm_delete_origin {
                 <Modal title="Confirm Delete" on_close={let s = confirm_delete_origin.clone(); Callback::from(move |_| s.set(None))}>
-                    <div class="space-y-4">
-                        <p class="text-gray-300">{"Are you sure you want to delete this origin URL?"}</p>
-                        <div class="flex gap-3 justify-end">
-                            <button
-                                onclick={let s = confirm_delete_origin.clone(); move |_| s.set(None)}
-                                class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-bold text-xs transition-all"
-                            >
-                                {"Cancel"}
-                            </button>
-                            <button
-                                onclick={let cb = on_delete_origin.clone(); move |_| cb.emit(origin_id)}
-                                class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg font-bold text-xs transition-all"
-                            >
-                                {"Delete"}
-                            </button>
-                        </div>
-                    </div>
+                    <DeleteConfirm
+                        name={format!("{}", origin_id)}
+                        entity_type={"Origin URL".to_string()}
+                        on_cancel={let s = confirm_delete_origin.clone(); Callback::from(move |_| s.set(None))}
+                        on_confirm={let cb = on_delete_origin.clone(); move |_| cb.emit(origin_id)}
+                    />
                 </Modal>
-            }
-        </div>
-    }
-}
-
-#[derive(Properties, PartialEq)]
-struct InfoTabProps {
-    client: Option<ClientDetails>,
-}
-
-#[component]
-fn InfoTab(props: &InfoTabProps) -> Html {
-    if let Some(client) = &props.client {
-        html! {
-            <div class="space-y-4">
-                <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4">
-                    <label class="block text-[10px] uppercase tracking-widest font-black text-gray-500 mb-2">
-                        {"Client ID"}
-                    </label>
-                    <code class="block text-sm font-mono text-blue-400 bg-blue-900/10 px-3 py-2 rounded break-all">
-                        {client.id.to_string()}
-                    </code>
-                </div>
-
-                <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4">
-                    <label class="block text-[10px] uppercase tracking-widest font-black text-gray-500 mb-2">
-                        {"Name"}
-                    </label>
-                    <p class="text-sm text-gray-300 break-words">{&client.name}</p>
-                </div>
-
-                <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4">
-                    <label class="block text-[10px] uppercase tracking-widest font-black text-gray-500 mb-2">
-                        {"Description"}
-                    </label>
-                    <p class="text-sm text-gray-400 italic break-words">{&client.description}</p>
-                </div>
-
-                <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4">
-                    <label class="block text-[10px] uppercase tracking-widest font-black text-gray-500 mb-2">
-                        {"Realm ID"}
-                    </label>
-                    <code class="block text-sm font-mono text-gray-400 bg-gray-900/10 px-3 py-2 rounded break-all">
-                        {client.realm_id.to_string()}
-                    </code>
-                </div>
-
-                <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4">
-                    <label class="block text-[10px] uppercase tracking-widest font-black text-gray-500 mb-2">
-                        {"Created At"}
-                    </label>
-                    <p class="text-sm text-gray-400 font-mono">{&client.created_at}</p>
-                </div>
-            </div>
-        }
-    } else {
-        html! {
-            <div class="flex items-center justify-center h-[400px]">
-                <p class="text-gray-500">{"No client details available."}</p>
-            </div>
-        }
-    }
-}
-
-#[derive(Properties, PartialEq)]
-struct RedirectUrlsTabProps {
-    urls: Vec<RedirectUrl>,
-    on_add: Callback<()>,
-    on_delete_request: Callback<Uuid>,
-}
-
-#[component]
-fn RedirectUrlsTab(props: &RedirectUrlsTabProps) -> Html {
-    html! {
-        <div>
-            <div class="mb-4 flex justify-between items-start">
-                <p class="text-sm text-gray-500">
-                    {"Authorized redirect URIs for OAuth2/OIDC flows. These are the endpoints where users will be redirected after authentication."}
-                </p>
-                <button
-                    onclick={let cb = props.on_add.clone(); move |_| cb.emit(())}
-                    class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-bold text-xs transition-all shadow-lg shadow-blue-900/20 active:scale-95 whitespace-nowrap ml-4"
-                >
-                    {"+ Add URL"}
-                </button>
-            </div>
-
-            {
-                if props.urls.is_empty() {
-                    html! {
-                        <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-8 text-center">
-                            <p class="text-gray-500">{"No redirect URLs configured for this client."}</p>
-                        </div>
-                    }
-                } else {
-                    html! {
-                        <div class="space-y-2">
-                            { for props.urls.iter().map(|url| {
-                                let url_id = url.id;
-                                html! {
-                                    <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4 hover:bg-gray-900/50 transition-colors group">
-                                        <div class="flex items-start gap-3">
-                                            <span class="text-blue-500 font-bold text-xs mt-0.5 flex-shrink-0">{"↪"}</span>
-                                            <code class="text-sm font-mono text-gray-300 flex-1 break-all">{&url.url}</code>
-                                            <button
-                                                onclick={let cb = props.on_delete_request.clone(); move |_| cb.emit(url_id)}
-                                                class="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-400 transition-all px-2 py-1 text-xs font-bold flex-shrink-0"
-                                                title="Delete"
-                                            >
-                                                {"✕"}
-                                            </button>
-                                        </div>
-                                    </div>
-                                }
-                            })}
-                        </div>
-                    }
-                }
-            }
-        </div>
-    }
-}
-
-#[derive(Properties, PartialEq)]
-struct OriginUrlsTabProps {
-    urls: Vec<OriginUrl>,
-    on_add: Callback<()>,
-    on_delete_request: Callback<Uuid>,
-}
-
-#[component]
-fn OriginUrlsTab(props: &OriginUrlsTabProps) -> Html {
-    html! {
-        <div>
-            <div class="mb-4 flex justify-between items-start">
-                <p class="text-sm text-gray-500">
-                    {"Allowed CORS origins for this client. These origins are permitted to make cross-origin requests to the authentication endpoints."}
-                </p>
-                <button
-                    onclick={let cb = props.on_add.clone(); move |_| cb.emit(())}
-                    class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-lg font-bold text-xs transition-all shadow-lg shadow-green-900/20 active:scale-95 whitespace-nowrap ml-4"
-                >
-                    {"+ Add URL"}
-                </button>
-            </div>
-
-            {
-                if props.urls.is_empty() {
-                    html! {
-                        <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-8 text-center">
-                            <p class="text-gray-500">{"No origin URLs configured for this client."}</p>
-                        </div>
-                    }
-                } else {
-                    html! {
-                        <div class="space-y-2">
-                            { for props.urls.iter().map(|url| {
-                                let url_id = url.id;
-                                html! {
-                                    <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-4 hover:bg-gray-900/50 transition-colors group">
-                                        <div class="flex items-start gap-3">
-                                            <span class="text-green-500 font-bold text-xs mt-0.5 flex-shrink-0">{"⊕"}</span>
-                                            <code class="text-sm font-mono text-gray-300 flex-1 break-all">{&url.url}</code>
-                                            <button
-                                                onclick={let cb = props.on_delete_request.clone(); move |_| cb.emit(url_id)}
-                                                class="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-400 transition-all px-2 py-1 text-xs font-bold flex-shrink-0"
-                                                title="Delete"
-                                            >
-                                                {"✕"}
-                                            </button>
-                                        </div>
-                                    </div>
-                                }
-                            })}
-                        </div>
-                    }
-                }
             }
         </div>
     }
