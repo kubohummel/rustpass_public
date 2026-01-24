@@ -5,7 +5,7 @@ mod user_table;
 
 pub use user_row::UserRowProps;
 
-use crate::pages::user::hooks::{UserModal, use_user_details_logic, use_users_page_logic};
+use crate::pages::user::hooks::{UserModal, use_users_page_logic};
 use crate::pages::user::user_modals::UserModals;
 use crate::pages::user::user_table::UserTable;
 use uuid::Uuid;
