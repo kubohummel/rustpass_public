@@ -22,7 +22,10 @@ struct AuthResult {
     refresh_token: String,
 }
 
-const API_BASE_URL: &str = "http://localhost:8888";
+// Backend API URL - uses /api prefix which nginx proxies to backend
+// This avoids CORS and certificate issues
+// For direct backend access (development), use "https://localhost:8888"
+const API_BASE_URL: &str = "/api";
 
 fn get_url(path: &str) -> String {
     format!("{}{}", API_BASE_URL, path)

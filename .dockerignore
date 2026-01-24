@@ -1,0 +1,75 @@
+# Git and version control - because copying .git into containers is amateur hour
+.git
+.gitignore
+.github
+
+# IDE and editor files - your personal mess doesn't belong in containers
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# Target directory - we'll build from scratch, thank you
+target/
+rustpass_src/frontend/dist/
+
+# Documentation - containers don't need to read
+README.md
+DEPLOYMENT.md
+TODO
+*.md
+
+# Database files - these belong in volumes, not images
+db/
+*.sql
+
+# Configuration files - mounted at runtime
+config.json
+config.example.json
+config.*.json
+redis.conf
+
+# Certificates and secrets - NEVER bake these into images
+certs/
+run/secrets/
+*.pem
+*.key
+
+# Docker files - meta
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+env/
+.venv/
+
+# Deployment scripts and artifacts
+deploy.py
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+*~
+
+# Build artifacts that shouldn't be in source
+*.o
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Node modules if you have any frontend tooling
+node_modules/

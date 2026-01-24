@@ -62,9 +62,9 @@ pub fn OidcAuthPage(props: &OidcAuthProps) -> Html {
                     return;
                 }
 
-                // Build the backend URL - use localhost to match cookie domain
+                // Build the backend URL - use /api prefix for nginx proxy
                 let backend_url = format!(
-                    "http://localhost:8888/realm/{}/protocol/openid-connect/auth{}",
+                    "/api/realm/{}/protocol/openid-connect/auth{}",
                     realm_id, query_string
                 );
 
