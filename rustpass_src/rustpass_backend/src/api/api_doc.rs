@@ -1,16 +1,21 @@
 use crate::api::handlers::{admin, auth, client, group, permission, realm, user};
+use crate::api::handlers::{origin_url, protocol, redirect_url};
 use crate::api::models::admin::Admin;
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
-use crate::api::models::auth::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::api::models::client::Client;
 use crate::api::models::group::create_group_request::CreateGroupRequest;
 use crate::api::models::group::group_response::GroupResponse;
+use crate::api::models::origin_url::create_origin_url_request::CreateOriginUrlRequest;
 use crate::api::models::permission::create_permission_request::CreatePermissionRequest;
 use crate::api::models::permission::update_permission_request::UpdatePermissionRequest;
+use crate::api::models::protocol::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::api::models::realm::realm::Realm;
+use crate::api::models::redirect_url::create_redirect_url_request::CreateRedirectUrlRequest;
 use crate::api::models::user::user::UserResponse;
+use crate::domain::models::origin_url::origin_url::OriginUrl;
 use crate::domain::models::permission::permission::Permission;
+use crate::domain::models::redirect_url::redirect_url::RedirectUrl;
 use crate::infrastructure::dtos::admin::{CreateAdminDto, UpdateAdminDto};
 use crate::infrastructure::dtos::client::{CreateClientDto, UpdateClientDto};
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
@@ -48,15 +53,22 @@ use utoipa::{Modify, OpenApi};
         client::create_client_handler::create_client_handler,
         client::get_client_by_id_handler::get_client_by_id_handler,
         client::get_clients_by_realm_handler::get_clients_by_realm_handler,
-        client::get_all_clients_handler::get_all_clients_handler,
         client::update_client_handler::update_client_handler,
         client::delete_client_handler::delete_client_handler,
+
+        redirect_url::create_redirect_url_handler::create_redirect_url_handler,
+        redirect_url::get_redirect_urls_by_client_handler::get_redirect_urls_by_client_handler,
+        redirect_url::delete_redirect_url_handler::delete_redirect_url_handler,
+
+        origin_url::create_origin_url_handler::create_origin_url_handler,
+        origin_url::get_origin_urls_by_client_handler::get_origin_urls_by_client_handler,
+        origin_url::delete_origin_url_handler::delete_origin_url_handler,
 
         auth::login_handler::login_handler,
         auth::refresh_handler::refresh_handler,
         auth::identity_handler::identity_handler,
         auth::get_invite_details_handler::get_invite_details_handler,
-        auth::token_exchange_handler::token_exchange_handler,
+        protocol::token_exchange_handler::token_exchange_handler,
 
         admin::get_admin_by_id_handler::get_admin_by_id_handler,
         admin::get_admins_by_realm_handler::get_admins_by_realm_handler,
@@ -78,6 +90,10 @@ use utoipa::{Modify, OpenApi};
         CreateAdminDto,
         UpdateAdminDto,
         Admin,
+        CreateRedirectUrlRequest,
+        RedirectUrl,
+        CreateOriginUrlRequest,
+        OriginUrl,
         LoginRequest,
         AuthResult,
         UserResponse,
@@ -93,6 +109,8 @@ use utoipa::{Modify, OpenApi};
         (name = "permission", description = "permission controller"),
         (name = "client", description = "client controller"),
         (name = "admin", description = "admin controller"),
+        (name = "redirect_url", description = "redirect URL controller"),
+        (name = "origin_url", description = "origin URL controller"),
     ),
     modifiers(&SecurityAddon)
 )]

@@ -1,6 +1,7 @@
 use crate::components::sidebar_item::SidebarItem;
 use crate::models::realm::Realm;
 use crate::router::Route;
+use crate::utils::api::api_post;
 use uuid::Uuid;
 use yew::prelude::*;
 
@@ -18,6 +19,23 @@ pub fn Sidebar(props: &SidebarProps) -> Html {
         let cb = props.on_open_settings.clone();
         move |_| cb.emit(())
     };
+
+    let on_logout = Callback::from(move |_| {
+        wasm_bindgen_futures::spawn_local(async move {
+            let _ = api_post("/auth/logout", &serde_json::json!({})).await;
+
+            if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten())
+            {
+                let _ = storage.remove_item("auth_token");
+                let _ = storage.remove_item("refresh_token");
+            }
+
+            if let Some(window) = web_sys::window() {
+                let _ = window.location().set_href("/login");
+            }
+        });
+        ()
+    });
 
     let r_id = props.current_realm.as_ref().map(|r| r.id);
     let u_id = props.current_user_id;
@@ -62,8 +80,20 @@ pub fn Sidebar(props: &SidebarProps) -> Html {
                 }
             </nav>
 
-            <div class="p-6 bg-gray-950/40">
-                 <h2 class="text-lg font-black tracking-tighter text-gray-700">{"RUSTPASS"}</h2>
+            <div class="p-4 bg-gray-950/40 space-y-4">
+                <button
+                    onclick={on_logout}
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-gray-500 hover:text-red-400 hover:bg-red-500/5 transition-all group active:scale-95"
+                >
+                    <svg class="w-5 h-5 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span class="font-bold text-sm">{"Logout"}</span>
+                </button>
+
+                <div class="px-2 pt-2 border-t border-gray-800/30">
+                     <h2 class="text-lg font-black tracking-tighter text-gray-800 transition-colors">{"RUSTPASS"}</h2>
+                </div>
             </div>
         </aside>
     }

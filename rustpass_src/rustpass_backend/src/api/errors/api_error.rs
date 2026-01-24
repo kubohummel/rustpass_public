@@ -95,10 +95,13 @@ impl IntoResponse for ApiError {
                 )
             }
             ApiError::NotFound(msg) => (StatusCode::NOT_FOUND, msg.as_str()),
-            ApiError::LoginError(err) => {
-                eprintln!("Login error: {}", err);
-                (StatusCode::UNAUTHORIZED, "Login failed")
-            }
+            ApiError::LoginError(err) => match err {
+                AuthError::InvalidSessionId(_) => {
+                    (StatusCode::INTERNAL_SERVER_ERROR, "Invalid session format")
+                }
+                AuthError::WrongCredentials => (StatusCode::UNAUTHORIZED, "Invalid credentials"),
+                _ => (StatusCode::INTERNAL_SERVER_ERROR, "Auth failed"),
+            },
             ApiError::EmailAddressError(err) => {
                 eprintln!("Email address error: {}", err);
                 (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")

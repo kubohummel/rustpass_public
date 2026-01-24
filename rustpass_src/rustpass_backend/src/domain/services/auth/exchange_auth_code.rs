@@ -1,5 +1,5 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::auth::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
+use crate::api::models::protocol::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::app_state::AppState;
 use crate::infrastructure::error::redis::RedisError;
 use crate::infrastructure::redis::get_jwt_with_auth_code::get_jwt_with_auth_code;

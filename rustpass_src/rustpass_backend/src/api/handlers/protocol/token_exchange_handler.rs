@@ -3,7 +3,7 @@ use axum_macros::debug_handler;
 use std::sync::Arc;
 
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::auth::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
+use crate::api::models::protocol::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::app_state::AppState;
 use crate::domain::services::auth::exchange_auth_code::exchange_auth_code;
 
@@ -16,7 +16,7 @@ use crate::domain::services::auth::exchange_auth_code::exchange_auth_code;
         (status = 401, description = "Invalid or expired authorization code"),
         (status = 500, description = "Internal server error"),
     ),
-    tag = "auth"
+    tag = "protocol"
 )]
 #[debug_handler]
 pub async fn token_exchange_handler(

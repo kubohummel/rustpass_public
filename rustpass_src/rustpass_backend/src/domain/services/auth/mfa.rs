@@ -85,6 +85,12 @@ pub async fn login_with_mfa(
             state.cfg.refresh_token_expiry_seconds,
         )
         .await?;
+    let _ = redis_conn
+        .sadd(
+            redis_keys::user_sessions_key(&mfa_session.user_id),
+            sid.to_string(),
+        )
+        .await?;
     let _: () = redis_conn
         .set_ex(
             redis_keys::refresh_token_key(&refresh_hash),
