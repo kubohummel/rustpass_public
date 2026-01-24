@@ -11,12 +11,15 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/init:/docker-entrypoint-initdb.d
+      - ./db/init/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/init/02_indexes.sql:/docker-entrypoint-initdb.d/02_indexes.sql:ro
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U postgres" ]
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - rustpass-network
 
   redis:
     image: redis:7
@@ -33,7 +36,60 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - rustpass-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: rustpass_backend
+    restart: unless-stopped
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./config.docker.json:/app/config.json:ro
+      - ./run/secrets:/app/run/secrets:ro
+      - ./certs:/app/certs:ro
+    environment:
+      - RUST_LOG=info
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-k", "https://localhost:8888/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - rustpass-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: rustpass_frontend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - rustpass-network
 
 volumes:
   postgres_data:
   redis_data:
+
+networks:
+  rustpass-network:
+    driver: bridge

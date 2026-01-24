@@ -1,0 +1,45 @@
+FROM rustlang/rust:nightly-slim as builder
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    libssl-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY Cargo.toml Cargo.lock ./
+COPY rustpass_src/rustpass_backend/Cargo.toml ./rustpass_src/rustpass_backend/
+COPY rustpass_src/frontend/Cargo.toml ./rustpass_src/frontend/
+
+RUN mkdir -p rustpass_src/rustpass_backend/src && \
+    mkdir -p rustpass_src/frontend/src && \
+    echo "fn main() {}" > rustpass_src/rustpass_backend/src/main.rs && \
+    echo "fn main() {}" > rustpass_src/frontend/src/main.rs
+
+RUN cargo build --release --package rustpass_backend
+
+RUN rm -rf rustpass_src/rustpass_backend/src rustpass_src/frontend/src
+
+COPY rustpass_src/ ./rustpass_src/
+
+RUN touch rustpass_src/rustpass_backend/src/main.rs
+
+RUN cargo build --release --package rustpass_backend
+
+FROM debian:sid-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /app/target/release/rustpass_backend /app/rustpass_backend
+
+RUN mkdir -p /app/run/secrets /app/certs
+
+EXPOSE 8888
+
+CMD ["/app/rustpass_backend"]

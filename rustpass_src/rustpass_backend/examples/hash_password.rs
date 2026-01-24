@@ -2,9 +2,18 @@ use argon2::{
     Argon2,
     password_hash::{PasswordHasher, SaltString, rand_core::OsRng},
 };
+use std::io::{self, Read};
 
 fn main() {
-    let password = "admin";
+    // Read password from stdin or use default
+    let mut password = String::new();
+    
+    if io::stdin().read_to_string(&mut password).is_ok() && !password.trim().is_empty() {
+        password = password.trim().to_string();
+    } else {
+        password = "admin".to_string();
+    }
+
     let salt = SaltString::generate(&mut OsRng);
     let argon2 = Argon2::default();
 
@@ -13,6 +22,6 @@ fn main() {
         .expect("Failed to hash password")
         .to_string();
 
-    println!("Password: {}", password);
-    println!("Hash: {}", password_hash);
+    // Only output the hash for script consumption
+    println!("{}", password_hash);
 }

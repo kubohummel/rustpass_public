@@ -4,11 +4,13 @@ mod app_state;
 mod domain;
 mod infrastructure;
 
+use axum_server::tls_rustls::RustlsConfig;
 use deadpool_postgres::{Config, Runtime};
 use jsonwebtoken::{DecodingKey, EncodingKey};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, Tokio1Executor};
 use std::net::SocketAddr;
+use std::path::PathBuf;
 use std::sync::Arc;
 use tokio::task;
 use tokio_postgres::NoTls;
@@ -16,6 +18,9 @@ use tower_http::cors::CorsLayer;
 
 #[tokio::main]
 async fn main() {
+    // Install default crypto provider for rustls
+    let _ = rustls::crypto::ring::default_provider().install_default();
+
     let app_cfg = app_config::load_config();
     let mut db_cfg = Config::new();
 
@@ -86,24 +91,33 @@ async fn main() {
 
     let app = api::routes::create_router(state).layer(cors);
 
-    let listener = tokio::net::TcpListener::bind(app_cfg.app.host)
-        .await
-        .expect("Failed to bind to address");
+    // let listener = tokio::net::TcpListener::bind(app_cfg.app.host)
+    //     .await
+    //     .expect("Failed to bind to address");
 
     let addr = SocketAddr::from((app_cfg.app.addr, app_cfg.app.port));
-    println!("Server running at http://{}", addr);
+
+    let tls_config = RustlsConfig::from_pem_file(
+        PathBuf::from(app_cfg.tls.cert_path),
+        PathBuf::from(app_cfg.tls.key_path),
+    )
+    .await
+    .expect("Failed to load TLS certificates");
+
+    println!("Server running at https://{}", addr);
 
     //TODO toto pred odovzdanim odjebat, aj tu webbrowser dependency
     // Open Swagger UI in default browser asynchronously
     task::spawn(async move {
-        let url = format!("http://{}/swagger/index.html", addr);
+        let url = format!("https://{}/swagger/index.html", addr);
         if webbrowser::open(&url).is_ok() {
             println!("Opened Swagger UI in browser: {}", url);
         } else {
             println!("Failed to open browser. Please visit: {}", url);
         }
     });
-    axum::serve(listener, app)
+    axum_server::bind_rustls(addr, tls_config)
+        .serve(app.into_make_service())
         .await
         .expect("Failed to start server");
 }

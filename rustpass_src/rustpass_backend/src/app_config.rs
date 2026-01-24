@@ -23,6 +23,7 @@ pub struct AppConfig {
     pub refresh_token_expiry_seconds: u64,
     pub frontend_url: String,
 
+    pub tls: TlsConfig,
     // JWT signing (RS256)
     pub jwt_kid: String,
     pub rsa_private_key_path: String,
@@ -94,6 +95,12 @@ pub struct MailConfig {
     pub smtp_server: String,
     pub account: String,
     pub password: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TlsConfig {
+    pub cert_path: String,
+    pub key_path: String,
 }
 
 pub fn load_config() -> AppConfig {
