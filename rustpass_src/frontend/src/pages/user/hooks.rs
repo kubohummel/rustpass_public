@@ -1,5 +1,5 @@
 use super::user_row::UserRowProps;
-use crate::components::forms::user::user_details_modal::DetailTab;
+use crate::components::forms::user::user_details_modal::UserDetailTab;
 use crate::models::permission_with_assignment::PermissionWithAssignment;
 use crate::models::user::{InviteUserDto, User};
 use crate::services::user_service;
@@ -88,7 +88,7 @@ pub struct UserDetailsState {
     pub user: Option<User>,
     pub permissions: Vec<PermissionWithAssignment>,
     pub loading: bool,
-    pub active_tab: UseStateHandle<DetailTab>,
+    pub active_tab: UseStateHandle<UserDetailTab>,
     pub refresh_permissions: Callback<()>,
 }
 
@@ -97,7 +97,7 @@ pub fn use_user_details_logic(realm_id: Uuid, user_id: Uuid) -> UserDetailsState
     let user = use_state(|| None);
     let permissions = use_state(Vec::new);
     let loading = use_state(|| true);
-    let active_tab = use_state(|| DetailTab::Info);
+    let active_tab = use_state(|| UserDetailTab::Info);
 
     let refresh_permissions = {
         let permissions = permissions.clone();
@@ -175,7 +175,7 @@ pub struct PermissionGroup<'a> {
     pub perms: Vec<&'a PermissionWithAssignment>,
 }
 
-pub fn group_permissions(permissions: &[PermissionWithAssignment]) -> Vec<PermissionGroup> {
+pub fn group_permissions(permissions: &[PermissionWithAssignment]) -> Vec<PermissionGroup<'_>> {
     let mut groups: std::collections::HashMap<String, Vec<&PermissionWithAssignment>> =
         std::collections::HashMap::new();
     for perm in permissions {

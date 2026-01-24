@@ -1,14 +1,6 @@
-use crate::utils::api::api_post;
-use serde::{Deserialize, Serialize};
+use crate::pages::client::hooks::use_permission_form_logic;
 use uuid::Uuid;
-use web_sys::HtmlInputElement;
 use yew::prelude::*;
-
-#[derive(Serialize, Deserialize, Clone)]
-struct CreatePermissionDto {
-    name: String,
-    description: String,
-}
 
 #[derive(Properties, PartialEq)]
 pub struct PermissionCreateFormV2Props {
@@ -20,120 +12,68 @@ pub struct PermissionCreateFormV2Props {
 
 #[component]
 pub fn PermissionCreateFormV2(props: &PermissionCreateFormV2Props) -> Html {
-    let name_ref = use_node_ref();
-    let desc_ref = use_node_ref();
-    let error = use_state(|| None::<String>);
-    let loading = use_state(|| false);
+    let state =
+        use_permission_form_logic(props.realm_id, props.client_id, props.on_success.clone());
 
-    let on_submit = {
-        let name_ref = name_ref.clone();
-        let desc_ref = desc_ref.clone();
-        let error = error.clone();
-        let loading = loading.clone();
-        let on_success = props.on_success.clone();
-        let realm_id = props.realm_id;
-        let client_id = props.client_id;
-
-        Callback::from(move |e: SubmitEvent| {
-            e.prevent_default();
-
-            let name = name_ref
-                .cast::<HtmlInputElement>()
-                .map(|input| input.value())
-                .unwrap_or_default();
-
-            let description = desc_ref
-                .cast::<HtmlInputElement>()
-                .map(|input| input.value())
-                .unwrap_or_default();
-
-            if name.len() < 3 {
-                error.set(Some(
-                    "Permission name must be at least 3 characters".to_string(),
-                ));
-                return;
-            }
-
-            let error = error.clone();
-            let loading = loading.clone();
-            let on_success = on_success.clone();
-
-            loading.set(true);
-            error.set(None);
-
-            wasm_bindgen_futures::spawn_local(async move {
-                let dto = CreatePermissionDto { name, description };
-
-                let path = format!("/realm/{}/permission/client/{}", realm_id, client_id);
-
-                let response = api_post(&path, &dto).await;
-
-                loading.set(false);
-
-                match response {
-                    Ok(resp) if resp.ok() => {
-                        on_success.emit(());
-                    }
-                    Ok(_) => {
-                        error.set(Some("Failed to create permission".to_string()));
-                    }
-                    Err(_) => {
-                        error.set(Some("Network error".to_string()));
-                    }
-                }
-            });
+    let on_input = |handle: UseStateHandle<String>| {
+        Callback::from(move |e: InputEvent| {
+            let value = e
+                .target_unchecked_into::<web_sys::HtmlInputElement>()
+                .value();
+            handle.set(value);
         })
     };
 
+    let label_css = "text-[10px] font-black text-gray-500 uppercase tracking-widest block mb-2";
+    let input_css = "w-full bg-gray-950 border border-gray-800 rounded-xl py-3 px-4 text-gray-300 focus:border-blue-500/50 transition-all outline-none font-mono text-sm";
+
     html! {
-        <form onsubmit={on_submit} class="space-y-5">
-            <div>
-                <label for="name" class="block text-sm font-medium text-gray-400 mb-2">
-                    {"Permission Name"}
-                </label>
+        <form onsubmit={state.on_submit} class="space-y-6">
+            <div class="space-y-2">
+                <label class={label_css}>{"Permission Name"}</label>
                 <input
-                    ref={name_ref}
                     type="text"
-                    id="name"
-                    class="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all font-mono"
+                    required=true
+                    value={(*state.name).clone()}
+                    oninput={on_input(state.name.clone())}
+                    class={input_css}
                     placeholder="e.g. users.manage"
-                    disabled={*loading}
+                    disabled={state.loading}
                 />
             </div>
 
-            <div>
-                <label for="description" class="block text-sm font-medium text-gray-400 mb-2">
-                    {"Description"}
-                </label>
+            <div class="space-y-2">
+                <label class={label_css}>{"Description"}</label>
                 <input
-                    ref={desc_ref}
                     type="text"
-                    id="description"
-                    class="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all"
-                    placeholder="Permission description..."
-                    disabled={*loading}
+                    value={(*state.description).clone()}
+                    oninput={on_input(state.description.clone())}
+                    class={format!("{} font-sans", input_css)}
+                    placeholder="Briefly describe what this permission allows..."
+                    disabled={state.loading}
                 />
             </div>
 
-            if let Some(err) = (*error).as_ref() {
-                <div class="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl text-sm">
+            if let Some(err) = (*state.error).as_ref() {
+                <div class="text-red-400 text-[11px] font-bold bg-red-500/5 border border-red-500/20 p-4 rounded-xl flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                     {err}
                 </div>
             }
 
-            <div class="flex gap-3 pt-2">
+            <div class="flex gap-3 pt-4">
                 <button
                     type="submit"
-                    class="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-900/20 active:scale-95 disabled:opacity-50"
-                    disabled={*loading}
+                    disabled={state.loading}
+                    class="flex-[2] bg-blue-600 hover:bg-blue-500 text-white py-3.5 rounded-xl font-bold transition-all disabled:opacity-50 active:scale-[0.98] shadow-lg shadow-blue-900/20"
                 >
-                    {if *loading { "Creating..." } else { "Create Permission" }}
+                    {if state.loading { "Creating..." } else { "Create Permission" }}
                 </button>
                 <button
                     type="button"
                     onclick={props.on_cancel.clone()}
-                    class="flex-1 bg-gray-800 hover:bg-gray-700 text-white px-5 py-3 rounded-xl font-bold transition-all active:scale-95"
-                    disabled={*loading}
+                    disabled={state.loading}
+                    class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 py-3.5 rounded-xl font-bold transition-all active:scale-[0.98]"
                 >
                     {"Cancel"}
                 </button>

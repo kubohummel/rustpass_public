@@ -1,13 +1,7 @@
 use crate::models::permission_with_assignment::PermissionWithAssignment;
 use crate::pages::user::hooks::{group_permissions, use_permission_actions};
-use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
-
-#[derive(Serialize, Deserialize)]
-struct AssignPermissionDto {
-    permission_id: Uuid,
-}
 
 #[derive(Properties, PartialEq)]
 pub struct UserPermissionsTabProps {
