@@ -26,11 +26,9 @@ pub enum Route {
 
     #[at("/:realm_id/clients")]
     Clients { realm_id: Uuid },
+
     #[at("/:realm_id/admins")]
     Admins { realm_id: Uuid },
-
-    #[at("/:realm_id/groups")]
-    Groups { realm_id: Uuid },
 
     #[at("/:realm_id/permissions")]
     Permissions { realm_id: Uuid },
@@ -74,9 +72,6 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         }
         Route::Admins { realm_id } => {
             html! { <pages::AdminsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
-        }
-        Route::Groups { realm_id } => {
-            html! { <pages::GroupsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
         Route::Permissions { realm_id } => {
             html! { <pages::PermissionsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
