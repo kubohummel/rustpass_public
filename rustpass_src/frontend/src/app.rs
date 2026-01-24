@@ -64,6 +64,7 @@ fn AppContent() -> Html {
                 route,
                 Route::Login
                     | Route::Register { .. }
+                    | Route::RegisterSuccess
                     | Route::AdminRegister { .. }
                     | Route::MfaVerify { .. }
                     | Route::OidcAuth { .. }
@@ -102,6 +103,7 @@ fn AppContent() -> Html {
                     route,
                     Route::Login
                         | Route::Register { .. }
+                        | Route::RegisterSuccess
                         | Route::AdminRegister { .. }
                         | Route::MfaVerify { .. }
                         | Route::OidcAuth { .. }

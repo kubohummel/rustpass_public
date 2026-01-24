@@ -28,9 +28,11 @@ pub fn AdminsPage(props: &AdminsPageProps) -> Html {
 
     let on_close_all = {
         let admin_to_delete = admin_to_delete.clone();
+        let show_invite_modal = show_invite_modal.clone();
         let refresh = state.refresh.clone();
         Callback::from(move |_: ()| {
             admin_to_delete.set(None);
+            show_invite_modal.set(false);
             refresh.emit(());
         })
     };
