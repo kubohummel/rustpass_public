@@ -48,6 +48,7 @@ use crate::api::handlers::redirect_url::create_redirect_url_handler::create_redi
 use crate::api::handlers::redirect_url::delete_redirect_url_handler::delete_redirect_url_handler;
 use crate::api::handlers::redirect_url::get_redirect_urls_by_client_handler::get_redirect_urls_by_client_handler;
 use crate::api::handlers::user::delete_user_handler::delete_user_handler;
+use crate::api::handlers::user::get_user_available_permissions_handler::get_user_available_permissions_handler;
 use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler;
 use crate::api::handlers::user::invite_user_handler::invite_user_handler;
@@ -123,6 +124,10 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route(
             "/{user_id}/permission/{permission_id}",
             delete(remove_user_permission_handler),
+        )
+        .route(
+            "/{user_id}/available-permissions",
+            get(get_user_available_permissions_handler),
         )
         .route("/invite", post(invite_user_handler))
         .route("/register", post(register_user_handler));

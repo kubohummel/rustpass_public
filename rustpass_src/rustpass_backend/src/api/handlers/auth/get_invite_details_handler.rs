@@ -26,6 +26,7 @@ pub async fn get_invite_details_handler(
     State(state): State<Arc<AppState>>,
 ) -> Result<Json<InviteDetailsResponse>, ApiError> {
     let redis_invite =
-        crate::infrastructure::redis::get_invite_details::get_invite_details(&state, token).await?;
+        crate::infrastructure::redis::invites::get_invite_details::get_invite_details(state, token)
+            .await?;
     Ok(Json(InviteDetailsResponse::from(redis_invite)))
 }

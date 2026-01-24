@@ -1,3 +1,5 @@
+use crate::components::forms::user::user_details_modal::UserDetailsModal;
+use crate::components::modal::ModalSize;
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
 use crate::models::user::User;
 use crate::utils::api::{api_delete, api_get};
@@ -17,6 +19,7 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
     let is_invite_open = use_state(|| false);
     let user_to_edit = use_state(|| None::<UserRowProps>);
     let user_to_delete = use_state(|| None::<UserRowProps>);
+    let user_to_view = use_state(|| None::<UserRowProps>);
     let current_realm_id = props.current_realm_id;
 
     // Fetch users on mount
@@ -62,11 +65,13 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
         let is_invite_open = is_invite_open.clone();
         let user_to_edit = user_to_edit.clone();
         let user_to_delete = user_to_delete.clone();
+        let user_to_view = user_to_view.clone();
         let refresh = refresh_users.clone();
         Callback::from(move |_: ()| {
             is_invite_open.set(false);
             user_to_edit.set(None);
             user_to_delete.set(None);
+            user_to_view.set(None);
             refresh.emit(());
         })
     };
@@ -146,6 +151,10 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                                                     email={user.email.clone()}
                                                     first={user.first_name.clone()}
                                                     last={user.last_name.clone()}
+                                                    on_view={
+                                                        let s = user_to_view.clone();
+                                                        Callback::from(move |u| s.set(Some(u)))
+                                                    }
                                                     on_edit={
                                                         let s = user_to_edit.clone();
                                                         Callback::from(move |u| s.set(Some(u)))
@@ -187,6 +196,17 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                     />
                 </Modal>
             }
+
+            if let Some(user) = &*user_to_view {
+                <Modal title="User Details" size={ModalSize::Large} on_close={on_close_modal.clone()}>
+                    <UserDetailsModal
+                        realm_id={current_realm_id}
+                        user_id={user.id}
+                        user_name={user.email.clone()}
+                        on_close={on_close_modal.clone()}
+                    />
+                </Modal>
+            }
         </div>
     }
 }
@@ -197,12 +217,18 @@ pub struct UserRowProps {
     pub first: String,
     pub last: String,
     pub email: String,
+    pub on_view: Callback<UserRowProps>,
     pub on_edit: Callback<UserRowProps>,
     pub on_delete: Callback<UserRowProps>,
 }
 
 #[component]
 fn UserRow(props: &UserRowProps) -> Html {
+    let on_view = {
+        let props = props.clone();
+        Callback::from(move |_: MouseEvent| props.on_view.emit(props.clone()))
+    };
+
     let on_edit = {
         let props = props.clone();
         Callback::from(move |_: MouseEvent| props.on_edit.emit(props.clone()))
@@ -214,7 +240,7 @@ fn UserRow(props: &UserRowProps) -> Html {
     };
 
     html! {
-        <tr class="border-b border-gray-800/50 hover:bg-blue-500/[0.03] transition-colors">
+        <tr class="border-b border-gray-800/50 hover:bg-blue-500/[0.03] transition-colors group cursor-pointer" onclick={on_view.clone()}>
             <td class="px-6 py-4">
                 <div class="flex items-center gap-2">
                     <span class="text-blue-500 font-bold">{"@"}</span>
@@ -228,14 +254,14 @@ fn UserRow(props: &UserRowProps) -> Html {
             <td class="px-6 py-5 text-right">
                 <div class="flex justify-end items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
                     <button
-                        onclick={on_edit}
+                        onclick={let e = on_edit.clone(); move |ev: MouseEvent| { ev.stop_propagation(); e.emit(ev); }}
                         class="text-[11px] font-bold text-gray-500 hover:text-blue-400 uppercase tracking-wider px-2 py-1 transition-colors"
                     >
                         {"Edit"}
                     </button>
                     <div class="w-px h-3 bg-gray-800"></div>
                     <button
-                        onclick={on_delete}
+                        onclick={let d = on_delete.clone(); move |ev: MouseEvent| { ev.stop_propagation(); d.emit(ev); }}
                         class="text-[11px] font-bold text-gray-500 hover:text-red-500 uppercase tracking-wider px-2 py-1 transition-colors"
                     >
                         {"Delete"}

@@ -1,4 +1,5 @@
 use crate::domain::errors::mail_error::MailError;
+use crate::infrastructure::error::redis::RedisError;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -32,6 +33,9 @@ pub enum UserError {
 
     #[error("User not found")]
     UserNotFound,
+
+    #[error("Invite not found")]
+    RedisError(#[from] RedisError),
 }
 
 impl From<argon2::password_hash::Error> for UserError {

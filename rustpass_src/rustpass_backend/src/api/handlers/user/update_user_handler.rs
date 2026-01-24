@@ -1,8 +1,8 @@
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::user::user::UserResponse;
 use crate::app_state::AppState;
-use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
-use crate::infrastructure::repositories::user::update_user;
+use crate::domain::services;
+use crate::infrastructure::dtos::user::update_user_dto::UpdateUserDto;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
@@ -16,7 +16,7 @@ use uuid::Uuid;
         ("realm_id" = Uuid, Path, description = "ID of the realm to update user for"),
         ("user_id" = Uuid, Path, description = "The ID of the user to update", example = 1)
     ),
-    request_body(content = CreateUserDto, description = "The user data to update", content_type = "application/json"),
+    request_body(content = UpdateUserDto, description = "The user data to update", content_type = "application/json"),
     responses(
         (status = 200, description = "The updated user", body = UserResponse),
         (status = 404, description = "User not found"),
@@ -29,11 +29,11 @@ use uuid::Uuid;
 pub async fn update_user_handler(
     State(state): State<Arc<AppState>>,
     Path((_realm_id, user_id)): Path<(Uuid, Uuid)>,
-    Json(user_update_dto): Json<CreateUserDto>,
+    Json(payload): Json<UpdateUserDto>,
 ) -> Result<Json<UserResponse>, ApiError> {
     let client = state.pool.get().await?;
 
-    let user = update_user(user_id, user_update_dto, &client).await?;
+    let user = services::user::update_user::update_user_profile(user_id, payload, &client).await?;
 
     Ok(Json(UserResponse::from(user)))
 }
