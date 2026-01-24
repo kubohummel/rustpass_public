@@ -105,17 +105,11 @@ async fn main() {
     .expect("Failed to load TLS certificates");
 
     println!("Server running at https://{}", addr);
+    println!(
+        "Opened Swagger UI in browser: {}",
+        format!("https://{}/swagger/index.html", addr)
+    );
 
-    //TODO toto pred odovzdanim odjebat, aj tu webbrowser dependency
-    // Open Swagger UI in default browser asynchronously
-    task::spawn(async move {
-        let url = format!("https://{}/swagger/index.html", addr);
-        if webbrowser::open(&url).is_ok() {
-            println!("Opened Swagger UI in browser: {}", url);
-        } else {
-            println!("Failed to open browser. Please visit: {}", url);
-        }
-    });
     axum_server::bind_rustls(addr, tls_config)
         .serve(app.into_make_service())
         .await
