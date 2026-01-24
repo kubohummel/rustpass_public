@@ -29,6 +29,6 @@ pub async fn get_redirect_urls_by_client_handler(
     let client = state.pool.get().await?;
 
     let redirect_urls = get_redirect_urls_by_client(client_id, &client).await?;
-    
+
     Ok(Json(redirect_urls))
 }

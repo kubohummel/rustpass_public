@@ -10,7 +10,7 @@ pub async fn get_clients_by_realm(
     realm_id: Uuid,
 ) -> Result<Vec<Client>, ClientError> {
     let db_conn = state.pool.get().await?;
-    
+
     let clients = repositories::client::get_clients_by_realm(realm_id, &db_conn).await?;
 
     Ok(clients)
