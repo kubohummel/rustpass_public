@@ -10,8 +10,7 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn oidc_certs_handler(
     State(state): State<Arc<AppState>>,
-    Path(realm_id): Path<Uuid>,
+    Path(_realm_id): Path<Uuid>,
 ) -> Result<Json<JwkSet>, OidcError> {
-    let result = oidc_certs(state, realm_id).await?;
-    Ok(result)
+    oidc_certs(state).await
 }

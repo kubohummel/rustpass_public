@@ -1,4 +1,7 @@
-use axum::{Json, extract::{Query, State}};
+use axum::{
+    Json,
+    extract::{Query, State},
+};
 use axum_macros::debug_handler;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -6,7 +9,9 @@ use tower_cookies::Cookies;
 
 use crate::{
     app_state::AppState,
-    domain::{errors::oidc_error::OidcError, services::auth::oidc::oidc_mfa_verify::oidc_mfa_verify},
+    domain::{
+        errors::oidc_error::OidcError, services::auth::oidc::oidc_mfa_verify::oidc_mfa_verify,
+    },
 };
 
 #[derive(Deserialize)]
