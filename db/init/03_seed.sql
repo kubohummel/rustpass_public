@@ -8,7 +8,7 @@ INSERT INTO "realm" (id, name, description)
 VALUES ('00000000-0000-0000-0000-000000000001', 'rustpass', 'The best realm there is.');
 
 INSERT INTO "admin" (id, realm_id, role_id, email, password_hash, first_name, last_name)
-VALUES ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 1, 'rustpass.bot@gmail.com', '$argon2id$v=19$m=19456,t=2,p=1$0Ql3by7Rg7U3aCZSvSdbDA$KGS/TYZkkyVjaSvlqIIYLGeEvHbyyuaXg1TxE3uqV8c', 'Admin', 'User');
+VALUES ('00000000-0000-0000-0000-0000000000001', NULL, 1, 'rustpass.bot@gmail.com', '$argon2id$v=19$m=19456,t=2,p=1$0Ql3by7Rg7U3aCZSvSdbDA$KGS/TYZkkyVjaSvlqIIYLGeEvHbyyuaXg1TxE3uqV8c', 'Admin', 'User');
 
 INSERT INTO "user" (id, realm_id, created_by, email, password_hash, first_name, last_name)
 VALUES ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'rustpass.bot@gmail.com', '$argon2id$v=19$m=19456,t=2,p=1$0Ql3by7Rg7U3aCZSvSdbDA$KGS/TYZkkyVjaSvlqIIYLGeEvHbyyuaXg1TxE3uqV8c', 'Admin', 'User');

@@ -32,7 +32,6 @@ pub async fn get_admin_by_email(
         )
         .await?;
 
-
     match row {
         Some(row) => Ok(Some(try_from_row(&row)?)),
         None => Ok(None),

@@ -43,7 +43,7 @@ pub async fn login_user(
         user_id: admin.id,
         code: code_str.clone(),
         email: admin.email.clone(),
-        realm_id: admin.realm_id.unwrap(),
+        realm_id: admin.realm_id.unwrap_or_default(),
         role_id: admin.role,
     };
 
