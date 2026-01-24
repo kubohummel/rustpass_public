@@ -28,10 +28,9 @@ pub fn use_admin_page_logic(current_realm_id: Uuid) -> AdminPageState {
     }
 
     let refresh = {
-        let (admins, loading) = (admins.clone(), loading.clone());
+        let (_, loading) = (admins.clone(), loading.clone());
 
         Callback::from(move |_| {
-            let admins = admins.clone();
             let loading = loading.clone();
 
             loading.set(true);

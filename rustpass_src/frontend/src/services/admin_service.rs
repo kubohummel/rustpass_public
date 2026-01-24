@@ -1,5 +1,4 @@
 use crate::models::admin::Admin;
-use crate::models::user::User;
 use crate::utils::api::{api_delete, api_get};
 use uuid::Uuid;
 
