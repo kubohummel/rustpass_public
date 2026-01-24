@@ -11,8 +11,8 @@ use uuid::Uuid;
 pub async fn invite_user(state: Arc<AppState>, data: InviteUserRequest) -> Result<(), UserError> {
     let client = state.pool.get().await?;
 
-    println!("kokot");
-    let existing_user = repositories::user::get_user_by_email(&data.email, &client).await?;
+    let existing_user =
+        repositories::user::get_user_by_email_internal(&data.email, &client).await?;
     if existing_user.is_some() {
         return Err(UserError::UserAlreadyExists);
     }

@@ -9,5 +9,5 @@ pub fn validate_redirect_uri(
     if client.redirect_uris.contains(&redirect_uri) {
         return Ok(redirect_uri);
     }
-    Err(OidcError::InvalidRequest) //todo "redirect_uri" ??
+    Err(OidcError::InvalidRequest("redirect_uri".to_string()))
 }

@@ -1,6 +1,6 @@
 use crate::domain::models::client::Client;
-use crate::domain::models::sso::pkce::Pkce;
-use crate::domain::models::sso::prompt::Prompt;
+use crate::domain::models::oidc::pkce::Pkce;
+use crate::domain::models::oidc::prompt::Prompt;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

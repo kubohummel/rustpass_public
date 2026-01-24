@@ -1,6 +1,5 @@
 use crate::api::models::permission::create_permission_request::CreatePermissionRequest;
 use crate::domain::models::permission::permission::CreatePermission;
-use lettre::transport::smtp::client;
 use uuid::Uuid;
 
 impl CreatePermission {

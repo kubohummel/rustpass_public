@@ -1,8 +1,8 @@
 use crate::api::models::protocol::oidc_auth_response::OidcAuthResponse;
 use crate::app_state::AppState;
 use crate::domain::errors::oidc_error::OidcError;
-use crate::domain::models::sso::auth_query::OidcAuthQuery;
-use crate::domain::models::sso::prompt::Prompt;
+use crate::domain::models::oidc::auth_query::OidcAuthQuery;
+use crate::domain::models::oidc::prompt::Prompt;
 use crate::domain::services::auth::oidc::validate_auth_request::validate_authorize_request;
 use crate::infrastructure::redis::create_temp_session::create_temp_session;
 use crate::infrastructure::redis::get_client_session::get_client_session;
@@ -33,7 +33,7 @@ pub async fn oidc_auth(
     let user_session = if !force_login && let Some(sid) = sso_session_id {
         match get_client_session(&state.redis_client, sid)
             .await
-            .map_err(|e| OidcError::InvalidRequest)?
+            .map_err(|e| OidcError::RedisError(e))?
         {
             Some(sess) => Some(sess),
             None => None,
@@ -60,9 +60,15 @@ pub async fn oidc_auth(
 
     // if user has a session -> generate auth code and redirect
     if let Some(session) = user_session {
-        store_auth_code(&state.redis_client, &code, &validated, session.user_id)
-            .await
-            .map_err(|e| OidcError::InvalidRequest)?;
+        store_auth_code(
+            &state.redis_client,
+            &code,
+            &validated,
+            session.user_id,
+            session.auth_time,
+        )
+        .await
+        .map_err(|e| OidcError::RedisError(e))?;
 
         let mut redirect_to = format!("{}?code={}", validated.redirect_uri, code);
         if let Some(state_param) = &validated.state {
@@ -73,10 +79,10 @@ pub async fn oidc_auth(
     }
 
     // no user session -> create temp auth session and redirect to login URL
-    create_temp_session(&state.redis_client, validated, code)
+    create_temp_session(&state.redis_client, validated, code.clone())
         .await
-        .map_err(|e| OidcError::InvalidRequest)?;
+        .map_err(|e| OidcError::RedisError(e))?;
     Ok(Json(OidcAuthResponse::LoginRequired {
-        login_url: "/login".to_string(), //todo put the correct path here
+        login_url: format!("/oidc-login/{}/{}", realm_id, code),
     }))
 }

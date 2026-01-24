@@ -10,7 +10,6 @@ use crate::api::models::group::group_response::GroupResponse;
 use crate::api::models::origin_url::create_origin_url_request::CreateOriginUrlRequest;
 use crate::api::models::permission::create_permission_request::CreatePermissionRequest;
 use crate::api::models::permission::update_permission_request::UpdatePermissionRequest;
-use crate::api::models::protocol::token_exchange::{TokenExchangeRequest, TokenExchangeResponse};
 use crate::api::models::realm::realm::Realm;
 use crate::api::models::redirect_url::create_redirect_url_request::CreateRedirectUrlRequest;
 use crate::api::models::user::user::UserResponse;
@@ -71,6 +70,7 @@ use utoipa::{Modify, OpenApi};
         auth::identity_handler::identity_handler,
         auth::register_admin_handler::register_admin_handler,
         protocol::token_exchange_handler::token_exchange_handler,
+        auth::get_invite_details_handler::get_invite_details_handler,
 
         admin::get_admin_by_id_handler::get_admin_by_id_handler,
         admin::get_admins_by_realm_handler::get_admins_by_realm_handler,

@@ -5,7 +5,7 @@ use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use uuid::Uuid;
 
 #[allow(clippy::too_many_arguments)]
-pub fn create_jwt(
+pub fn mint_jwt(
     secret: &[u8],
     user_id: Uuid,
     sid: &str,

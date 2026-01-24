@@ -5,6 +5,7 @@ use crate::infrastructure::repositories::client::{
 };
 use dashmap::DashMap;
 use deadpool_postgres::Pool;
+use jsonwebtoken::EncodingKey;
 use uuid::Uuid;
 
 #[derive(Clone, Debug)]
@@ -14,6 +15,8 @@ pub struct AppState {
     pub cfg: AppConfig,
     pub redis_client: redis::Client,
     pub client_cache: DashMap<Uuid, Client>,
+    pub jwt_encoding_key: EncodingKey,
+    pub rsa_public_key_pem: String,
 }
 
 impl AppState {
@@ -22,6 +25,8 @@ impl AppState {
         mailer: lettre::AsyncSmtpTransport<lettre::Tokio1Executor>,
         cfg: AppConfig,
         redis_client: redis::Client,
+        jwt_encoding_key: EncodingKey,
+        rsa_public_key_pem: String,
     ) -> Result<Self, Box<dyn std::error::Error>> {
         let mut conn = pool.get().await?;
 
@@ -45,6 +50,8 @@ impl AppState {
             cfg,
             redis_client,
             client_cache: clients,
+            jwt_encoding_key,
+            rsa_public_key_pem,
         })
     }
 }
