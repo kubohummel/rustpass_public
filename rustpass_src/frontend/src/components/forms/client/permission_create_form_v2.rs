@@ -124,7 +124,7 @@ pub fn PermissionCreateFormV2(props: &PermissionCreateFormV2Props) -> Html {
             <div class="flex gap-3 pt-2">
                 <button
                     type="submit"
-                    class="flex-1 bg-purple-600 hover:bg-purple-500 text-white px-5 py-3 rounded-xl font-bold transition-all shadow-lg shadow-purple-900/20 active:scale-95 disabled:opacity-50"
+                    class="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-900/20 active:scale-95 disabled:opacity-50"
                     disabled={*loading}
                 >
                     {if *loading { "Creating..." } else { "Create Permission" }}
