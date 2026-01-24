@@ -1,7 +1,7 @@
 use uuid::Uuid;
 
 pub fn invite_key(code: &Uuid) -> String {
-    format!("InviteService:invite_token:{}", code)
+    format!("UserInviteService:invite_token:{}", code)
 }
 
 pub fn session_key(session_id: &Uuid) -> String {

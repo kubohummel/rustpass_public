@@ -132,8 +132,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
             "/{user_id}/available-permissions",
             get(get_user_available_permissions_handler),
         )
-        .route("/invite", post(invite_user_handler))
-        .route("/register", post(register_user_handler));
+        .route("/invite", post(invite_user_handler));
 
     let group_routes = Router::new()
         .route("/{group_id}", get(get_group_by_id_handler))
@@ -154,7 +153,6 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/logout", post(logout_admin_handler))
         .route("/refresh", post(refresh_handler))
         .route("/mfa/verify", post(verify_mfa_handler))
-        .route("/user/invite/{token}", get(get_user_invite_details_handler))
         .route(
             "/admin/invite/{token}",
             get(get_admin_invite_details_handler),
