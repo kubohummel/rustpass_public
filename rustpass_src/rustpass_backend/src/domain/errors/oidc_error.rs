@@ -2,17 +2,11 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum OidcError {
-    #[error("Invalid OIDC request")]
-    InvalidRequest,
+    #[error("Invalid OIDC request: {0}")]
+    InvalidRequest(String),
 
     #[error("Unauthorized client")]
     UnauthorizedClient,
-
-    #[error("Access denied, the resource owner or authorization server denied the request")]
-    AccessDenied,
-
-    #[error("Wrong credentials provided")]
-    WrongCredentials,
 
     #[error("Unspupported grant type")]
     UnsupportedGrantType,
@@ -25,6 +19,17 @@ pub enum OidcError {
 
     #[error("Json Web Token error: {0}")]
     JwtError(#[from] jsonwebtoken::errors::Error),
+    #[error("Session not found")]
+    SessionNotFound,
+
+    #[error("Database error: {0}")]
+    DatabaseError(#[from] tokio_postgres::Error),
+
+    #[error("Redis error: {0}")]
+    RedisError(#[from] crate::infrastructure::error::redis::RedisError),
+
+    #[error("database connection error: {0}")]
+    DatabaseConnectionError(#[from] deadpool_postgres::PoolError),
 }
 
 use axum::{
@@ -35,13 +40,20 @@ use axum::{
 impl IntoResponse for OidcError {
     fn into_response(self) -> Response {
         let status = match self {
-            OidcError::InvalidRequest => StatusCode::BAD_REQUEST,
+            OidcError::InvalidRequest(error) => (
+                StatusCode::BAD_REQUEST,
+                format!("Invalid OIDC request: {error}"),
+            ),
 
-            OidcError::UnauthorizedClient => StatusCode::UNAUTHORIZED,
-            OidcError::AccessDenied => StatusCode::FORBIDDEN, //todo idk
-            _ => StatusCode::UNAUTHORIZED,
+            OidcError::UnauthorizedClient => {
+                (StatusCode::UNAUTHORIZED, "Unauthorized client".to_string())
+            }
+            OidcError::SessionNotFound => {
+                (StatusCode::UNAUTHORIZED, "Session not found".to_string())
+            }
+            _ => (StatusCode::UNAUTHORIZED, "Unauthorized".to_string()),
         };
 
-        (status, self.to_string()).into_response()
+        status.into_response()
     }
 }

@@ -39,12 +39,7 @@ impl IntoResponse for AuthError {
 
             AuthError::JwtError(_) => StatusCode::UNAUTHORIZED,
 
-            AuthError::RedisConnectionError(_)
-            | AuthError::DatabaseConnectionError(_)
-            | AuthError::DatabaseQueryError(_)
-            | AuthError::SerdeError(_)
-            | AuthError::InvalidSessionId(_)
-            | AuthError::PasswordHashCreationError => StatusCode::INTERNAL_SERVER_ERROR,
+            _ => StatusCode::INTERNAL_SERVER_ERROR,
         };
 
         (status, self.to_string()).into_response()

@@ -3,6 +3,7 @@ pub mod mint_access_token;
 pub mod mint_id_token;
 pub mod oidc_auth;
 pub mod oidc_token;
+pub mod oidc_login;
 pub mod parse_scopes;
 pub mod pkce;
 pub mod validate_auth_request;

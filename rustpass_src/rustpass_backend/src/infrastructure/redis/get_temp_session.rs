@@ -2,7 +2,6 @@ use redis::AsyncTypedCommands;
 
 use crate::infrastructure::{
     error::redis::RedisError, models::redis::temp_session::TempSession,
-    redis::constants::TEMP_SESSION_PREFIX,
 };
 
 pub async fn get_temp_session(
@@ -11,9 +10,7 @@ pub async fn get_temp_session(
 ) -> Result<Option<TempSession>, RedisError> {
     let mut conn = redis_client.get_multiplexed_async_connection().await?;
 
-    let key = format!("{TEMP_SESSION_PREFIX}{}", temp_session_id);
-
-    match conn.get(&key).await? {
+    match conn.get(temp_session_id).await? {
         None => Ok(None),
         Some(json) => Ok(Some(serde_json::from_str(&json)?)),
     }

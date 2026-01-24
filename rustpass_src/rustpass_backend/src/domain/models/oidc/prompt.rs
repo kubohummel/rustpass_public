@@ -12,7 +12,7 @@ impl Prompt {
             "" => Ok(Prompt::Default),
             "none" => Ok(Prompt::None),
             "login" => Ok(Prompt::Login),
-            _ => Err(OidcError::InvalidRequest),
+            _ => Err(OidcError::InvalidRequest("prompt".to_string())),
         }
     }
 }

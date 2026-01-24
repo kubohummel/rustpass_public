@@ -7,7 +7,7 @@ use crate::infrastructure::redis::constants::SESSION_PREFIX;
 
 pub async fn add_service_to_client_session(
     session_id: Uuid,
-    service_id: Uuid,
+    service_id: String,
     redis_client: &redis::Client,
 ) -> Result<(), RedisError> {
     let mut conn = redis_client.get_multiplexed_async_connection().await?;

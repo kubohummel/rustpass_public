@@ -23,7 +23,7 @@ pub async fn login_user(
         .await?
         .ok_or(AuthError::WrongCredentials)?;
     dbg!("picus");
-    verify_admin_password(login_info.password.as_str(), &admin)?;
+    verify_admin_password(login_info.password.as_str(), &admin.password_hash)?;
     dbg!("verificed");
     let code: u32 = {
         use rand::Rng;

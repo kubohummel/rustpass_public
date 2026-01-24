@@ -32,6 +32,7 @@ use crate::api::handlers::permission::remove_user_permission_handler::remove_use
 use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
 use crate::api::handlers::protocol::oidc_auth_handler::oidc_auth_handler;
 use crate::api::handlers::protocol::oidc_token_handler::oidc_token_handler;
+use crate::api::handlers::protocol::oidc_login_handler::oidc_login_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
 use crate::api::handlers::realm::get_all_realms_handler::get_all_realms_handler;
@@ -147,7 +148,8 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
 
     let protocol_routes = Router::new()
         .route("/openid-connect/auth", get(oidc_auth_handler))
-        .route("/openid-connect/token", post(oidc_token_handler));
+        .route("/openid-connect/token", post(oidc_token_handler))
+        .route("/login", post(oidc_login_handler));
 
     let realm_routes = Router::new()
         .nest("/user", user_routes)

@@ -27,23 +27,21 @@ pub async fn validate_authorize_request(
 
     // response_type must be "code"
     if q.response_type.clone().unwrap_or_default() != "code" {
-        return Err(OidcError::InvalidRequest); //todo wrong response_type
+        return Err(OidcError::InvalidRequest("response_type".to_string())); 
     }
 
     let scopes = parse_scopes(&client, &q.scope)?;
 
-    // prompt parsing
-    let prompt = Prompt::parse(q.prompt.clone()).map_err(|_| OidcError::InvalidRequest)?; //todo add "prompt"
+    let prompt = Prompt::parse(q.prompt.clone()).map_err(|_| OidcError::InvalidRequest("prompt".to_string()))?; 
     let pkce = validate_pkce(&client, &q)?;
 
     if q.state.clone().unwrap_or_default().is_empty() {
-        return Err(OidcError::InvalidRequest);
-    } //todo add "state"
+        return Err(OidcError::InvalidRequest("state".to_string()));
+    }
 
-    // nonce recommended for OIDC
     if q.nonce.clone().unwrap_or_default().is_empty() {
-        return Err(OidcError::InvalidRequest);
-    } //todo "nonce"
+        return Err(OidcError::InvalidRequest("nonce".to_string()));
+    }
 
     Ok(ValidatedOidcAuth {
         realm_id,

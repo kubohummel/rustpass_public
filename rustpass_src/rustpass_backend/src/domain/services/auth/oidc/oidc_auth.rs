@@ -33,7 +33,7 @@ pub async fn oidc_auth(
     let user_session = if !force_login && let Some(sid) = sso_session_id {
         match get_client_session(&state.redis_client, sid)
             .await
-            .map_err(|e| OidcError::InvalidRequest)?
+            .map_err(|e| OidcError::RedisError(e))?
         {
             Some(sess) => Some(sess),
             None => None,
@@ -68,7 +68,7 @@ pub async fn oidc_auth(
             session.auth_time,
         )
         .await
-        .map_err(|e| OidcError::InvalidRequest)?;
+        .map_err(|e| OidcError::RedisError(e))?;
 
         let mut redirect_to = format!("{}?code={}", validated.redirect_uri, code);
         if let Some(state_param) = &validated.state {
@@ -81,8 +81,8 @@ pub async fn oidc_auth(
     // no user session -> create temp auth session and redirect to login URL
     create_temp_session(&state.redis_client, validated, code)
         .await
-        .map_err(|e| OidcError::InvalidRequest)?;
+        .map_err(|e| OidcError::RedisError(e))?;
     Ok(Json(OidcAuthResponse::LoginRequired {
-        login_url: "/login".to_string(), //todo correct path
+        login_url: format!("/realms/{}/login", realm_id),
     }))
 }

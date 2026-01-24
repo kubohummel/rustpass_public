@@ -1,7 +1,5 @@
 use crate::domain::models::oidc::validated_auth::ValidatedOidcAuth;
-use crate::infrastructure::{
-    error::redis::RedisError, models::redis::temp_session::TempSession,
-};
+use crate::infrastructure::{error::redis::RedisError, models::redis::temp_session::TempSession};
 use redis::AsyncTypedCommands;
 
 pub async fn create_temp_session(

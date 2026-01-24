@@ -10,7 +10,9 @@ pub fn validate_pkce(client: &Client, q: &OidcAuthQuery) -> Result<Option<Pkce>,
     match (&q.code_challenge, &q.code_challenge_method) {
         (Some(challenge), Some(method)) => {
             if method != "S256" {
-                return Err(OidcError::InvalidRequest); //todo "code_challenge_method"
+                return Err(OidcError::InvalidRequest(
+                    "code_challenge_method".to_string(),
+                ));
             }
             validate_pkce_challenge(challenge)?;
             Ok(Some(Pkce {
@@ -19,8 +21,6 @@ pub fn validate_pkce(client: &Client, q: &OidcAuthQuery) -> Result<Option<Pkce>,
             }))
         }
         (None, None) if !pkce_required => Ok(None),
-        _ => {
-            Err(OidcError::InvalidRequest) //todo "pkce"
-        }
+        _ => Err(OidcError::InvalidRequest("pkce".to_string())),
     }
 }
