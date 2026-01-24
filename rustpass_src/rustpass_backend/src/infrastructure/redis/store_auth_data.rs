@@ -14,7 +14,7 @@ pub async fn store_auth_code(
     auth_time: i64,
 ) -> Result<(), RedisError> {
     let mut conn = redis.get_multiplexed_async_connection().await?;
-    let key = format!("{AUTH_CODE_META_DATA_PREFIX}{}", code);
+    let key = format!("{AUTH_CODE_META_DATA_PREFIX}{code}");
 
     let payload = AuthCodeMetaData{
         user_id,

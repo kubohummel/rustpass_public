@@ -25,7 +25,7 @@ pub async fn oidc_login_handler(
     Query(query): Query<OidcLoginQuery>,
     cookies: Cookies,
     Json(payload): Json<OidcLoginPayload>,
-) -> Result<impl IntoResponse, OidcError> {
+) -> Result<Redirect, OidcError> {
     let (redirect_url, cookie) = oidc_login(state, query.code, payload).await?;
 
     cookies.add(cookie);
