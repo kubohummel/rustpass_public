@@ -59,10 +59,7 @@ pub fn OriginUrlForm(props: &OriginUrlFormProps) -> Html {
             wasm_bindgen_futures::spawn_local(async move {
                 let dto = CreateOriginUrlRequest { url };
 
-                let path = format!(
-                    "/realm/{}/client/{}/origin_url/create",
-                    realm_id, client_id
-                );
+                let path = format!("/realm/{}/client/{}/origin_url/create", realm_id, client_id);
 
                 let response = api_post(&path, &dto).await;
 
