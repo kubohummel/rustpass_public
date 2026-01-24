@@ -1,4 +1,4 @@
-use crate::components::realm::realm_management::RealmManagementModal;
+use crate::components::forms::realm::realm_management::RealmManagementModal;
 use crate::components::sidebar::Sidebar;
 use crate::models::admin::AdminRole;
 use crate::models::realm::Realm;
