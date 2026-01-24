@@ -2,7 +2,9 @@ use axum::{Json, extract::State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
 
-use crate::api::models::auth::password_reset::{RequestPasswordResetRequest, RequestPasswordResetResponse};
+use crate::api::models::auth::password_reset::{
+    RequestPasswordResetRequest, RequestPasswordResetResponse,
+};
 use crate::app_state::AppState;
 use crate::domain::errors::auth_error::AuthError;
 use crate::domain::services::auth::request_password_reset::request_password_reset;
@@ -24,7 +26,7 @@ pub async fn request_password_reset_handler(
     Json(payload): Json<RequestPasswordResetRequest>,
 ) -> Result<Json<RequestPasswordResetResponse>, AuthError> {
     request_password_reset(payload.email, payload.return_to, state).await?;
-    
+
     Ok(Json(RequestPasswordResetResponse {
         message: "If the email exists, a password reset link has been sent".to_string(),
     }))

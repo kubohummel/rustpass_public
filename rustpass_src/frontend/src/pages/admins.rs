@@ -1,3 +1,4 @@
+use crate::components::forms::admin::AdminInviteForm;
 use crate::components::{DeleteConfirm, Modal};
 use crate::models::admin::{Admin, AdminRole};
 use crate::utils::api::{api_delete, api_get};
@@ -15,6 +16,7 @@ pub fn AdminsPage(props: &AdminsPageProps) -> Html {
     let admins = use_state(Vec::<Admin>::new);
     let loading = use_state(|| true);
     let admin_to_delete = use_state(|| None::<AdminRowProps>);
+    let show_invite_modal = use_state(|| false);
     let current_realm_id = props.current_realm_id;
 
     // Fetch admins on mount
@@ -58,9 +60,11 @@ pub fn AdminsPage(props: &AdminsPageProps) -> Html {
 
     let on_close_all = {
         let admin_to_delete = admin_to_delete.clone();
+        let show_invite_modal = show_invite_modal.clone();
         let refresh = refresh_admins.clone();
         Callback::from(move |_: ()| {
             admin_to_delete.set(None);
+            show_invite_modal.set(false);
             refresh.emit(());
         })
     };
@@ -86,6 +90,13 @@ pub fn AdminsPage(props: &AdminsPageProps) -> Html {
         })
     };
 
+    let on_invite_click = {
+        let show_invite_modal = show_invite_modal.clone();
+        Callback::from(move |_: MouseEvent| {
+            show_invite_modal.set(true);
+        })
+    };
+
     html! {
         <div class="space-y-6 animate-in fade-in duration-500">
             <div class="flex justify-between items-center px-2">
@@ -93,6 +104,13 @@ pub fn AdminsPage(props: &AdminsPageProps) -> Html {
                     <h2 class="text-3xl font-bold tracking-tight">{"Administrator Management"}</h2>
                     <p class="text-gray-500 text-sm">{"System administrators with full access privileges."}</p>
                 </div>
+                <button
+                    onclick={on_invite_click}
+                    class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-purple-900/40 transition-all active:scale-95 flex items-center gap-2"
+                >
+                    <span>{"+"}</span>
+                    <span>{"Invite Admin"}</span>
+                </button>
             </div>
 
             <div class="bg-gray-900/50 border border-gray-800 rounded-2xl overflow-hidden backdrop-blur-sm">
@@ -159,6 +177,16 @@ pub fn AdminsPage(props: &AdminsPageProps) -> Html {
                         entity_type="Administrator"
                         on_cancel={on_close_modal.clone()}
                         on_confirm={on_confirm_delete.clone()}
+                    />
+                </Modal>
+            }
+
+            if *show_invite_modal {
+                <Modal title="Invite Administrator" on_close={on_close_modal.clone()}>
+                    <AdminInviteForm
+                        realm_id={Some(current_realm_id)}
+                        admin_id={props.current_admin_id}
+                        on_success={on_close_all.clone()}
                     />
                 </Modal>
             }

@@ -1,9 +1,10 @@
 use uuid::Uuid;
 
-use crate::domain::{enums::roles::UserRole, models::admin::Admin};
+use crate::domain::enums::roles::UserRole;
+use crate::domain::models::admin::{Admin, AdminWithPassword, CreateAdmin};
 
-pub mod update_admin_password;
 pub mod get_admin_by_email;
+pub mod update_admin_password;
 
 pub async fn get_admin_by_id(
     id: Uuid,
@@ -29,7 +30,7 @@ pub async fn get_admin_by_email_internal(
 ) -> Result<Option<Admin>, tokio_postgres::Error> {
     let row = client
         .query_opt(
-            "SELECT id, role_id, email, first_name, last_name, created_at, realm_id, password_hash \
+            "SELECT id, role_id, email, first_name, last_name, created_at, realm_id \
              FROM \"admin\" WHERE email = $1 AND delete_flag = false",
             &[&email],
         )
@@ -37,6 +38,41 @@ pub async fn get_admin_by_email_internal(
 
     match row {
         Some(row) => Ok(Some(try_from_row(&row)?)),
+        None => Ok(None),
+    }
+}
+
+pub async fn get_admin_by_email_with_password(
+    email: &str,
+    client: &tokio_postgres::Client,
+) -> Result<Option<AdminWithPassword>, tokio_postgres::Error> {
+    let row = client
+        .query_opt(
+            "SELECT id, role_id, email, first_name, last_name, created_at, realm_id, password_hash \
+             FROM \"admin\" WHERE email = $1 AND delete_flag = false",
+            &[&email],
+        )
+        .await?;
+
+    match row {
+        Some(row) => {
+            let role: i64 = row.try_get("role_id")?;
+            let role = match role {
+                1 => UserRole::SystemAdmin,
+                _ => UserRole::Admin,
+            };
+
+            Ok(Some(AdminWithPassword {
+                id: row.try_get("id")?,
+                role,
+                email: row.try_get("email")?,
+                first_name: row.try_get("first_name")?,
+                last_name: row.try_get("last_name")?,
+                created_at: row.try_get("created_at")?,
+                realm_id: row.try_get("realm_id")?,
+                password_hash: row.try_get("password_hash")?,
+            }))
+        }
         None => Ok(None),
     }
 }
@@ -55,9 +91,10 @@ pub async fn delete_admin(
 }
 
 pub async fn create_admin(
-    admin: &Admin,
+    admin: &CreateAdmin,
     client: &tokio_postgres::Client,
 ) -> Result<Admin, tokio_postgres::Error> {
+    let role_id = admin.role.clone() as i64;
     let row = client
         .query_one(
             "INSERT INTO \"admin\" (realm_id, email, first_name, last_name, role_id, password_hash) \
@@ -68,7 +105,7 @@ pub async fn create_admin(
                 &admin.email,
                 &admin.first_name,
                 &admin.last_name,
-                &(admin.role.clone() as i32),
+                &role_id,
                 &admin.password_hash,
             ],
         )
@@ -89,7 +126,7 @@ pub async fn update_admin(
         .query_one(
             "UPDATE \"admin\" SET email = $1, first_name = $2, last_name = $3, role_id = $4 \
              WHERE id = $5 AND delete_flag = false \
-             RETURNING id, role_id, email, first_name, last_name, created_at, realm_id, password_hash",
+             RETURNING id, role_id, email, first_name, last_name, created_at, realm_id",
             &[&email, &first_name, &last_name, &role_id, &id],
         )
         .await?;
@@ -131,6 +168,5 @@ pub fn try_from_row(row: &tokio_postgres::Row) -> Result<Admin, tokio_postgres::
         last_name: row.try_get("last_name")?,
         created_at: row.try_get("created_at")?,
         realm_id: row.try_get("realm_id")?,
-        password_hash: row.try_get("password_hash")?,
     })
 }

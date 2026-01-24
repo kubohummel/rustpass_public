@@ -13,7 +13,9 @@ pub async fn get_admin_by_email(
         .await?;
 
     match row {
-        Some(row) => Ok(Some(crate::infrastructure::repositories::admin::try_from_row(&row)?)),
+        Some(row) => Ok(Some(
+            crate::infrastructure::repositories::admin::try_from_row(&row)?,
+        )),
         None => Ok(None),
     }
 }

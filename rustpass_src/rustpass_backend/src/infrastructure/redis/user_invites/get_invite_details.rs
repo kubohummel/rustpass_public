@@ -5,7 +5,7 @@ use uuid::Uuid;
 use crate::{
     api::models::redis::invite::RedisInvite,
     app_state::AppState,
-    infrastructure::{error::redis::RedisError, redis::constants::INVITE_DETAILS_PREFIX},
+    infrastructure::{error::redis::RedisError, redis::constants::USER_INVITE_DETAILS_PREFIX},
 };
 
 pub async fn get_invite_details(
@@ -17,9 +17,9 @@ pub async fn get_invite_details(
         .get_multiplexed_async_connection()
         .await?;
 
-    println!("{}{}", INVITE_DETAILS_PREFIX, token);
+    println!("{}{}", USER_INVITE_DETAILS_PREFIX, token);
     let invite_data: Option<String> = redis
-        .get(format!("{}{}", INVITE_DETAILS_PREFIX, token))
+        .get(format!("{}{}", USER_INVITE_DETAILS_PREFIX, token))
         .await?;
 
     println!("kokot");

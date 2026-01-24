@@ -55,6 +55,9 @@ pub enum Route {
     #[at("/reset-password/:token")]
     ResetPassword { token: String },
 
+    #[at("/admin/register/:token")]
+    AdminRegister { token: String },
+
     #[not_found]
     #[at("/404")]
     NotFound,
@@ -116,6 +119,9 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         }
         Route::ResetPassword { token } => {
             html! { <pages::ResetPasswordPage token={token} /> }
+        }
+        Route::AdminRegister { token } => {
+            html! { <pages::AdminRegisterPage token={token} /> }
         }
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }

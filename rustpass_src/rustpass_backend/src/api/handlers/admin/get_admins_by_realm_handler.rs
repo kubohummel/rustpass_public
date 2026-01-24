@@ -1,5 +1,5 @@
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::admin::Admin;
+use crate::api::models::admin::admin_response::AdminResponse;
 use crate::app_state::AppState;
 use crate::domain::services;
 use axum::Json;
@@ -15,7 +15,7 @@ use uuid::Uuid;
         ("realm_id" = Uuid, Path, description = "Realm ID")
     ),
     responses(
-        (status = 200, body = Vec<Admin>,
+        (status = 200, body = Vec<AdminResponse>,
             description = "Returns only admins for the specified realm"),
     ),
     tag = "admin"
@@ -24,7 +24,7 @@ use uuid::Uuid;
 pub async fn get_admins_by_realm_handler(
     State(state): State<Arc<AppState>>,
     Path(realm_id): Path<Uuid>,
-) -> Result<Json<Vec<Admin>>, ApiError> {
+) -> Result<Json<Vec<AdminResponse>>, ApiError> {
     let admins = services::admin::get_admins_by_realm::get_admins_by_realm(state, realm_id).await?;
 
     Ok(Json(admins))

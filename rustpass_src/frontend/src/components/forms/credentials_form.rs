@@ -106,7 +106,7 @@ pub fn CredentialsForm(props: &CredentialsFormProps) -> Html {
                 let request_body = UpdateCredentialsRequest {
                     realm_id: current_user.realm_id.unwrap_or_default(),
                     email: current_user.email,
-                    password_hash: password_to_send,
+                    password: password_to_send,
                     first_name,
                     last_name,
                     role: current_user.role,

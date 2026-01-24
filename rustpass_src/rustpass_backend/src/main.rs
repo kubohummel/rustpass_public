@@ -22,7 +22,6 @@ async fn main() {
     println!("private pem path: {}", app_cfg.rsa_private_key_path);
     println!("private pem path: {}", app_cfg.rsa_private_key_path);
 
-
     let private_pem = app_cfg.load_rsa_private_pem().unwrap();
     let public_pem = app_cfg.load_rsa_public_pem().unwrap();
 

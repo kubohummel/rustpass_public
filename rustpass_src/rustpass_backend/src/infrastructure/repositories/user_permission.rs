@@ -41,25 +41,6 @@ pub async fn get_user_permissions(
     Ok(permissions)
 }
 
-pub async fn get_permission_users(
-    permission_id: Uuid,
-    client: &tokio_postgres::Client,
-) -> Result<Vec<UserPermission>, Error> {
-    let rows = client
-        .query(
-            "SELECT user_id, permission_id, created_by, created_at \
-             FROM user_permission WHERE permission_id = $1",
-            &[&permission_id],
-        )
-        .await?;
-
-    let mut permissions = Vec::with_capacity(rows.len());
-    for row in rows.iter() {
-        permissions.push(try_from_row(row)?);
-    }
-    Ok(permissions)
-}
-
 pub async fn get_user_permission(
     user_id: Uuid,
     permission_id: Uuid,

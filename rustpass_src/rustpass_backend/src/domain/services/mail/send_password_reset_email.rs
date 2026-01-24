@@ -1,6 +1,6 @@
-use lettre::{Message, SmtpTransport, Transport};
-use lettre::message::{header, MultiPart, SinglePart};
+use lettre::message::{MultiPart, SinglePart, header};
 use lettre::transport::smtp::authentication::Credentials;
+use lettre::{Message, SmtpTransport, Transport};
 
 use crate::app_config::MailConfig;
 use crate::domain::errors::auth_error::AuthError;
@@ -15,14 +15,19 @@ pub async fn send_password_reset_email(
 ) -> Result<(), AuthError> {
     // URL encode the token to handle special characters like ':'
     let encoded_token = urlencoding::encode(reset_token);
-    
+
     // Build reset URL with optional return_to parameter
     let reset_url = if let Some(return_path) = return_to {
-        format!("{}/reset-password/{}?return_to={}", frontend_url, encoded_token, urlencoding::encode(&return_path))
+        format!(
+            "{}/reset-password/{}?return_to={}",
+            frontend_url,
+            encoded_token,
+            urlencoding::encode(&return_path)
+        )
     } else {
         format!("{}/reset-password/{}", frontend_url, encoded_token)
     };
-    
+
     let html_body = format!(
         r#"
         <!DOCTYPE html>
@@ -61,15 +66,11 @@ pub async fn send_password_reset_email(
         .from(
             format!("RustPass <{}>", mail_config.account)
                 .parse()
-                .map_err(|e: lettre::address::AddressError| {
-                    AuthError::MailError(e.to_string())
-                })?,
+                .map_err(|e: lettre::address::AddressError| AuthError::MailError(e.to_string()))?,
         )
         .to(format!("{} <{}>", recipient_name, recipient_email)
             .parse()
-            .map_err(|e: lettre::address::AddressError| {
-                AuthError::MailError(e.to_string())
-            })?)
+            .map_err(|e: lettre::address::AddressError| AuthError::MailError(e.to_string()))?)
         .subject("Password Reset Request")
         .multipart(
             MultiPart::alternative()
@@ -86,10 +87,7 @@ pub async fn send_password_reset_email(
         )
         .map_err(|e| AuthError::MailError(e.to_string()))?;
 
-    let creds = Credentials::new(
-        mail_config.account.clone(),
-        mail_config.password.clone(),
-    );
+    let creds = Credentials::new(mail_config.account.clone(), mail_config.password.clone());
 
     let mailer = SmtpTransport::relay(&mail_config.smtp_server)
         .map_err(|e| AuthError::MailError(e.to_string()))?
