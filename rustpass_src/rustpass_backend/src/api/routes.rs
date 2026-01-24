@@ -4,7 +4,7 @@ use crate::api::handlers::auth::identity_handler::identity_handler;
 use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::auth::logout_handler::logout_admin_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
-use crate::api::handlers::auth::token_exchange_handler::token_exchange_handler;
+use crate::api::handlers::protocol::token_exchange_handler::token_exchange_handler;
 use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
 use crate::api::handlers::client::create_client_handler::create_client_handler;
 use crate::api::handlers::client::delete_client_handler::delete_client_handler;
