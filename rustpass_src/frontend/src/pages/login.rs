@@ -8,7 +8,7 @@ use crate::utils::api::public_api_post;
 
 #[derive(Serialize)]
 struct LoginRequest {
-    username: String,
+    email: String,
     password: String,
 }
 
@@ -29,14 +29,14 @@ enum LoginResponse {
 
 #[component]
 pub fn LoginPage() -> Html {
-    let username_ref = use_node_ref();
+    let email_ref = use_node_ref();
     let password_ref = use_node_ref();
     let error_message = use_state(|| None::<String>);
     let loading = use_state(|| false);
     let navigator = use_navigator().unwrap();
 
     let on_submit = {
-        let username_ref = username_ref.clone();
+        let email_ref = email_ref.clone();
         let password_ref = password_ref.clone();
         let error_message = error_message.clone();
         let loading = loading.clone();
@@ -45,7 +45,7 @@ pub fn LoginPage() -> Html {
         Callback::from(move |e: SubmitEvent| {
             e.prevent_default();
 
-            let username = username_ref
+            let email = email_ref
                 .cast::<HtmlInputElement>()
                 .map(|input| input.value())
                 .unwrap_or_default();
@@ -55,8 +55,8 @@ pub fn LoginPage() -> Html {
                 .map(|input| input.value())
                 .unwrap_or_default();
 
-            if username.is_empty() || password.is_empty() {
-                error_message.set(Some("Username and password are required".to_string()));
+            if email.is_empty() || password.is_empty() {
+                error_message.set(Some("Email and password are required".to_string()));
                 return;
             }
 
@@ -68,7 +68,7 @@ pub fn LoginPage() -> Html {
             error_message.set(None);
 
             wasm_bindgen_futures::spawn_local(async move {
-                let request_body = LoginRequest { username, password };
+                let request_body = LoginRequest { email, password };
 
                 let response = public_api_post("/auth/login", &request_body).await;
 
@@ -109,7 +109,7 @@ pub fn LoginPage() -> Html {
                                 }
                             }
                         } else {
-                            error_message.set(Some("Invalid username or password".to_string()));
+                            error_message.set(Some("Invalid email or password".to_string()));
                         }
                     }
                     Err(_) => {
@@ -132,15 +132,15 @@ pub fn LoginPage() -> Html {
 
                     <form onsubmit={on_submit} class="space-y-5">
                         <div>
-                            <label for="username" class="block text-sm font-medium text-gray-400 mb-2">
-                                {"Username"}
+                            <label for="email" class="block text-sm font-medium text-gray-400 mb-2">
+                                {"Email"}
                             </label>
                             <input
-                                ref={username_ref}
-                                type="text"
-                                id="username"
+                                ref={email_ref}
+                                type="email"
+                                id="email"
                                 class="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
-                                placeholder="admin"
+                                placeholder="admin@example.com"
                                 disabled={*loading}
                             />
                         </div>
@@ -185,7 +185,7 @@ pub fn LoginPage() -> Html {
 
                     <div class="mt-6 pt-6 border-t border-gray-800">
                         <p class="text-xs text-gray-600 text-center">
-                            {"Test credentials: admin / admin"}
+                            {"Admin login - use your email address"}
                         </p>
                     </div>
                 </div>

@@ -1,4 +1,4 @@
-use crate::models::user::{UpdateCredentialsRequest, User};
+use crate::models::admin::{Admin, UpdateCredentialsRequest};
 use crate::router::Route;
 use crate::utils::api::api_put;
 use uuid::Uuid;
@@ -8,7 +8,7 @@ use yew_router::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct CredentialsFormProps {
-    pub user: Option<User>,
+    pub user: Option<Admin>,
     pub loading: bool,
     pub realm_id: Uuid,
     pub on_submit: Callback<()>,
@@ -104,17 +104,15 @@ pub fn CredentialsForm(props: &CredentialsFormProps) -> Html {
 
             wasm_bindgen_futures::spawn_local(async move {
                 let request_body = UpdateCredentialsRequest {
-                    realm_id: current_user.realm_id,
-                    role_id: current_user.role_id,
-                    username: current_user.username,
+                    realm_id: current_user.realm_id.unwrap_or_default(),
                     email: current_user.email,
                     password_hash: password_to_send,
                     first_name,
                     last_name,
-                    created_by: None,
+                    role: current_user.role,
                 };
 
-                let path = format!("/realm/{}/user/{}", realm_id, user_id);
+                let path = format!("/realm/{}/admin/{}", realm_id, user_id);
 
                 match api_put(&path, &request_body).await {
                     Ok(response) if response.ok() => {
@@ -147,14 +145,8 @@ pub fn CredentialsForm(props: &CredentialsFormProps) -> Html {
             if let Some(user) = props.user.as_ref() {
                 <>
                     // Immutable Info
-                    <div class="grid grid-cols-2 gap-4 bg-gray-900/30 p-4 rounded-xl border border-gray-800">
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">{"Username"}</label>
-                            <div class="text-gray-300 font-mono text-sm">{&user.username}</div>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">{"Email"}</label>
-                            <div class="text-gray-300 font-mono text-sm">{&user.email}</div>
+                    <div class="grid grid-cols-1 gap-4 bg-gray-900/30 p-4 rounded-xl border border-gray-800">                        <div>
+                            <label class="block text-[10px] font-black text-gray-500 uppercase tracking-widest mb-1">{"Email"}</label>                            <div class="text-gray-300 font-mono text-sm">{&user.email}</div>
                         </div>
                     </div>
 

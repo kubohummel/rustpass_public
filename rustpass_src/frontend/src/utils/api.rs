@@ -1,9 +1,10 @@
-use crate::models::user::UserRole;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
+
+use crate::models::admin::AdminRole;
 
 #[allow(dead_code)]
 #[derive(Serialize)]
@@ -207,7 +208,7 @@ pub async fn public_api_post(
 pub struct JwtPayload {
     pub sub: Uuid,
     pub realm_id: Uuid,
-    pub role: UserRole,
+    pub role: AdminRole,
 }
 
 pub fn get_claims_from_token(token: &str) -> Option<JwtPayload> {

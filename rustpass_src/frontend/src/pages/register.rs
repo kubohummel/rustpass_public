@@ -16,13 +16,11 @@ struct InviteDetails {
     email: String,
     first_name: String,
     last_name: String,
-    username: String,
 }
 
 #[derive(Serialize)]
 struct RegisterRequest {
     token: String,
-    username: String,
     first_name: String,
     last_name: String,
     password: String,
@@ -111,7 +109,6 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
 
             let request_body = RegisterRequest {
                 token: token_clone.clone(),
-                username: details.username.clone(),
                 first_name: details.first_name.clone(),
                 last_name: details.last_name.clone(),
                 password: pwd.clone(),
@@ -169,10 +166,6 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
                                         <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">{"Last Name"}</label>
                                         <div class="text-gray-300">{&details.last_name}</div>
                                     </div>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">{"Username"}</label>
-                                    <div class="text-gray-300 font-mono text-sm">{&details.username}</div>
                                 </div>
                             </div>
 

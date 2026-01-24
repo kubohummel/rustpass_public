@@ -100,7 +100,7 @@ pub async fn get_user_by_email(
 ) -> Result<Option<User>, Error> {
     let row = client
         .query_opt(
-            "SELECT id, realm_id, role_id, email, password_hash, first_name, last_name, created_at, created_by \
+            "SELECT id, realm_id, email, password_hash, first_name, last_name, created_at, created_by \
              FROM \"user\" WHERE email = $1 AND delete_flag = false",
             &[&email],
         )

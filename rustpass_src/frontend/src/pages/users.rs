@@ -1,5 +1,5 @@
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
-use crate::models::user::{User, UserRole};
+use crate::models::user::{User};
 use crate::utils::api::{api_delete, api_get};
 use uuid::Uuid;
 use yew::prelude::*;
@@ -96,8 +96,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
         <div class="space-y-6 animate-in fade-in duration-500">
             <div class="flex justify-between items-center px-2">
                 <div>
-                    <h2 class="text-3xl font-bold tracking-tight">{"Identity Management"}</h2>
-                    <p class="text-gray-500 text-sm">{"Active users within the current cryptographic realm."}</p>
+                    <h2 class="text-3xl font-bold tracking-tight">{"User Management"}</h2>
+                    <p class="text-gray-500 text-sm">{"End users within the current realm (no login access)."}</p>
                 </div>
                 <button
                     onclick={let s = is_invite_open.clone(); move |_| s.set(true)}
@@ -112,10 +112,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                     <thead class="bg-gray-800/30 text-gray-500 uppercase text-[10px] tracking-[0.15em] font-black border-b border-gray-800">
                         <tr>
                             <th class="px-6 py-5">{"Email Address"}</th>
-                            <th class="px-6 py-5">{"Username"}</th>
                             <th class="px-6 py-5">{"First Name"}</th>
                             <th class="px-6 py-5">{"Last Name"}</th>
-                            <th class="px-6 py-5">{"Access Level"}</th>
                             <th class="px-6 py-5 text-right">{"Operations"}</th>
                         </tr>
                     </thead>
@@ -145,11 +143,9 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                                                 <UserRow
                                                     key={user.id.to_string()}
                                                     id={user.id}
-                                                    username={user.username.clone()}
                                                     email={user.email.clone()}
                                                     first={user.first_name.clone()}
                                                     last={user.last_name.clone()}
-                                                    role_id={user.role_id}
                                                     on_edit={
                                                         let s = user_to_edit.clone();
                                                         Callback::from(move |u| s.set(Some(u)))
@@ -198,20 +194,15 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
 #[derive(Properties, PartialEq, Clone)]
 pub struct UserRowProps {
     pub id: Uuid,
-    pub username: String,
     pub first: String,
     pub last: String,
     pub email: String,
-    pub role_id: i64,
     pub on_edit: Callback<UserRowProps>,
     pub on_delete: Callback<UserRowProps>,
 }
 
 #[component]
 fn UserRow(props: &UserRowProps) -> Html {
-    let role = UserRole::from(props.role_id);
-    let (label, classes) = role.to_config();
-
     let on_edit = {
         let props = props.clone();
         Callback::from(move |_: MouseEvent| props.on_edit.emit(props.clone()))
@@ -232,17 +223,8 @@ fn UserRow(props: &UserRowProps) -> Html {
                     </code>
                 </div>
             </td>
-            <td class="px-6 py-5 font-mono text-gray-400">
-                <span class="text-gray-600 mr-1">{"u/"}</span>
-                {&props.username}
-            </td>
             <td class="px-6 py-4 text-gray-400 font-medium">{&props.first}</td>
             <td class="px-6 py-4 text-gray-400 font-medium">{&props.last}</td>
-            <td class="px-6 py-4">
-                <span class={format!("px-2.5 py-1 rounded-md border text-[10px] font-black tracking-wider {}", classes)}>
-                    {label}
-                </span>
-            </td>
             <td class="px-6 py-5 text-right">
                 <div class="flex justify-end items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
                     <button

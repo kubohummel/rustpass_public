@@ -21,7 +21,7 @@ create table if not exists "role"
     description text         not null default ''
 );
 
-create table if not exists admin
+create table if not exists "admin"
 (
     id            uuid not null default uuid_generate_v4() primary key,
 

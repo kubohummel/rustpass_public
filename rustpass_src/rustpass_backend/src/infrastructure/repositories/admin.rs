@@ -8,7 +8,7 @@ pub async fn get_admin_by_id(
 ) -> Result<Option<Admin>, tokio_postgres::Error> {
     let row = client
         .query_opt(
-            "SELECT id, role_id, email, first_name, last_name, created_at, realm_id \
+            "SELECT id, role_id, email, first_name, last_name, created_at, realm_id, password_hash \
              FROM \"admin\" WHERE id = $1 AND delete_flag = false",
             &[&id],
         )
@@ -26,11 +26,12 @@ pub async fn get_admin_by_email(
 ) -> Result<Option<Admin>, tokio_postgres::Error> {
     let row = client
         .query_opt(
-            "SELECT id, role_id, email, first_name, last_name, created_at, realm_id \
+            "SELECT id, role_id, email, first_name, last_name, created_at, realm_id, password_hash \
              FROM \"admin\" WHERE email = $1 AND delete_flag = false",
             &[&email],
         )
         .await?;
+
 
     match row {
         Some(row) => Ok(Some(try_from_row(&row)?)),

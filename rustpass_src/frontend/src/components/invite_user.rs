@@ -14,16 +14,12 @@ pub fn UserInviteForm(props: &UserInviteFormProps) -> Html {
     let email_ref = use_node_ref();
     let first_name_ref = use_node_ref();
     let last_name_ref = use_node_ref();
-    let username_ref = use_node_ref();
-    let role_ref = use_node_ref();
     let is_loading = use_state(|| false);
 
     let on_submit = {
         let email_ref = email_ref.clone();
         let first_name_ref = first_name_ref.clone();
         let last_name_ref = last_name_ref.clone();
-        let username_ref = username_ref.clone();
-        let role_ref = role_ref.clone();
         let realm_id = props.realm_id;
         let admin_id = props.admin_id;
         let on_success = props.on_success.clone();
@@ -45,23 +41,11 @@ pub fn UserInviteForm(props: &UserInviteFormProps) -> Html {
                 .cast::<web_sys::HtmlInputElement>()
                 .unwrap()
                 .value();
-            let username = username_ref
-                .cast::<web_sys::HtmlInputElement>()
-                .unwrap()
-                .value();
-            let role = role_ref
-                .cast::<web_sys::HtmlSelectElement>()
-                .unwrap()
-                .value()
-                .parse::<i32>()
-                .unwrap_or(3);
 
             let dto = InviteUserDto {
                 email,
                 first_name,
                 last_name,
-                username,
-                role,
                 user_id: admin_id,
                 realm_id,
             };
@@ -110,21 +94,6 @@ pub fn UserInviteForm(props: &UserInviteFormProps) -> Html {
                         class="w-full bg-gray-950 border border-gray-800 rounded-xl py-3 px-4 text-gray-300 focus:outline-none focus:border-gray-600 transition-all"
                         placeholder="Doe" />
                 </div>
-            </div>
-
-            <div class="space-y-2">
-                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest">{"Username"}</label>
-                <input ref={username_ref} type="text" required=true
-                    class="w-full bg-gray-950 border border-gray-800 rounded-xl py-3 px-4 text-gray-300 font-mono focus:outline-none focus:border-gray-600 transition-all"
-                    placeholder="johndoe" />
-            </div>
-
-            <div class="space-y-2">
-                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest">{"Assign Initial Role"}</label>
-                <select ref={role_ref} class="w-full bg-gray-950 border border-gray-800 rounded-xl py-3 px-4 text-gray-300 focus:outline-none focus:border-gray-600 appearance-none cursor-pointer">
-                    <option value="3">{"User"}</option>
-                    <option value="2">{"Admin"}</option>
-                </select>
             </div>
 
             <button type="submit" disabled={*is_loading}

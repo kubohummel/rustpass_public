@@ -1,7 +1,7 @@
 use crate::components::realm_management::RealmManagementModal;
 use crate::components::sidebar::Sidebar;
+use crate::models::admin::AdminRole;
 use crate::models::realm::Realm;
-use crate::models::user::UserRole;
 use crate::router;
 use crate::router::Route;
 use crate::utils::api::{api_get, get_claims_from_token};
@@ -45,7 +45,7 @@ fn AppContent() -> Html {
     let is_superuser = use_state(|| {
         token_data
             .as_ref()
-            .map(|t| t.role == UserRole::SystemAdmin)
+            .map(|t| t.role == AdminRole::SystemAdmin)
             .unwrap_or(false)
     });
 
@@ -61,6 +61,7 @@ fn AppContent() -> Html {
     let url_realm_id = match &current_route {
         Route::Clients { realm_id } => Some(*realm_id),
         Route::Users { realm_id } => Some(*realm_id),
+        Route::Admins { realm_id } => Some(*realm_id),
         Route::Groups { realm_id } => Some(*realm_id),
         Route::Permissions { realm_id } => Some(*realm_id),
         Route::Settings { realm_id, .. } => Some(*realm_id),
@@ -90,13 +91,12 @@ fn AppContent() -> Html {
             let authenticated = is_authenticated();
             is_auth.set(authenticated);
 
-            // Allow access to Login, Register, MFA verify, and ChangeCredentials pages without full app context
+            // Allow access to Login, Register, MFA verify pages without full app context
             let is_public_route = matches!(
                 route,
                 Route::Login
                     | Route::Register { .. }
                     | Route::MfaVerify { .. }
-                    | Route::ChangeCredentials { .. }
             );
 
             if !authenticated && !is_public_route {
@@ -120,7 +120,7 @@ fn AppContent() -> Html {
             {
                 admin_id.set(claims.sub);
                 initial_realm_id.set(claims.realm_id);
-                is_superuser.set(claims.role == UserRole::SystemAdmin);
+                is_superuser.set(claims.role == AdminRole::SystemAdmin);
             }
             || ()
         }
@@ -154,12 +154,6 @@ fn AppContent() -> Html {
         }
     });
 
-    // If not authenticated, show login without sidebar
-    if !*is_auth {
-        return html! {
-            <Switch<Route> render={move |route| router::switch(route, a_id, active_realm_id)} />
-        };
-    }
 
     // Show full app with sidebar when authenticated
     html! {

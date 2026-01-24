@@ -2,12 +2,12 @@ use uuid::Uuid;
 use yew::prelude::*;
 
 use crate::components::credentials_form::CredentialsForm;
-use crate::models::user::User;
+use crate::models::admin::Admin;
 use crate::utils::api::{api_get, get_claims_from_token};
 
 #[component]
 pub fn SettingsPage() -> Html {
-    let current_user = use_state(|| None::<User>);
+    let current_user = use_state(|| None::<Admin>);
     let current_realm_id = use_state(Uuid::nil);
     let loading = use_state(|| true);
 
@@ -30,10 +30,10 @@ pub fn SettingsPage() -> Html {
                 {
                     current_realm_id.set(claims.realm_id);
 
-                    let path = format!("/realm/{}/user/{}", claims.realm_id, claims.sub);
+                    let path = format!("/realm/{}/admin/{}", claims.realm_id, claims.sub);
                     match api_get(&path).await {
                         Ok(response) if response.ok() => {
-                            if let Ok(user) = response.json::<User>().await {
+                            if let Ok(user) = response.json::<Admin>().await {
                                 current_user.set(Some(user));
                             }
                         }
