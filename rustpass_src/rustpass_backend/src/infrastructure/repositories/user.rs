@@ -1,5 +1,6 @@
 use crate::domain::models::user::User;
 use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
+use crate::infrastructure::dtos::user::update_user_dto::UpdateUserDto;
 use tokio_postgres::{Error, Row};
 use uuid::Uuid;
 
@@ -78,6 +79,23 @@ pub async fn update_user(
                 &user.last_name,
                 &id,
             ],
+        )
+        .await?;
+
+    try_from_row(&row)
+}
+
+pub async fn update_user_names(
+    id: Uuid,
+    user: UpdateUserDto,
+    client: &tokio_postgres::Client,
+) -> Result<User, Error> {
+    let row = client
+        .query_one(
+            "UPDATE \"user\" SET first_name = $1, last_name = $2 \
+             WHERE id = $3 AND delete_flag = false \
+             RETURNING id, realm_id, email, password_hash, first_name, last_name, created_at, created_by",
+            &[&user.first_name, &user.last_name, &id],
         )
         .await?;
 
