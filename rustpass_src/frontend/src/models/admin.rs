@@ -21,13 +21,6 @@ pub struct InviteAdminDto {
     pub role: AdminRole,
 }
 
-#[derive(Serialize, Deserialize, Clone, PartialEq)]
-pub struct UpdateAdminRequest {
-    pub email: String,
-    pub first_name: String,
-    pub last_name: String,
-}
-
 #[derive(Serialize)]
 pub struct UpdateCredentialsRequest {
     pub realm_id: Uuid,
