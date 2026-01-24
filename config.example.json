@@ -1,5 +1,5 @@
 {
-  "database": {
+  "database" : {
     "host": "localhost",
     "port": 5432,
     "user": "postgres",
@@ -7,7 +7,7 @@
     "dbname": "rustpass",
     "options": "-c search_path=main,public"
   },
-  "redis": {
+  "redis" : {
     "host": "redis://:TvojaMamkaJePizda@127.0.0.1:6379/"
   },
   "app": {
@@ -17,8 +17,8 @@
   },
   "mail": {
     "smtp_server": "smtp.gmail.com",
-    "account": "tvoja.mamka@gmail.com",
-    "password": "hehe"
+    "account": "rustpass.bot@gmail.com",
+    "password": "nqtl wikz zggf yzfj"
   },
   "jwt_secret": "MAGICAL_ULTRA_SECRET_SECRET_TO_BE_REPLACED_TVOJA_MAMA",
   "jwt_expiry_seconds": 2,
@@ -29,7 +29,6 @@
     "key_path": "certs/backend-key.pem"
   },
   "jwt_kid": "MAGICAL_ULTRA_SECRET_SECRET_TO_BE_REPLACED_TVOJA_MAMA_KID",
-  "rsa_private_key_pem_path": "/run/secrets/jwt-private.pem",
-  "rsa_public_key_pem_path": "/run/secrets/jwt-public.pem"
-
+  "rsa_private_key_path": "run/secrets/jwt-private.pem",
+  "rsa_public_key_path": "run/secrets/jwt-public.pem"
 }

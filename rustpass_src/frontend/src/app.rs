@@ -65,6 +65,7 @@ fn AppContent() -> Html {
                 Route::Login
                     | Route::Register { .. }
                     | Route::MfaVerify { .. }
+                    | Route::OidcAuth { .. }
                     | Route::OidcLogin { .. }
                     | Route::OidcMfaVerify { .. }
                     | Route::ForgotPassword

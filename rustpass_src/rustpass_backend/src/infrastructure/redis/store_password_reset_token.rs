@@ -14,22 +14,24 @@ pub async fn store_password_reset_token(
     return_to: Option<String>,
     ttl_seconds: u64,
 ) -> Result<(), redis::RedisError> {
-    let mut conn = redis_client
-        .get_multiplexed_async_connection()
-        .await?;
+    let mut conn = redis_client.get_multiplexed_async_connection().await?;
 
     let key = format!("password_reset:{}", email);
-    
+
     let data = PasswordResetData {
         token: token.to_string(),
         return_to,
     };
-    
-    let json = serde_json::to_string(&data)
-        .map_err(|e| redis::RedisError::from((redis::ErrorKind::Serialize, "serialization error", e.to_string())))?;
-    
-    let _: () = conn.set_ex(key, json, ttl_seconds)
-        .await?;
+
+    let json = serde_json::to_string(&data).map_err(|e| {
+        redis::RedisError::from((
+            redis::ErrorKind::Serialize,
+            "serialization error",
+            e.to_string(),
+        ))
+    })?;
+
+    let _: () = conn.set_ex(key, json, ttl_seconds).await?;
 
     Ok(())
 }
