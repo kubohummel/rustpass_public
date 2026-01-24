@@ -1,5 +1,5 @@
 use crate::components::DeleteConfirm;
-use crate::components::realm::realm_form::RealmForm;
+use crate::components::forms::realm::realm_form::RealmForm;
 use crate::models::realm::Realm;
 use crate::utils::api::api_delete;
 use uuid::Uuid;
