@@ -17,6 +17,9 @@ use crate::api::handlers::group::delete_group_handler::delete_group_handler;
 use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
 use crate::api::handlers::group::get_groups_by_realm_handler::get_groups_by_realm_handler;
 use crate::api::handlers::group::update_group_handler::update_group_handler;
+use crate::api::handlers::origin_url::create_origin_url_handler::create_origin_url_handler;
+use crate::api::handlers::origin_url::delete_origin_url_handler::delete_origin_url_handler;
+use crate::api::handlers::origin_url::get_origin_urls_by_client_handler::get_origin_urls_by_client_handler;
 use crate::api::handlers::permission::assign_user_permission_handler::assign_user_permission_handler;
 use crate::api::handlers::permission::create_permission_handler::create_permission_handler;
 use crate::api::handlers::permission::delete_permission_handler::delete_permission_handler;
@@ -30,6 +33,9 @@ use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
 use crate::api::handlers::realm::get_all_realms_handler::get_all_realms_handler;
 use crate::api::handlers::realm::get_realm_by_id_handler::get_realm_by_id_handler;
 use crate::api::handlers::realm::update_realm_handler::update_realm_handler;
+use crate::api::handlers::redirect_url::create_redirect_url_handler::create_redirect_url_handler;
+use crate::api::handlers::redirect_url::delete_redirect_url_handler::delete_redirect_url_handler;
+use crate::api::handlers::redirect_url::get_redirect_urls_by_client_handler::get_redirect_urls_by_client_handler;
 use crate::api::handlers::user::delete_user_handler::delete_user_handler;
 use crate::api::handlers::user::get_user_by_id_handler::get_user_by_id_handler;
 use crate::api::handlers::user::get_users_by_realm_handler::get_users_by_realm_handler;
@@ -62,7 +68,31 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/", get(get_clients_by_realm_handler))
         .route("/create", post(create_client_handler))
         .route("/{client_id}", put(update_client_handler))
-        .route("/{client_id}", delete(delete_client_handler));
+        .route("/{client_id}", delete(delete_client_handler))
+        .route(
+            "/{client_id}/redirect_url/create",
+            post(create_redirect_url_handler),
+        )
+        .route(
+            "/{client_id}/redirect_url",
+            get(get_redirect_urls_by_client_handler),
+        )
+        .route(
+            "/{client_id}/redirect_url/{redirect_url_id}",
+            delete(delete_redirect_url_handler),
+        )
+        .route(
+            "/{client_id}/origin_url/create",
+            post(create_origin_url_handler),
+        )
+        .route(
+            "/{client_id}/origin_url",
+            get(get_origin_urls_by_client_handler),
+        )
+        .route(
+            "/{client_id}/origin_url/{origin_url_id}",
+            delete(delete_origin_url_handler),
+        );
 
     let user_routes = Router::new()
         .route("/{user_id}", get(get_user_by_id_handler))

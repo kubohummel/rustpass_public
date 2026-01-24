@@ -3,13 +3,17 @@ use crate::api::models::client::Client;
 use crate::app_state::AppState;
 use crate::domain::services;
 use axum::Json;
-use axum::extract::State;
+use axum::extract::{Path, State};
 use axum_macros::debug_handler;
 use std::sync::Arc;
+use uuid::Uuid;
 
 #[utoipa::path(
     get,
-    path = "/client",
+    path = "/realm/{realm_id}/client",
+    params(
+        ("realm_id" = Uuid, Path, description = "Realm ID")
+    ),
     responses(
         (status = 200, body = Vec<Client>),
         (status = 404, description = "clients not found")
@@ -19,8 +23,9 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn get_all_clients_handler(
     State(state): State<Arc<AppState>>,
+    Path(realm_id): Path<Uuid>,
 ) -> Result<Json<Vec<Client>>, ApiError> {
-    let clients = services::client::get_all_clients::get_all_clients(state).await?;
+    let clients = services::client::get_clients_by_realm::get_clients_by_realm(state, realm_id).await?;
 
     Ok(Json(clients.into_iter().map(Client::from).collect()))
 }

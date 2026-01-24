@@ -10,8 +10,9 @@ use uuid::Uuid;
 
 #[utoipa::path(
     delete,
-    path = "/client/{client_id}",
+    path = "/realm/{realm_id}/client/{client_id}",
     params(
+        ("realm_id" = Uuid, Path, description = "Realm ID"),
         ("client_id" = Uuid, Path, description = "Client ID")
     ),
     responses(
