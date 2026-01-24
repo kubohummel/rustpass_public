@@ -1,8 +1,9 @@
+use crate::pages::user::UserRowProps;
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct UserFormProps {
-    pub user: crate::pages::user::UserRowProps,
+    pub user: UserRowProps,
     pub on_submit: Callback<MouseEvent>,
     pub on_cancel: Callback<MouseEvent>,
 }

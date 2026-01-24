@@ -1,6 +1,6 @@
-use yew::prelude::*;
 use crate::models::user::User;
-use crate::pages::user::UserRowProps;
+use crate::pages::user::user_row::UserRowProps;
+use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct UserTableProps {
