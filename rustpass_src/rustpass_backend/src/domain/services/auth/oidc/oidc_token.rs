@@ -50,6 +50,8 @@ pub async fn oidc_token(
         &scope_str,
         &state.cfg.jwt_secret.as_bytes(),
         state.cfg.jwt_expiry_seconds,
+        state.cfg.jwt_kid.clone(),
+        state.cfg.rsa_private_key_pem.clone(),
     )?;
     let id = mint_id_token(
         &iss,
@@ -59,12 +61,14 @@ pub async fn oidc_token(
         code_data.auth_time,
         &state.cfg.jwt_secret.as_bytes(),
         state.cfg.jwt_expiry_seconds,
+        state.cfg.jwt_kid.clone(),
+        state.cfg.rsa_private_key_pem.clone(),
     )?;
 
     Ok(Json(TokenResponse {
         access_token: access,
         id_token: id,
-        token_type: "Bearer".to_string(), //todo
+        token_type: "Bearer".to_string(),
         expires_in: state.cfg.jwt_expiry_seconds,
         refresh_token: None,
     }))

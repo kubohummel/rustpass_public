@@ -22,6 +22,11 @@ pub struct AppConfig {
     pub jwt_expiry_seconds: u64,
     pub refresh_token_expiry_seconds: u64,
     pub frontend_url: String,
+
+    // JWT signing (RS256)
+    pub jwt_kid: String,
+    pub rsa_private_key_pem: String,
+    pub rsa_public_key_pem: String,
 }
 
 /// Database configuration values.
