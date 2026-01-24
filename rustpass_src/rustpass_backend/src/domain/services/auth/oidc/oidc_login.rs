@@ -1,6 +1,5 @@
 use std::sync::Arc;
 
-use cookie::Cookie;
 use redis::AsyncCommands;
 use uuid::Uuid;
 
@@ -24,10 +23,6 @@ pub enum OidcLoginResult {
         mfa_session_token: String,
         masked_email: String,
     },
-    Success {
-        redirect_uri: String,
-        cookie: Cookie<'static>,
-    },
 }
 
 pub async fn oidc_login(
@@ -47,9 +42,9 @@ pub async fn oidc_login(
         return Err(OidcError::SessionNotFound);
     }
 
-    let mut conn = state.pool.get().await?;
+    let conn = state.pool.get().await?;
 
-    let user = user::get_user_by_email_internal(&oidc_login_payload.email, &mut conn).await?;
+    let user = user::get_user_by_email_internal(&oidc_login_payload.email, &conn).await?;
 
     let user = match user {
         Some(user) => user,

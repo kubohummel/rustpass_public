@@ -49,7 +49,7 @@ pub fn OidcAuthPage(props: &OidcAuthProps) -> Html {
                 let query_string = if query_str.is_empty() {
                     String::new()
                 } else {
-                    format!("{}", query_str)
+                    query_str
                 };
 
                 web_sys::console::log_1(&format!("Query string: {}", query_string).into());

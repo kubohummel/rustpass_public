@@ -34,7 +34,6 @@ pub fn Sidebar(props: &SidebarProps) -> Html {
                 let _ = window.location().set_href("/login");
             }
         });
-        ()
     });
 
     let r_id = props.current_realm.as_ref().map(|r| r.id);

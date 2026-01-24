@@ -34,8 +34,8 @@ fn AppContent() -> Html {
     let current_route = use_route::<Route>().unwrap_or(Route::Start);
 
     let is_auth = use_state(is_authenticated);
-    let admin_id = use_state(|| Uuid::nil());
-    let current_realm_id = use_state(|| Uuid::nil());
+    let admin_id = use_state(Uuid::nil);
+    let current_realm_id = use_state(Uuid::nil);
     let is_superuser = use_state(|| false);
     let realms = use_state(Vec::<Realm>::new);
 

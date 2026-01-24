@@ -31,5 +31,5 @@ pub async fn update_client_handler(
 ) -> Result<Json<Client>, ApiError> {
     let client = services::client::update_client::update_client(state, client_id, dto).await?;
 
-    Ok(Json(Client::from(client)))
+    Ok(Json(client))
 }

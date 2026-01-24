@@ -9,5 +9,4 @@ pub struct TokenRequest {
     pub client_id: Uuid,
 
     pub code_verifier: Option<String>,
-    pub client_secret: Option<String>,
 }

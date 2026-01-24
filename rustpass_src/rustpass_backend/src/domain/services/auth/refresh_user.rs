@@ -74,7 +74,7 @@ pub async fn refresh_admin(
         .ok_or(AuthError::WrongCredentials)?;
 
     let jwt = mint_jwt(
-        &state.cfg.jwt_secret.as_bytes(),
+        state.cfg.jwt_secret.as_bytes(),
         session.user_id,
         &session_key,
         "rustpass_audience",

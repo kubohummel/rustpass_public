@@ -28,5 +28,5 @@ pub async fn get_client_by_id_handler(
 ) -> Result<Json<Client>, ApiError> {
     let client = services::client::get_client_by_id::get_client_by_id(state, client_id).await?;
 
-    Ok(Json(Client::from(client)))
+    Ok(Json(client))
 }

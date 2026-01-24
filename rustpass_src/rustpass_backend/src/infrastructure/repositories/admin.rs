@@ -3,7 +3,6 @@ use uuid::Uuid;
 use crate::domain::enums::roles::UserRole;
 use crate::domain::models::admin::{Admin, AdminWithPassword, CreateAdmin};
 
-pub mod get_admin_by_email;
 pub mod update_admin_password;
 
 pub async fn get_admin_by_id(
@@ -66,9 +65,6 @@ pub async fn get_admin_by_email_with_password(
                 id: row.try_get("id")?,
                 role,
                 email: row.try_get("email")?,
-                first_name: row.try_get("first_name")?,
-                last_name: row.try_get("last_name")?,
-                created_at: row.try_get("created_at")?,
                 realm_id: row.try_get("realm_id")?,
                 password_hash: row.try_get("password_hash")?,
             }))
@@ -147,7 +143,7 @@ pub async fn get_admins_by_realm(
         )
         .await?;
     dbg!(&rows);
-    rows.iter().map(|row| try_from_row(row)).collect()
+    rows.iter().map(try_from_row).collect()
 }
 
 pub fn try_from_row(row: &tokio_postgres::Row) -> Result<Admin, tokio_postgres::Error> {

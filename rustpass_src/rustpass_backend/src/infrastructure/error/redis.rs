@@ -8,9 +8,6 @@ pub enum RedisError {
     #[error("Deserialization error: {0}")]
     DeserializationError(#[from] serde_json::Error),
 
-    #[error("Redis session not found: {0}")]
-    SessionNotFound(String),
-
     #[error("Invite not found")]
     InviteNotFound,
 }

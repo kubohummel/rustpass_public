@@ -3,13 +3,13 @@ use chrono::Utc;
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use uuid::Uuid;
 
+#[allow(clippy::too_many_arguments)]
 pub fn mint_access_token(
     issuer: &str,
     user_id: Uuid,
     audience: Uuid,
     client_id: Uuid,
     scope: &str,
-    secret: &[u8],
     refresh_secs: u64,
     jwk_kid: String,
     encoding_key: &EncodingKey,

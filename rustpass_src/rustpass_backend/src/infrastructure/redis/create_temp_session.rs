@@ -18,7 +18,7 @@ pub async fn create_temp_session(
         .set_ex(
             format!("{AUTH_CODE_TEMP_SESSION_PREFIX}{key}"),
             json,
-            temp_session.expires_at as u64,
+            temp_session.expires_at,
         )
         .await?;
 

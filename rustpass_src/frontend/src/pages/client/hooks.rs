@@ -212,8 +212,6 @@ pub fn use_client_details_logic(realm_id: Uuid, client_id: Uuid) -> ClientDetail
     let on_delete_url = {
         let active_modal = active_modal.clone();
         let refresh = refresh.clone();
-        let realm_id = realm_id;
-        let client_id = client_id;
 
         Callback::from(move |(url_id, url_type): (Uuid, UrlType)| {
             let active_modal = active_modal.clone();

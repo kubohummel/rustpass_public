@@ -9,7 +9,7 @@ use subtle::ConstantTimeEq;
 pub fn verify_pkce_s256(code_verifier: String, expected_challenge: &str) -> Result<(), OidcError> {
     // Optional: validate verifier length per RFC7636 (43..128)
     let len = code_verifier.len();
-    if len < 43 || len > 128 {
+    if !(43..=128).contains(&len) {
         return Err(OidcError::InvalidGrant);
     }
 

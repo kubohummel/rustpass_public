@@ -6,13 +6,12 @@ mod infrastructure;
 
 use axum_server::tls_rustls::RustlsConfig;
 use deadpool_postgres::{Config, Runtime};
-use jsonwebtoken::{DecodingKey, EncodingKey};
+use jsonwebtoken::EncodingKey;
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, Tokio1Executor};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
-use tokio::task;
 use tokio_postgres::NoTls;
 use tower_http::cors::CorsLayer;
 
@@ -106,8 +105,8 @@ async fn main() {
 
     println!("Server running at https://{}", addr);
     println!(
-        "Opened Swagger UI in browser: {}",
-        format!("https://{}/swagger/index.html", addr)
+        "Opened Swagger UI in browser: https://{}/swagger/index.html",
+        addr
     );
 
     axum_server::bind_rustls(addr, tls_config)

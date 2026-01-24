@@ -28,5 +28,5 @@ pub async fn get_clients_by_realm_handler(
     let clients =
         services::client::get_clients_by_realm::get_clients_by_realm(state, realm_id).await?;
 
-    Ok(Json(clients.into_iter().map(Client::from).collect()))
+    Ok(Json(clients.into_iter().collect()))
 }

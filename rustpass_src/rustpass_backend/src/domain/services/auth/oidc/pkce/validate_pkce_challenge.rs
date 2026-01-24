@@ -5,7 +5,7 @@ pub fn validate_pkce_challenge(challenge: &str) -> Result<(), OidcError> {
 
     // RFC 7636 allows 43..128 characters for the code verifier/challenge strings.
     // For S256 challenges specifically, 43 chars is the practical minimum.
-    if len < 43 || len > 128 {
+    if !(43..=128).contains(&len) {
         return Err(OidcError::InvalidRequest(
             "pkce_challenge_length".to_string(),
         )); // or InvalidPkce if you have it

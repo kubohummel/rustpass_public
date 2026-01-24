@@ -64,29 +64,6 @@ pub async fn create_user(
     try_from_row(&row)
 }
 
-pub async fn update_user(
-    id: Uuid,
-    user: CreateUserDto,
-    client: &tokio_postgres::Client,
-) -> Result<User, Error> {
-    let row = client
-        .query_one(
-            "UPDATE \"user\" SET realm_id = $1, email = $2, \
-             password_hash = $3, first_name = $4, last_name = $5 WHERE id = $6 AND delete_flag = false  \
-             RETURNING id, realm_id, email, password_hash, first_name, last_name, created_at, created_by",
-            &[
-                &user.realm_id,
-                &user.email,
-                &user.password_hash,
-                &user.first_name,
-                &user.last_name,
-                &id,
-            ],
-        )
-        .await?;
-
-    try_from_row(&row)
-}
 
 pub async fn update_user_names(
     id: Uuid,

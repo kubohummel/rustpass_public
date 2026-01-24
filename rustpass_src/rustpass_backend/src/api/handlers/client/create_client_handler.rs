@@ -28,5 +28,5 @@ pub async fn create_client_handler(
 ) -> Result<Json<Client>, ApiError> {
     let client = services::client::create_client::create_client(state, dto).await?;
 
-    Ok(Json(Client::from(client)))
+    Ok(Json(client))
 }

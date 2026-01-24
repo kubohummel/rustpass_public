@@ -11,9 +11,9 @@ pub async fn get_admin_by_id(
     state: Arc<AppState>,
     admin_id: Uuid,
 ) -> Result<Option<Admin>, AdminError> {
-    let mut db_conn = state.pool.get().await?;
+    let db_conn = state.pool.get().await?;
 
     let admin =
-        crate::infrastructure::repositories::admin::get_admin_by_id(admin_id, &mut db_conn).await?;
+        crate::infrastructure::repositories::admin::get_admin_by_id(admin_id, &db_conn).await?;
     Ok(admin)
 }

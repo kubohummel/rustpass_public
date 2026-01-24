@@ -20,7 +20,7 @@ pub async fn set_admin_invite_details(
         invite_details.token
     );
 
-    let _ = redis_conn
+    redis_conn
         .set_ex(
             key,
             serde_json::to_string(&invite_details)?,

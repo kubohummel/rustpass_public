@@ -29,14 +29,14 @@ use uuid::Uuid;
 pub async fn assign_user_permission_handler(
     State(state): State<Arc<AppState>>,
     user: AuthenticatedUser,
-    Path((realm_id, user_id)): Path<(Uuid, Uuid)>,
+    Path((_realm_id, user_id)): Path<(Uuid, Uuid)>,
     Json(request): Json<AssignUserPermissionRequest>,
 ) -> Result<Json<UserPermission>, ApiError> {
     let client = state.pool.get().await?;
 
     // Check if user permission already exists
-    if let Some(_) =
-        user_permission::get_user_permission(user_id, request.permission_id, &client).await?
+    if (user_permission::get_user_permission(user_id, request.permission_id, &client).await?)
+        .is_some()
     {
         return Err(ApiError::ConflictError(
             "User already has this permission".to_string(),

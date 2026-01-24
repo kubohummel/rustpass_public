@@ -100,7 +100,7 @@ pub async fn login_with_mfa(
         .await?;
 
     let jwt = mint_jwt(
-        &state.cfg.jwt_secret.as_bytes(),
+        state.cfg.jwt_secret.as_bytes(),
         mfa_session.user_id,
         &sid.to_string(),
         "rustpass_audience",

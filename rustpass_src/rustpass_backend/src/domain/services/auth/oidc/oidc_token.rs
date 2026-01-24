@@ -39,28 +39,24 @@ pub async fn oidc_token(
     }
 
     let iss = issuer(&state, realm_id);
-    let access_aud = code_data.client_id.clone(); // simple for now
+    let access_aud = code_data.client_id; // simple for now
     let scope_str = code_data.scopes.join(" ");
-    dbg!("pibus");
     let access = mint_access_token(
         &iss,
         code_data.user_id,
         access_aud,
         code_data.client_id,
         &scope_str,
-        &state.cfg.jwt_secret.as_bytes(),
         state.cfg.jwt_expiry_seconds,
         state.cfg.jwt_kid.clone(),
         &state.jwt_encoding_key,
     )?;
-    dbg!("pibus123345");
     let id = mint_id_token(
         &iss,
         code_data.user_id,
         code_data.client_id,
         code_data.nonce,
         code_data.auth_time,
-        &state.cfg.jwt_secret.as_bytes(),
         state.cfg.jwt_expiry_seconds,
         state.cfg.jwt_kid.clone(),
         &state.jwt_encoding_key,

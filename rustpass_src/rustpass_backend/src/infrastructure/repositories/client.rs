@@ -137,32 +137,7 @@ pub async fn get_all_clients(client: &tokio_postgres::Client) -> Result<Vec<Clie
         )
         .await?;
 
-    let mut clients = Vec::new();
-    clients.reserve(rows.len());
-
-    for row in rows {
-        clients.push(try_from_row(&row)?);
-    }
-
-    Ok(clients)
-}
-
-pub async fn get_all_clients_by_realm(
-    client: &tokio_postgres::Client,
-    realm_id: Uuid,
-) -> Result<Vec<Client>, Error> {
-    let rows = client
-        .query(
-            "SELECT id, realm_id, created_at, name, description \
-             FROM \"client\" \
-             WHERE realm_id = $1 \
-             ORDER BY name ASC",
-            &[&realm_id],
-        )
-        .await?;
-
-    let mut clients = Vec::new();
-    clients.reserve(rows.len());
+    let mut clients = Vec::with_capacity(rows.len());
 
     for row in rows {
         clients.push(try_from_row(&row)?);

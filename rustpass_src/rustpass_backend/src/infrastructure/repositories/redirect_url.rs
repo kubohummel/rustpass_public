@@ -3,24 +3,6 @@ use crate::infrastructure::dtos::redirect_url::create_redirect_url_dto::CreateRe
 use tokio_postgres::{Error, Row};
 use uuid::Uuid;
 
-pub async fn get_redirect_url(
-    id: Uuid,
-    client: &tokio_postgres::Client,
-) -> Result<Option<RedirectUrl>, Error> {
-    let row = client
-        .query_opt(
-            "SELECT id, client_id, url \
-             FROM redirect_url WHERE id = $1",
-            &[&id],
-        )
-        .await?;
-
-    match row {
-        Some(row) => Ok(Some(try_from_row(&row)?)),
-        None => Ok(None),
-    }
-}
-
 pub async fn get_redirect_urls_by_client(
     client_id: Uuid,
     client: &tokio_postgres::Client,

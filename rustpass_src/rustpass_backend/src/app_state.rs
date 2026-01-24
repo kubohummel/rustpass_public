@@ -28,15 +28,15 @@ impl AppState {
         jwt_encoding_key: EncodingKey,
         rsa_public_key_pem: String,
     ) -> Result<Self, Box<dyn std::error::Error>> {
-        let mut conn = pool.get().await?;
+        let conn = pool.get().await?;
 
-        let clients_api = get_all_clients(&mut conn).await?;
+        let clients_api = get_all_clients(&conn).await?;
 
         let mut clients = Vec::new();
 
         for client in clients_api {
             let client_with_urls =
-                get_client_with_redirect_and_origin_uris(client.id, &mut conn).await?;
+                get_client_with_redirect_and_origin_uris(client.id, &conn).await?;
             if let Some(c) = client_with_urls {
                 clients.push((client.id, c));
             }

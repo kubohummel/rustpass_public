@@ -26,7 +26,6 @@ pub fn rsa_pem_to_jwk(kid: &str, public_pem: &str) -> Result<Jwk, OidcError> {
             key_type: RSAKeyType::RSA,
             n: n_bytes,
             e: e_bytes,
-            ..Default::default()
         }),
     })
 }

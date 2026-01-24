@@ -27,9 +27,6 @@ pub enum AdminError {
     #[error("Redis error: {0}")]
     RedisError(#[from] crate::infrastructure::error::redis::RedisError),
 
-    #[error("Admin registration is not valid")]
-    RegistrationNotValid,
-
     #[error("Password hashing error: {0}")]
     HashError(argon2::password_hash::Error),
 

@@ -1,6 +1,5 @@
 use serde::Deserialize;
 use utoipa::ToSchema;
-use uuid::Uuid;
 
 use crate::domain::enums::roles::UserRole;
 

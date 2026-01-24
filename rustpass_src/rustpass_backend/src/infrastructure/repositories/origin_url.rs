@@ -3,23 +3,6 @@ use crate::infrastructure::dtos::origin_url::create_origin_url_dto::CreateOrigin
 use tokio_postgres::{Error, Row};
 use uuid::Uuid;
 
-pub async fn get_origin_url(
-    id: Uuid,
-    client: &tokio_postgres::Client,
-) -> Result<Option<OriginUrl>, Error> {
-    let row = client
-        .query_opt(
-            "SELECT id, client_id, url \
-             FROM origin_url WHERE id = $1",
-            &[&id],
-        )
-        .await?;
-
-    match row {
-        Some(row) => Ok(Some(try_from_row(&row)?)),
-        None => Ok(None),
-    }
-}
 
 pub async fn get_origin_urls_by_client(
     client_id: Uuid,
