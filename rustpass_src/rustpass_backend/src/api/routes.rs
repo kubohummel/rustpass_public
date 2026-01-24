@@ -9,6 +9,8 @@ use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::auth::logout_handler::logout_admin_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
 use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
+use crate::api::handlers::auth::request_password_reset_handler::request_password_reset_handler;
+use crate::api::handlers::auth::reset_password_handler::reset_password_handler;
 use crate::api::handlers::client::create_client_handler::create_client_handler;
 use crate::api::handlers::client::delete_client_handler::delete_client_handler;
 use crate::api::handlers::client::get_client_by_id_handler::get_client_by_id_handler;
@@ -143,7 +145,9 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/logout", post(logout_admin_handler))
         .route("/refresh", post(refresh_handler))
         .route("/mfa/verify", post(verify_mfa_handler))
-        .route("/invite/{token}", get(get_invite_details_handler));
+        .route("/invite/{token}", get(get_invite_details_handler))
+        .route("/request-password-reset", post(request_password_reset_handler))
+        .route("/reset-password", post(reset_password_handler));
 
     let protected_auth = Router::new()
         .route("/identity", get(identity_handler))

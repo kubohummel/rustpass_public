@@ -5,7 +5,7 @@ use crate::domain::errors::auth_error::AuthError;
 use crate::domain::services::auth::verify_user::verify_admin_password;
 use crate::domain::services::mail::send_mfa_code_mail::send_mfa_code_mail;
 use crate::domain::services::redis::redis_keys;
-use crate::infrastructure::repositories::admin::get_admin_by_email;
+use crate::infrastructure::repositories::admin::get_admin_by_email::get_admin_by_email;
 use redis::AsyncCommands;
 use std::sync::Arc;
 use uuid::Uuid;

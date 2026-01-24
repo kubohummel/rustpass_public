@@ -25,6 +25,18 @@ pub enum AuthError {
 
     #[error("Invalid session ID format: {0}")]
     InvalidSessionId(#[from] uuid::Error),
+
+    #[error("Invalid or expired reset token")]
+    InvalidToken,
+
+    #[error("User not found")]
+    UserNotFound,
+
+    #[error("Password hashing error: {0}")]
+    PasswordHashError(String),
+
+    #[error("Mail sending error: {0}")]
+    MailError(String),
 }
 
 use axum::{
@@ -36,9 +48,9 @@ impl IntoResponse for AuthError {
     fn into_response(self) -> Response {
         let status = match self {
             AuthError::WrongCredentials => StatusCode::UNAUTHORIZED,
-
             AuthError::JwtError(_) => StatusCode::UNAUTHORIZED,
-
+            AuthError::InvalidToken => StatusCode::BAD_REQUEST,
+            AuthError::UserNotFound => StatusCode::NOT_FOUND,
             _ => StatusCode::INTERNAL_SERVER_ERROR,
         };
 

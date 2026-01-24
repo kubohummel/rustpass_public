@@ -49,6 +49,12 @@ pub enum Route {
         masked_email: String,
     },
 
+    #[at("/forgot-password")]
+    ForgotPassword,
+
+    #[at("/reset-password/:token")]
+    ResetPassword { token: String },
+
     #[not_found]
     #[at("/404")]
     NotFound,
@@ -104,6 +110,12 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
             masked_email,
         } => {
             html! { <pages::OidcMfaVerifyPage realm_id={realm_id} mfa_session_token={mfa_session_token} masked_email={masked_email} /> }
+        }
+        Route::ForgotPassword => {
+            html! { <pages::ForgotPasswordPage /> }
+        }
+        Route::ResetPassword { token } => {
+            html! { <pages::ResetPasswordPage token={token} /> }
         }
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }

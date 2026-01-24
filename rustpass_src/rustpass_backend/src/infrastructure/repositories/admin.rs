@@ -2,6 +2,9 @@ use uuid::Uuid;
 
 use crate::domain::{enums::roles::UserRole, models::admin::Admin};
 
+pub mod update_admin_password;
+pub mod get_admin_by_email;
+
 pub async fn get_admin_by_id(
     id: Uuid,
     client: &tokio_postgres::Client,
@@ -20,7 +23,7 @@ pub async fn get_admin_by_id(
     }
 }
 
-pub async fn get_admin_by_email(
+pub async fn get_admin_by_email_internal(
     email: &str,
     client: &tokio_postgres::Client,
 ) -> Result<Option<Admin>, tokio_postgres::Error> {

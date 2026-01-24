@@ -17,7 +17,8 @@ use crate::{
         },
     },
     infrastructure::{
-        redis::get_temp_session::get_temp_session, repositories::user::get_user_by_email,
+        redis::get_temp_session::get_temp_session,
+        repositories::user,
     },
 };
 
@@ -51,7 +52,7 @@ pub async fn oidc_login(
 
     let mut conn = state.pool.get().await?;
 
-    let user = get_user_by_email(&oidc_login_payload.email, &mut conn).await?;
+    let user = user::get_user_by_email_internal(&oidc_login_payload.email, &mut conn).await?;
 
     let user = match user {
         Some(user) => user,

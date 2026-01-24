@@ -3,6 +3,9 @@ use crate::infrastructure::dtos::user::create_user_dto::CreateUserDto;
 use tokio_postgres::{Error, Row};
 use uuid::Uuid;
 
+pub mod update_user_password;
+pub mod get_user_by_email;
+
 pub async fn get_user(id: Uuid, client: &tokio_postgres::Client) -> Result<Option<User>, Error> {
     let row = client
         .query_opt(
@@ -94,7 +97,7 @@ pub async fn delete_user(id: Uuid, client: &tokio_postgres::Client) -> Result<()
     Ok(())
 }
 
-pub async fn get_user_by_email(
+pub async fn get_user_by_email_internal(
     email: &str,
     client: &tokio_postgres::Client,
 ) -> Result<Option<User>, Error> {
@@ -112,7 +115,7 @@ pub async fn get_user_by_email(
     }
 }
 
-fn try_from_row(row: &Row) -> Result<User, Error> {
+pub fn try_from_row(row: &Row) -> Result<User, Error> {
     Ok(User {
         id: row.try_get("id")?,
         realm_id: row.try_get("realm_id")?,

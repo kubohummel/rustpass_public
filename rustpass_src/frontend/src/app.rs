@@ -67,6 +67,8 @@ fn AppContent() -> Html {
                     | Route::MfaVerify { .. }
                     | Route::OidcLogin { .. }
                     | Route::OidcMfaVerify { .. }
+                    | Route::ForgotPassword
+                    | Route::ResetPassword { .. }
             );
 
             if !authenticated && !is_public_route {
@@ -102,6 +104,8 @@ fn AppContent() -> Html {
                         | Route::OidcAuth { .. }
                         | Route::OidcLogin { .. }
                         | Route::OidcMfaVerify { .. }
+                        | Route::ForgotPassword
+                        | Route::ResetPassword { .. }
                 );
                 if !is_public {
                     navigator.push(&Route::Login);
@@ -165,6 +169,8 @@ fn AppContent() -> Html {
             | Route::OidcAuth { .. }
             | Route::OidcLogin { .. }
             | Route::OidcMfaVerify { .. }
+            | Route::ForgotPassword
+            | Route::ResetPassword { .. }
     );
 
     // Show login pages without sidebar, authenticated pages with sidebar

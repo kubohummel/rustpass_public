@@ -185,6 +185,12 @@ pub fn LoginPage() -> Html {
 
                     <div class="mt-6 pt-6 border-t border-gray-800">
                         <p class="text-xs text-gray-600 text-center">
+                            {"Forgot your password? "}
+                            <Link<Route> to={Route::ForgotPassword} classes="text-blue-500 hover:text-blue-400">
+                                {"Reset it here"}
+                            </Link<Route>>
+                        </p>
+                        <p class="text-xs text-gray-600 text-center mt-2">
                             {"Admin login - use your email address"}
                         </p>
                     </div>

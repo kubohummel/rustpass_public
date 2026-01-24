@@ -10,3 +10,5 @@ pub mod oidc;
 pub mod refresh_token;
 pub mod refresh_user;
 pub mod verify_user;
+pub mod request_password_reset;
+pub mod reset_password;

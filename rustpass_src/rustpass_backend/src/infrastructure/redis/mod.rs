@@ -9,3 +9,6 @@ pub mod get_client_session;
 pub mod get_invite_details;
 pub mod get_temp_session;
 pub mod store_auth_data;
+pub mod store_password_reset_token;
+pub mod get_password_reset_token;
+pub mod delete_password_reset_token;

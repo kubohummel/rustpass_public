@@ -1,7 +1,9 @@
 use crate::utils::api::public_api_post_with_credentials;
+use crate::router::Route;
 use serde::{Deserialize, Serialize};
 use web_sys::{HtmlInputElement, UrlSearchParams};
 use yew::prelude::*;
+use yew_router::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct OidcLoginProps {
@@ -217,6 +219,15 @@ pub fn OidcLoginPage(props: &OidcLoginProps) -> Html {
                     </form>
 
                     <div class="mt-6 pt-6 border-t border-gray-800">
+                        <p class="text-xs text-gray-600 text-center mb-3">
+                            {"Forgot your password? "}
+                            <a 
+                                href="/forgot-password"
+                                class="text-blue-500 hover:text-blue-400"
+                            >
+                                {"Reset it here"}
+                            </a>
+                        </p>
                         <p class="text-center text-sm text-gray-500">
                             {"This is an OAuth 2.0 / OpenID Connect authentication request"}
                         </p>

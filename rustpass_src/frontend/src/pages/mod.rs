@@ -11,6 +11,8 @@ pub mod permissions;
 mod register;
 mod settings;
 pub mod users;
+mod forgot_password;
+mod reset_password;
 
 pub use admins::AdminsPage;
 pub use clients::ClientsPage;
@@ -24,3 +26,5 @@ pub use permissions::PermissionsPage;
 pub use register::RegisterPage;
 pub use settings::SettingsPage;
 pub use users::UsersPage;
+pub use forgot_password::ForgotPasswordPage;
+pub use reset_password::ResetPasswordPage;
