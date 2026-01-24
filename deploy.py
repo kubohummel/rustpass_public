@@ -242,15 +242,30 @@ class SecretManager:
         except subprocess.CalledProcessError as e:
             print(f"✗ Failed to generate JWT keys: {e}", file=sys.stderr)
     
-    def check_tls_certs(self) -> bool:
-        cert_path = Path("certs/backend.pem")
-        key_path = Path("certs/backend-key.pem")
+    def generate_tls_certs(self):
+        cert_path = self.certs_dir / "backend.pem"
+        key_path = self.certs_dir / "backend-key.pem"
         
         if cert_path.exists() and key_path.exists():
-            return True
-        else:
-            print("✗ TLS certificates not found", file=sys.stderr)
-            return False
+            return
+        
+        try:
+            subprocess.run(
+                [
+                    'openssl', 'req', '-x509',
+                    '-newkey', 'rsa:4096',
+                    '-keyout', str(key_path),
+                    '-out', str(cert_path),
+                    '-days', '365',
+                    '-nodes',
+                    '-subj', '/CN=localhost'
+                ],
+                check=True,
+                capture_output=True
+            )
+            
+        except subprocess.CalledProcessError as e:
+            print(f"✗ Failed to generate TLS certificates: {e}", file=sys.stderr)
 
 
 class DeploymentOrchestrator:
@@ -273,7 +288,7 @@ class DeploymentOrchestrator:
     def setup_secrets(self):
         self.secrets.ensure_directories()
         self.secrets.generate_jwt_keys()
-        self.secrets.check_tls_certs()
+        self.secrets.generate_tls_certs()
     
     def deploy(self):
         if not self.preflight_checks():
