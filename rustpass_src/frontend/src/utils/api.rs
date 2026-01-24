@@ -215,7 +215,7 @@ pub async fn public_api_post_with_credentials(
     let body_json =
         serde_json::to_string(body).map_err(|_| "Failed to serialize body".to_string())?;
 
-    let mut opts = web_sys::RequestInit::new();
+    let opts = web_sys::RequestInit::new();
     opts.set_method("POST");
     opts.set_credentials(web_sys::RequestCredentials::Include);
     opts.set_body(&wasm_bindgen::JsValue::from_str(&body_json));

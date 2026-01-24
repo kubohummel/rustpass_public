@@ -77,7 +77,7 @@ pub fn AdminRegisterPage(props: &AdminRegisterProps) -> Html {
                 return;
             }
 
-            let details = match (*invite_details).as_ref() {
+            let _details = match (*invite_details).as_ref() {
                 Some(d) => d,
                 None => return,
             };

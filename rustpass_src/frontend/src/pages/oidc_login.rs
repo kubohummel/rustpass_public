@@ -1,9 +1,7 @@
-use crate::router::Route;
 use crate::utils::api::public_api_post_with_credentials;
 use serde::{Deserialize, Serialize};
 use web_sys::{HtmlInputElement, UrlSearchParams};
 use yew::prelude::*;
-use yew_router::prelude::*;
 
 #[derive(Properties, PartialEq)]
 pub struct OidcLoginProps {

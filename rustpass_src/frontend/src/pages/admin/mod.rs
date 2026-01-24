@@ -2,6 +2,7 @@ mod admin_row;
 mod admin_table;
 mod hooks;
 
+use crate::components::forms::admin::invite_admin::AdminInviteForm;
 use crate::components::{DeleteConfirm, Modal};
 use crate::models::admin::Admin;
 use crate::pages::admin::admin_row::AdminRowProps;
@@ -23,6 +24,7 @@ pub fn AdminsPage(props: &AdminsPageProps) -> Html {
     let state = use_admin_page_logic(props.current_realm_id);
     let admin_to_delete = use_state(|| None::<Admin>);
     let show_invite_modal = use_state(|| false);
+    let current_realm_id = props.current_realm_id;
 
     let on_close_all = {
         let admin_to_delete = admin_to_delete.clone();
@@ -102,6 +104,15 @@ pub fn AdminsPage(props: &AdminsPageProps) -> Html {
                         entity_type="Administrator"
                         on_cancel={on_close_modal.clone()}
                         on_confirm={on_confirm_delete.clone()}
+                    />
+                </Modal>
+            }
+            if *show_invite_modal {
+                <Modal title="Invite Administrator" on_close={on_close_modal.clone()}>
+                    <AdminInviteForm
+                        realm_id={Some(current_realm_id)}
+                        admin_id={props.current_admin_id}
+                        on_success={on_close_all.clone()}
                     />
                 </Modal>
             }
