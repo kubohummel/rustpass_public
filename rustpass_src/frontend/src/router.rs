@@ -65,7 +65,7 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
             html! { <pages::SettingsPage /> }
         }
         Route::Users { realm_id } => {
-            html! { <pages::UsersPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
+            html! { <pages::UsersPage admin_id={admin_id} realm_id={realm_id} /> }
         }
         Route::Clients { realm_id } => {
             html! { <pages::ClientsPage current_realm_id={realm_id} /> }

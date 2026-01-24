@@ -7,7 +7,7 @@ mod not_found;
 pub mod permissions;
 mod register;
 mod settings;
-pub mod users;
+pub mod user;
 
 pub use admins::AdminsPage;
 pub use clients::ClientsPage;
@@ -17,4 +17,4 @@ pub use not_found::NotFoundPage;
 pub use permissions::PermissionsPage;
 pub use register::RegisterPage;
 pub use settings::SettingsPage;
-pub use users::UsersPage;
+pub use user::UsersPage;
