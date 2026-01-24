@@ -1,7 +1,9 @@
-use crate::components::info_tab::InfoTab;
-use crate::components::{
-    DeleteConfirm, Modal, OriginUrlForm, OriginUrlsTab, RedirectUrlForm, RedirectUrlsTab,
-};
+use crate::components::client::info_tab::InfoTab;
+use crate::components::client::origin_url_form::OriginUrlForm;
+use crate::components::client::origin_urls_tab::OriginUrlsTab;
+use crate::components::client::redirect_url_form::RedirectUrlForm;
+use crate::components::client::redirect_urls_tab::RedirectUrlsTab;
+use crate::components::{DeleteConfirm, Modal};
 use crate::models::client::{Client, OriginUrl, RedirectUrl};
 use crate::utils::api::{api_delete, api_get};
 use uuid::Uuid;
