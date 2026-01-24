@@ -25,7 +25,11 @@ pub fn RealmManagementModal(props: &RealmManagementProps) -> Html {
 
     let close_internal = {
         let active_modal = state.active_modal.clone();
-        Callback::from(move |_: ()| active_modal.set(RealmModal::None))
+        let on_refresh = props.on_refresh.clone();
+        Callback::from(move |_: ()| {
+            active_modal.set(RealmModal::None);
+            on_refresh.emit(());
+        })
     };
 
     html! {
