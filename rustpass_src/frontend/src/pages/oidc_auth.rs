@@ -19,7 +19,7 @@ enum OidcAuthResponse {
     ErrorRedirect {
         redirect_to: String,
         error: String,
-        state: Option<String>,
+        // state: Option<String>,
     },
 }
 

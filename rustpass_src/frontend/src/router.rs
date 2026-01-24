@@ -36,6 +36,9 @@ pub enum Route {
     #[at("/register/:token")]
     Register { token: String },
 
+    #[at("/register-success")]
+    RegisterSuccess,
+
     #[at("/oidc-auth/:realm_id")]
     OidcAuth { realm_id: String },
 
@@ -100,6 +103,9 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         }
         Route::Register { token } => {
             html! { <pages::RegisterPage token={token} realm_id={realm_id}  /> }
+        }
+        Route::RegisterSuccess => {
+            html! { <pages::RegisterSuccessPage /> }
         }
         Route::OidcAuth { realm_id } => {
             html! { <pages::OidcAuthPage realm_id={realm_id} /> }

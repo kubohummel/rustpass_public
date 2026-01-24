@@ -127,7 +127,7 @@ pub fn AdminRegisterPage(props: &AdminRegisterProps) -> Html {
 
                 match response {
                     Ok(resp) if resp.ok() => {
-                        navigator.push(&Route::Login);
+                        navigator.push(&Route::Start);
                     }
                     _ => {
                         error_message

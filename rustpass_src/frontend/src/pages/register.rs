@@ -124,7 +124,7 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
 
                 match response {
                     Ok(resp) if resp.ok() => {
-                        navigator.push(&Route::Login);
+                        navigator.push(&Route::RegisterSuccess);
                     }
                     _ => {
                         error_message
