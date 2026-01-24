@@ -16,7 +16,9 @@ pub enum ModalSize {
 }
 
 impl Default for ModalSize {
-    fn default() -> Self { Self::Standard }
+    fn default() -> Self {
+        Self::Standard
+    }
 }
 
 #[component]

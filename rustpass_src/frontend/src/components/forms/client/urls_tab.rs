@@ -1,21 +1,22 @@
-use crate::models::client::OriginUrl;
+use crate::models::client::Url;
 use uuid::Uuid;
 use yew::{Callback, Html, Properties, component, html};
 
 #[derive(Properties, PartialEq)]
-pub struct OriginUrlsTabProps {
-    pub urls: Vec<OriginUrl>,
+pub struct UrlsTabProps {
+    pub urls: Vec<Url>,
+    pub description: String,
     pub on_add: Callback<()>,
     pub on_delete_request: Callback<Uuid>,
 }
 
 #[component]
-pub fn OriginUrlsTab(props: &OriginUrlsTabProps) -> Html {
+pub fn UrlsTab(props: &UrlsTabProps) -> Html {
     html! {
         <div>
             <div class="mb-4 flex justify-between items-start">
                 <p class="text-sm text-gray-500">
-                    {"Allowed CORS origins for this client. These origins are permitted to make cross-origin requests to the authentication endpoints."}
+                    {&props.description}
                 </p>
                 <button
                     onclick={let cb = props.on_add.clone(); move |_| cb.emit(())}
@@ -29,7 +30,7 @@ pub fn OriginUrlsTab(props: &OriginUrlsTabProps) -> Html {
                 if props.urls.is_empty() {
                     html! {
                         <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-8 text-center">
-                            <p class="text-gray-500">{"No origin URLs configured for this client."}</p>
+                            <p class="text-gray-500">{"No redirect URLs configured for this client."}</p>
                         </div>
                     }
                 } else {

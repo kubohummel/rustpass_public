@@ -1,11 +1,11 @@
 use crate::components::forms::client::client_details_modal::ClientDetailsModal;
 use crate::components::forms::client::client_form::ClientForm;
+use crate::components::modal::ModalSize;
 use crate::components::{DeleteConfirm, Modal};
 use crate::models::client::Client;
 use crate::utils::api::{api_delete, api_get};
 use uuid::Uuid;
 use yew::prelude::*;
-use crate::components::modal::ModalSize;
 
 #[derive(Properties, PartialEq, Clone)]
 pub struct ClientsPageProps {
