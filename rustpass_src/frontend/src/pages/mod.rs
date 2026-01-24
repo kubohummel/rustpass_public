@@ -5,6 +5,7 @@ mod login;
 mod mfa_verify;
 mod not_found;
 pub mod permissions;
+pub(crate) mod realm;
 mod register;
 mod settings;
 pub mod user;

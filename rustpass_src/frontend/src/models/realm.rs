@@ -7,3 +7,9 @@ pub struct Realm {
     pub name: String,
     pub description: String,
 }
+
+#[derive(Serialize)]
+pub struct RealmPayload {
+    pub name: String,
+    pub description: String,
+}
