@@ -6,7 +6,7 @@ use uuid::Uuid;
 pub async fn get_user(id: Uuid, client: &tokio_postgres::Client) -> Result<Option<User>, Error> {
     let row = client
         .query_opt(
-            "SELECT id, role_id, email, password_hash, first_name, last_name, created_at, created_by \
+            "SELECT id, realm_id, email, password_hash, first_name, last_name, created_at, created_by \
              FROM \"user\" WHERE id = $1 AND delete_flag = false",
             &[&id],
         )
