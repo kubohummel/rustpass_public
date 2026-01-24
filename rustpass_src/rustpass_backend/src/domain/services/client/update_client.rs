@@ -20,11 +20,11 @@ pub async fn update_client(
 
     let client = repositories::client::update_client(client_id, data, &db_conn).await?;
 
-    let client_from_cache = state.client_cache.get(&client_id);
+    let client_from_cache = state.client_cache.remove(&client_id);
 
     match client_from_cache {
-        Some(cached_client) => {
-            let mut cached_client = cached_client.clone();
+        Some((uuid, cached_client)) => {
+            let mut cached_client = cached_client;
             cached_client.update_from_api_model(&client);
             state.client_cache.insert(client_id, cached_client);
         }
