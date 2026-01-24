@@ -5,7 +5,6 @@ use crate::domain::models::sso::auth_query::OidcAuthQuery;
 use crate::domain::services::auth::oidc::oidc_auth::oidc_auth;
 use axum::Json;
 use axum::extract::{Path, Query, State};
-use axum::http::Response;
 use std::sync::Arc;
 use tower_cookies::Cookies;
 use uuid::Uuid;

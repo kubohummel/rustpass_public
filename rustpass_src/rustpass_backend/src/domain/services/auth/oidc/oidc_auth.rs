@@ -3,7 +3,6 @@ use crate::app_state::AppState;
 use crate::domain::errors::oidc_error::OidcError;
 use crate::domain::models::sso::auth_query::OidcAuthQuery;
 use crate::domain::models::sso::prompt::Prompt;
-use crate::domain::services::auth::cookie::create_session_cookie;
 use crate::domain::services::auth::oidc::validate_auth_request::validate_authorize_request;
 use crate::infrastructure::redis::create_temp_session::create_temp_session;
 use crate::infrastructure::redis::get_client_session::get_client_session;
