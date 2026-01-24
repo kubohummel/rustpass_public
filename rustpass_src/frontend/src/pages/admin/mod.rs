@@ -22,6 +22,7 @@ pub struct AdminsPageProps {
 pub fn AdminsPage(props: &AdminsPageProps) -> Html {
     let state = use_admin_page_logic(props.current_realm_id);
     let admin_to_delete = use_state(|| None::<Admin>);
+    let show_invite_modal = use_state(|| false);
 
     let on_close_all = {
         let admin_to_delete = admin_to_delete.clone();
@@ -65,6 +66,13 @@ pub fn AdminsPage(props: &AdminsPageProps) -> Html {
         })
     };
 
+    let on_invite_click = {
+        let show_invite_modal = show_invite_modal.clone();
+        Callback::from(move |_: MouseEvent| {
+            show_invite_modal.set(true);
+        })
+    };
+
     html! {
         <div class="space-y-6 animate-in fade-in duration-500">
             <div class="flex justify-between items-center px-2">
@@ -72,6 +80,13 @@ pub fn AdminsPage(props: &AdminsPageProps) -> Html {
                     <h2 class="text-3xl font-bold tracking-tight">{"Administrator Management"}</h2>
                     <p class="text-gray-500 text-sm">{"System administrators with full access privileges."}</p>
                 </div>
+                <button
+                    onclick={on_invite_click}
+                    class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-blue-900/40 transition-all active:scale-95 flex items-center gap-2"
+                >
+                    <span>{"+"}</span>
+                    <span>{"Invite Admin"}</span>
+                </button>
             </div>
 
             <AdminTable

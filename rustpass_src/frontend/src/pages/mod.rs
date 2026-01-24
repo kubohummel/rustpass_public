@@ -16,10 +16,10 @@ mod reset_password;
 mod settings;
 pub mod user;
 
-pub use admin_register::AdminRegisterPage;
-pub use forgot_password::ForgotPasswordPage;
 pub use admin::AdminsPage;
+pub use admin_register::AdminRegisterPage;
 pub use client::ClientsPage;
+pub use forgot_password::ForgotPasswordPage;
 pub use login::LoginPage;
 pub use mfa_verify::MfaVerifyPage;
 pub use not_found::NotFoundPage;
