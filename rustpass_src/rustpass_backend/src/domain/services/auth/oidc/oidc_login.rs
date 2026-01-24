@@ -6,7 +6,10 @@ use uuid::Uuid;
 use crate::{
     api::models::auth::oidc_login_payload::OidcLoginPayload,
     app_state::AppState,
-    domain::{errors::oidc_error::OidcError, services::auth::{cookie::create_session_cookie, verify_user::verify_admin_password}},
+    domain::{
+        errors::oidc_error::OidcError,
+        services::auth::{cookie::create_session_cookie, verify_user::verify_admin_password},
+    },
     infrastructure::{
         redis::{
             create_client_session::create_redis_client_session,
@@ -42,7 +45,10 @@ pub async fn oidc_login(
 
     let user = match user {
         Some(user) => user,
-        None => {dbg!("kpkot"); return Err(OidcError::UnauthorizedClient)},
+        None => {
+            dbg!("kpkot");
+            return Err(OidcError::UnauthorizedClient);
+        }
     };
 
     verify_admin_password(&oidc_login_payload.password, &user.password_hash)

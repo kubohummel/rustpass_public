@@ -31,5 +31,9 @@ pub fn mint_access_token(
     let mut header = Header::new(Algorithm::RS256);
     header.kid = Some(jwk_kid);
 
-    encode(&header, &claims, &EncodingKey::from_rsa_pem(private_pem.as_bytes())?)
+    encode(
+        &header,
+        &claims,
+        &EncodingKey::from_rsa_pem(private_pem.as_bytes())?,
+    )
 }

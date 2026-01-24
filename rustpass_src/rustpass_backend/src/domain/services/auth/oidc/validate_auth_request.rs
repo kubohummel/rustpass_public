@@ -27,12 +27,13 @@ pub async fn validate_authorize_request(
 
     // response_type must be "code"
     if q.response_type.clone().unwrap_or_default() != "code" {
-        return Err(OidcError::InvalidRequest("response_type".to_string())); 
+        return Err(OidcError::InvalidRequest("response_type".to_string()));
     }
 
     let scopes = parse_scopes(&client, &q.scope)?;
 
-    let prompt = Prompt::parse(q.prompt.clone()).map_err(|_| OidcError::InvalidRequest("prompt".to_string()))?; 
+    let prompt = Prompt::parse(q.prompt.clone())
+        .map_err(|_| OidcError::InvalidRequest("prompt".to_string()))?;
     let pkce = validate_pkce(&client, &q)?;
 
     if q.state.clone().unwrap_or_default().is_empty() {

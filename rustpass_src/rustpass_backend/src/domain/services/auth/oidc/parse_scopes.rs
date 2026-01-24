@@ -20,9 +20,7 @@ pub fn parse_scopes(
 
     //check if requested scopes are subset of allowed scopes
     for s in &scopes {
-        if s!= "openid" && !client
-            .allowed_scopes.contains(s)
-        {
+        if s != "openid" && !client.allowed_scopes.contains(s) {
             dbg!(s, &client.allowed_scopes);
             return Err(OidcError::InvalidRequest("scope".to_string()));
         }

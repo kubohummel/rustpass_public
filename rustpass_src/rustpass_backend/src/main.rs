@@ -11,7 +11,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use tokio::task;
 use tokio_postgres::NoTls;
-use tower_http::cors::{CorsLayer};
+use tower_http::cors::CorsLayer;
 
 #[tokio::main]
 async fn main() {
@@ -26,7 +26,12 @@ async fn main() {
             .build();
 
     let cors = CorsLayer::new()
-        .allow_origin(app_cfg.frontend_url.parse::<axum::http::HeaderValue>().unwrap())
+        .allow_origin(
+            app_cfg
+                .frontend_url
+                .parse::<axum::http::HeaderValue>()
+                .unwrap(),
+        )
         .allow_methods([
             axum::http::Method::GET,
             axum::http::Method::POST,

@@ -1,12 +1,15 @@
-use jsonwebtoken::jwk::{AlgorithmParameters, CommonParameters, Jwk, KeyAlgorithm, KeyOperations, PublicKeyUse, RSAKeyParameters, RSAKeyType};
+use crate::domain::errors::oidc_error::OidcError;
+use jsonwebtoken::jwk::{
+    AlgorithmParameters, CommonParameters, Jwk, KeyAlgorithm, KeyOperations, PublicKeyUse,
+    RSAKeyParameters, RSAKeyType,
+};
 use pkcs8::DecodePublicKey;
 use rsa::RsaPublicKey;
 use rsa::traits::PublicKeyParts;
-use crate::domain::errors::oidc_error::OidcError;
 
 pub fn rsa_pem_to_jwk(kid: &str, public_pem: &str) -> Result<Jwk, OidcError> {
-    let pub_key = RsaPublicKey::from_public_key_pem(public_pem)
-        .map_err(|_| OidcError::ServerError)?;
+    let pub_key =
+        RsaPublicKey::from_public_key_pem(public_pem).map_err(|_| OidcError::ServerError)?;
 
     let n_bytes = pub_key.n().to_string();
     let e_bytes = pub_key.e().to_string();
@@ -25,6 +28,5 @@ pub fn rsa_pem_to_jwk(kid: &str, public_pem: &str) -> Result<Jwk, OidcError> {
             e: e_bytes,
             ..Default::default()
         }),
-
     })
 }

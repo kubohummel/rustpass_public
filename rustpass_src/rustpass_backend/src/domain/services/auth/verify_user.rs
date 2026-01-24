@@ -1,4 +1,4 @@
-use crate::domain::{errors::auth_error::AuthError};
+use crate::domain::errors::auth_error::AuthError;
 use argon2::{Argon2, PasswordHash, PasswordVerifier};
 
 pub fn verify_admin_password(password: &str, password_hash: &str) -> Result<(), AuthError> {

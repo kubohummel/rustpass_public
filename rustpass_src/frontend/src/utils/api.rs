@@ -209,27 +209,31 @@ pub async fn public_api_post_with_credentials(
     path: &str,
     body: &impl Serialize,
 ) -> Result<gloo_net::http::Response, String> {
-    let body_json = serde_json::to_string(body).map_err(|_| "Failed to serialize body".to_string())?;
-    
+    let body_json =
+        serde_json::to_string(body).map_err(|_| "Failed to serialize body".to_string())?;
+
     let mut opts = web_sys::RequestInit::new();
     opts.set_method("POST");
     opts.set_credentials(web_sys::RequestCredentials::Include);
     opts.set_body(&wasm_bindgen::JsValue::from_str(&body_json));
-    
+
     let request = web_sys::Request::new_with_str_and_init(&get_url(path), &opts)
         .map_err(|_| "Failed to create request".to_string())?;
-    
-    request.headers().set("Content-Type", "application/json")
+
+    request
+        .headers()
+        .set("Content-Type", "application/json")
         .map_err(|_| "Failed to set content-type header".to_string())?;
-    
+
     let window = web_sys::window().ok_or("No window object")?;
     let resp_value = JsFuture::from(window.fetch_with_request(&request))
         .await
         .map_err(|_| "Failed to send request".to_string())?;
-    
-    let resp: web_sys::Response = resp_value.dyn_into()
+
+    let resp: web_sys::Response = resp_value
+        .dyn_into()
         .map_err(|_| "Failed to convert response".to_string())?;
-    
+
     Ok(gloo_net::http::Response::from(resp))
 }
 

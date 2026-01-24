@@ -32,8 +32,9 @@ use crate::api::handlers::permission::get_user_permissions_handler::get_user_per
 use crate::api::handlers::permission::remove_user_permission_handler::remove_user_permission_handler;
 use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
 use crate::api::handlers::protocol::oidc_auth_handler::oidc_auth_handler;
-use crate::api::handlers::protocol::oidc_token_handler::oidc_token_handler;
+use crate::api::handlers::protocol::oidc_certs_handler::oidc_certs_handler;
 use crate::api::handlers::protocol::oidc_login_handler::oidc_login_handler;
+use crate::api::handlers::protocol::oidc_token_handler::oidc_token_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
 use crate::api::handlers::realm::get_all_realms_handler::get_all_realms_handler;
@@ -55,10 +56,9 @@ use axum::middleware::from_extractor_with_state;
 use axum::routing::{delete, post, put};
 use axum::{Router, middleware, routing::get};
 use std::sync::Arc;
+use tower_cookies::CookieManagerLayer;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
-use tower_cookies::CookieManagerLayer;
-use crate::api::handlers::protocol::oidc_certs_handler::oidc_certs_handler;
 
 pub fn create_router(app_state: Arc<AppState>) -> Router {
     // clone the state for the middleware because with_state will move the original
