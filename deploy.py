@@ -154,11 +154,13 @@ class DatabaseInitializer:
             SET search_path TO "main", public;
             
             INSERT INTO "role" (id, name, description)
-            VALUES (1, 'SystemAdmin', 'Administrator with full system access')
+            VALUES (1, 'SystemAdmin', 'Administrator with full system access'),
+                    (2, 'Admin', 'Administrator with realm-level access')
             ON CONFLICT (id) DO NOTHING;
             
             INSERT INTO "admin" (role_id, email, password_hash, first_name, last_name, realm_id)
-            VALUES (1, '{email}', '{password_hash}', '{first_name}', '{last_name}', NULL);
+            VALUES (1, '{email}', '{password_hash}', '{first_name}', '{last_name}', NULL)
+            ON CONFLICT (email) DO NOTHING;
             """
             
             subprocess.run(
