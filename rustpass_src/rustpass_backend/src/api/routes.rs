@@ -54,6 +54,7 @@ use axum::{Router, middleware, routing::get};
 use std::sync::Arc;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
+use crate::api::handlers::protocol::oidc_auth_handler::oidc_auth_handler;
 
 pub fn create_router(app_state: Arc<AppState>) -> Router {
     // clone the state for the middleware because with_state will move the original
@@ -144,7 +145,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
             authorize_user,
         ));
 
-    let protocol_routes = Router::new().route("/openid-connect/auth", get(hello_handler));
+    let protocol_routes = Router::new().route("/openid-connect/auth", get(oidc_auth_handler));
     // .route("/openid-connect/token", post(neni implemented));
 
     let realm_routes = Router::new()
