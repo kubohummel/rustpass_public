@@ -1,10 +1,11 @@
 use crate::app_state::AppState;
 use crate::domain::errors::mail_error::MailError;
 use lettre::{AsyncTransport, Message};
+use std::sync::Arc;
 use uuid::Uuid;
 
 pub async fn send_invite_mail(
-    state: &AppState,
+    state: Arc<AppState>,
     to_email: &str,
     token: &Uuid,
 ) -> Result<(), MailError> {

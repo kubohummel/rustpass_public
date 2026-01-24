@@ -49,5 +49,9 @@ pub fn user_error(err: &UserError) -> (StatusCode, &'static str) {
             (StatusCode::INTERNAL_SERVER_ERROR, "Failed to send email")
         }
         UserError::UserNotFound => (StatusCode::NOT_FOUND, "The user was not found"),
+        UserError::RedisError(err) => {
+            eprintln!("Redis error: {}", err);
+            (StatusCode::INTERNAL_SERVER_ERROR, "Redis operation failed")
+        }
     }
 }
