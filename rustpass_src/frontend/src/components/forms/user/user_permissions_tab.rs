@@ -23,7 +23,7 @@ pub fn UserPermissionsTab(props: &UserPermissionsTabProps) -> Html {
 
     html! {
         <div class="space-y-4">
-            <div class="max-h-[450px] overflow-y-auto pr-2 space-y-4">
+            <div class="max-h-[450px] overflow-y-auto pr-2 space-y-4 custom-scrollbar">
                 { for groups.into_iter().map(|group| html! {
                     <div class="bg-gray-900/20 border border-gray-800 rounded-lg p-4">
                         <h3 class="text-sm font-bold text-gray-300 mb-3 pb-2 border-b border-gray-800">
