@@ -42,6 +42,25 @@ pub async fn get_permissions_by_realm(
     Ok(permissions)
 }
 
+pub async fn get_permissions_by_client(
+    client_id: Uuid,
+    client: &tokio_postgres::Client,
+) -> Result<Vec<Permission>, Error> {
+    let rows = client
+        .query(
+            "SELECT id, realm_id, created_by, created_at, name, description, client_id \
+             FROM permission WHERE client_id = $1",
+            &[&client_id],
+        )
+        .await?;
+
+    let mut permissions = Vec::with_capacity(rows.len());
+    for row in rows.iter() {
+        permissions.push(try_from_row(row)?);
+    }
+    Ok(permissions)
+}
+
 pub async fn create_permission(
     permission: CreatePermissionDto,
     client: &tokio_postgres::Client,

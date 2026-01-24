@@ -26,6 +26,7 @@ use crate::api::handlers::permission::assign_user_permission_handler::assign_use
 use crate::api::handlers::permission::create_permission_handler::create_permission_handler;
 use crate::api::handlers::permission::delete_permission_handler::delete_permission_handler;
 use crate::api::handlers::permission::get_permission_by_id_handler::get_permission_by_id_handler;
+use crate::api::handlers::permission::get_permissions_by_client_handler::get_permissions_by_client_handler;
 use crate::api::handlers::permission::get_permissions_by_realm_handler::get_permissions_by_realm_handler;
 use crate::api::handlers::permission::get_user_permissions_handler::get_user_permissions_handler;
 use crate::api::handlers::permission::remove_user_permission_handler::remove_user_permission_handler;
@@ -64,6 +65,10 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/{permission_id}", get(get_permission_by_id_handler))
         .route("/", get(get_permissions_by_realm_handler))
         .route("/create", post(create_permission_handler))
+        .route(
+            "/client/{client_id}",
+            get(get_permissions_by_client_handler),
+        )
         .route("/{permission_id}", put(update_permission_handler))
         .route("/{permission_id}", delete(delete_permission_handler));
 
