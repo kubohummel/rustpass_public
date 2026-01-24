@@ -8,3 +8,4 @@ pub mod get_client_session;
 pub mod get_invite_details;
 pub mod get_jwt_with_auth_code;
 pub mod get_temp_session;
+pub mod store_auth_data;

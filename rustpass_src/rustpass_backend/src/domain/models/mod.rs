@@ -5,5 +5,6 @@ pub mod origin_url;
 pub mod permission;
 pub mod realm;
 pub mod redirect_url;
+pub mod sso;
 pub mod user;
 pub mod user_permission;
