@@ -34,7 +34,7 @@ pub fn RedirectUrlsTab(props: &RedirectUrlsTabProps) -> Html {
                     }
                 } else {
                     html! {
-                        <div class="space-y-2">
+                        <div class="space-y-2 max-h-[450px] overflow-y-auto pr-2">
                             { for props.urls.iter().map(|url| {
                                 let url_id = url.id;
                                 html! {

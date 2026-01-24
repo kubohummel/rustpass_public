@@ -239,7 +239,7 @@ pub fn ClientDetailsModal(props: &ClientDetailsModalProps) -> Html {
     };
 
     html! {
-        <div class="w-full max-w-[1000px]">
+        <div class="w-full max-w-[1400px]">
             // Tabs navigation
             <div class="flex border-b border-gray-800 mb-6">
                 <button
@@ -269,7 +269,7 @@ pub fn ClientDetailsModal(props: &ClientDetailsModalProps) -> Html {
             </div>
 
             // Tab content
-            <div class="min-h-[400px]">
+            <div class="min-h-[400px] max-h-[600px] overflow-y-auto">
                 {
                     if *loading {
                         html! {
