@@ -16,7 +16,6 @@ pub async fn invite_user(state: Arc<AppState>, data: InviteUserRequest) -> Resul
     if existing_user.is_some() {
         return Err(UserError::UserAlreadyExists);
     }
-    println!("kokot");
 
     let invite_code = Uuid::new_v4();
 

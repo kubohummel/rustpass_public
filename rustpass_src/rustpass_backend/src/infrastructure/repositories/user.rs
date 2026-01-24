@@ -64,7 +64,6 @@ pub async fn create_user(
     try_from_row(&row)
 }
 
-
 pub async fn update_user_names(
     id: Uuid,
     user: UpdateUserDto,

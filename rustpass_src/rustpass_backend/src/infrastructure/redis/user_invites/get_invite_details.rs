@@ -17,14 +17,12 @@ pub async fn get_invite_details(
         .get_multiplexed_async_connection()
         .await?;
 
-    println!("{}{}", USER_INVITE_DETAILS_PREFIX, token);
     let invite_data: Option<String> = redis
         .get(format!("{}{}", USER_INVITE_DETAILS_PREFIX, token))
         .await?;
 
-    println!("kokot");
     let invite_data = invite_data.ok_or(RedisError::InviteNotFound)?;
-    println!("kokot");
+
     let redis_invite: RedisInvite = serde_json::from_str(&invite_data)?;
     Ok(redis_invite)
 }

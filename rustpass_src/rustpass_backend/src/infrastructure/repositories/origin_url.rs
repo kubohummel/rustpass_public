@@ -3,7 +3,6 @@ use crate::infrastructure::dtos::origin_url::create_origin_url_dto::CreateOrigin
 use tokio_postgres::{Error, Row};
 use uuid::Uuid;
 
-
 pub async fn get_origin_urls_by_client(
     client_id: Uuid,
     client: &tokio_postgres::Client,

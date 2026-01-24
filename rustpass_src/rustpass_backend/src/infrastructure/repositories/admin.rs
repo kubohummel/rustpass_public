@@ -142,19 +142,15 @@ pub async fn get_admins_by_realm(
             &[&realm_id],
         )
         .await?;
-    dbg!(&rows);
     rows.iter().map(try_from_row).collect()
 }
 
 pub fn try_from_row(row: &tokio_postgres::Row) -> Result<Admin, tokio_postgres::Error> {
-    dbg!("KKOKOt");
     let role: i64 = row.try_get("role_id")?;
     let role = match role {
         1 => UserRole::SystemAdmin,
         _ => UserRole::Admin,
     };
-
-    dbg!(&role);
 
     Ok(Admin {
         id: row.try_get("id")?,

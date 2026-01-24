@@ -42,7 +42,6 @@ pub async fn assign_user_permission_handler(
             "User already has this permission".to_string(),
         ));
     }
-    println!("User permission assigned to user: {}", user.id);
 
     let create_permission = UserPermission {
         user_id,

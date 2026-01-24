@@ -28,8 +28,7 @@ pub async fn create_redis_client_session(
         vec![service],
     );
 
-    conn
-        .set_ex(&key, serde_json::to_string(&client_session)?, expires_at)
+    conn.set_ex(&key, serde_json::to_string(&client_session)?, expires_at)
         .await?;
 
     Ok(())

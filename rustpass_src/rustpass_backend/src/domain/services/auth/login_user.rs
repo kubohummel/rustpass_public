@@ -22,9 +22,7 @@ pub async fn login_user(
     let admin = get_admin_by_email_with_password(&login_info.email, &client)
         .await?
         .ok_or(AuthError::WrongCredentials)?;
-    dbg!("picus");
     verify_admin_password(login_info.password.as_str(), &admin.password_hash)?;
-    dbg!("verificed");
     let code: u32 = {
         use rand::Rng;
         let mut rng = rand::rng();
@@ -62,8 +60,6 @@ pub async fn login_user(
             eprintln!("Failed to send MFA code email to {}: {}", admin.email, err);
             AuthError::WrongCredentials
         })?;
-
-    dbg!("sent mail");
 
     let masked_email = mask_email(&admin.email);
 
