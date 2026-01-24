@@ -7,7 +7,7 @@ use std::io::{self, Read};
 fn main() {
     // Read password from stdin or use default
     let mut password = String::new();
-    
+
     if io::stdin().read_to_string(&mut password).is_ok() && !password.trim().is_empty() {
         password = password.trim().to_string();
     } else {
