@@ -51,6 +51,34 @@ fn AppContent() -> Html {
         })
     };
 
+    // Check authentication on mount and route changes
+    use_effect_with(current_route.clone(), {
+        let is_auth = is_auth.clone();
+        let navigator = navigator.clone();
+        move |route| {
+            let authenticated = is_authenticated();
+            is_auth.set(authenticated);
+
+            // Allow access to Login, Register, MFA verify, and OIDC login pages without full app context
+            let is_public_route = matches!(
+                route,
+                Route::Login
+                    | Route::Register { .. }
+                    | Route::MfaVerify { .. }
+                    | Route::OidcAuth { .. }
+                    | Route::OidcLogin { .. }
+                    | Route::OidcMfaVerify { .. }
+                    | Route::ForgotPassword
+                    | Route::ResetPassword { .. }
+            );
+
+            if !authenticated && !is_public_route {
+                navigator.push(&Route::Login);
+            }
+            || ()
+        }
+    });
+
     use_effect_with((current_route.clone(), is_auth.clone()), {
         let admin_id = admin_id.clone();
         let current_realm_id = current_realm_id.clone();
@@ -71,7 +99,14 @@ fn AppContent() -> Html {
             } else {
                 let is_public = matches!(
                     route,
-                    Route::Login | Route::Register { .. } | Route::MfaVerify { .. }
+                    Route::Login
+                        | Route::Register { .. }
+                        | Route::MfaVerify { .. }
+                        | Route::OidcAuth { .. }
+                        | Route::OidcLogin { .. }
+                        | Route::OidcMfaVerify { .. }
+                        | Route::ForgotPassword
+                        | Route::ResetPassword { .. }
                 );
                 if !is_public {
                     navigator.push(&Route::Login);
@@ -129,7 +164,14 @@ fn AppContent() -> Html {
     let active_realm_id = url_realm_id.unwrap_or(*current_realm_id);
     let is_public_route = matches!(
         current_route,
-        Route::Login | Route::Register { .. } | Route::MfaVerify { .. }
+        Route::Login
+            | Route::Register { .. }
+            | Route::MfaVerify { .. }
+            | Route::OidcAuth { .. }
+            | Route::OidcLogin { .. }
+            | Route::OidcMfaVerify { .. }
+            | Route::ForgotPassword
+            | Route::ResetPassword { .. }
     );
 
     // Show login pages without sidebar, authenticated pages with sidebar

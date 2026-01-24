@@ -2,7 +2,7 @@ use crate::api::models::auth::auth::{AuthResult, RefreshRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
 use crate::domain::errors::auth_error::AuthError;
-use crate::domain::services::auth::jwt::create_jwt::create_jwt;
+use crate::domain::services::auth::jwt::mint_jwt::mint_jwt;
 use crate::domain::services::auth::refresh_token::{hash_refresh_token, new_refresh_token};
 use crate::domain::services::redis::redis_keys;
 use crate::infrastructure::repositories::admin::get_admin_by_id;
@@ -73,8 +73,8 @@ pub async fn refresh_admin(
         .await?
         .ok_or(AuthError::WrongCredentials)?;
 
-    let jwt = create_jwt(
-        &state.cfg.jwt_secret.clone().into_bytes(),
+    let jwt = mint_jwt(
+        &state.cfg.jwt_secret.as_bytes(),
         session.user_id,
         &session_key,
         "rustpass_audience",

@@ -36,6 +36,25 @@ pub enum Route {
     #[at("/register/:token")]
     Register { token: String },
 
+    #[at("/oidc-auth/:realm_id")]
+    OidcAuth { realm_id: String },
+
+    #[at("/oidc-login/:realm_id/:code")]
+    OidcLogin { realm_id: String, code: String },
+
+    #[at("/oidc-mfa-verify/:realm_id/:mfa_session_token/:masked_email")]
+    OidcMfaVerify {
+        realm_id: String,
+        mfa_session_token: String,
+        masked_email: String,
+    },
+
+    #[at("/forgot-password")]
+    ForgotPassword,
+
+    #[at("/reset-password/:token")]
+    ResetPassword { token: String },
+
     #[not_found]
     #[at("/404")]
     NotFound,
@@ -78,6 +97,25 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         }
         Route::Register { token } => {
             html! { <pages::RegisterPage token={token} realm_id={realm_id}  /> }
+        }
+        Route::OidcAuth { realm_id } => {
+            html! { <pages::OidcAuthPage realm_id={realm_id} /> }
+        }
+        Route::OidcLogin { realm_id, code } => {
+            html! { <pages::OidcLoginPage realm_id={realm_id} code={code} /> }
+        }
+        Route::OidcMfaVerify {
+            realm_id,
+            mfa_session_token,
+            masked_email,
+        } => {
+            html! { <pages::OidcMfaVerifyPage realm_id={realm_id} mfa_session_token={mfa_session_token} masked_email={masked_email} /> }
+        }
+        Route::ForgotPassword => {
+            html! { <pages::ForgotPasswordPage /> }
+        }
+        Route::ResetPassword { token } => {
+            html! { <pages::ResetPasswordPage token={token} /> }
         }
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }

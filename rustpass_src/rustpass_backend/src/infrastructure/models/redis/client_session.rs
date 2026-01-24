@@ -6,7 +6,7 @@ pub struct ClientSession {
     pub user_id: Uuid,
     pub expires_at: u64,
     pub auth_time: i64,
-    pub current_services: Vec<Uuid>,
+    pub current_services: Vec<String>,
 }
 
 impl ClientSession {
@@ -15,7 +15,7 @@ impl ClientSession {
         user_id: Uuid,
         expires_at: u64,
         auth_time: i64,
-        current_services: Vec<Uuid>,
+        current_services: Vec<String>,
     ) -> Self {
         ClientSession {
             session_id,

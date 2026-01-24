@@ -1,0 +1,16 @@
+use crate::domain::services::auth::oidc::oidc_certs::oidc_certs;
+use crate::{app_state::AppState, domain::errors::oidc_error::OidcError};
+use axum::extract::Path;
+use axum::{Json, extract::State};
+use axum_macros::debug_handler;
+use jsonwebtoken::jwk::JwkSet;
+use std::sync::Arc;
+use uuid::Uuid;
+
+#[debug_handler]
+pub async fn oidc_certs_handler(
+    State(state): State<Arc<AppState>>,
+    Path(_realm_id): Path<Uuid>,
+) -> Result<Json<JwkSet>, OidcError> {
+    oidc_certs(state).await
+}

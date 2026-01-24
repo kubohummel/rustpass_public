@@ -16,6 +16,4 @@ pub struct OidcAuthQuery {
 
     // optional
     pub prompt: Option<String>, // "none", "login"
-    pub max_age: Option<u64>,
-    pub response_mode: Option<String>, // "query" or "form_post"
 }

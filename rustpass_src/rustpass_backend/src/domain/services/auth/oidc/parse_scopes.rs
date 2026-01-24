@@ -14,13 +14,15 @@ pub fn parse_scopes(
         .collect();
 
     if !scopes.iter().any(|s| s == "openid") {
-        return Err(OidcError::InvalidRequest); //todo add "scope"
+        dbg!("picus");
+        return Err(OidcError::InvalidRequest("scope".to_string()));
     }
 
     //check if requested scopes are subset of allowed scopes
     for s in &scopes {
-        if !client.allowed_scopes.iter().any(|allowed| allowed == s) {
-            return Err(OidcError::InvalidRequest); //todo add "scope"
+        if s != "openid" && !client.allowed_scopes.contains(s) {
+            dbg!(s, &client.allowed_scopes);
+            return Err(OidcError::InvalidRequest("scope".to_string()));
         }
     }
 
