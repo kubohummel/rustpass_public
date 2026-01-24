@@ -1,5 +1,5 @@
 use crate::router::Route;
-use gloo_net::http::Request;
+use crate::utils::api::{public_api_get, public_api_post};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
@@ -16,13 +16,11 @@ struct InviteDetails {
     email: String,
     first_name: String,
     last_name: String,
-    username: String,
 }
 
 #[derive(Serialize)]
 struct RegisterRequest {
     token: String,
-    username: String,
     first_name: String,
     last_name: String,
     password: String,
@@ -47,10 +45,7 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
         let error_message = error_message.clone();
         use_effect_with((), move |_| {
             wasm_bindgen_futures::spawn_local(async move {
-                let response =
-                    Request::get(&format!("http://127.0.0.1:8888/user/invite/{}", token))
-                        .send()
-                        .await;
+                let response = public_api_get(&format!("/user/invite/{}", token)).await;
 
                 loading.set(false);
 
@@ -114,7 +109,6 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
 
             let request_body = RegisterRequest {
                 token: token_clone.clone(),
-                username: details.username.clone(),
                 first_name: details.first_name.clone(),
                 last_name: details.last_name.clone(),
                 password: pwd.clone(),
@@ -124,11 +118,7 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
             submitting.set(true);
 
             wasm_bindgen_futures::spawn_local(async move {
-                let response = Request::post("http://127.0.0.1:8888/user/register")
-                    .json(&request_body)
-                    .unwrap()
-                    .send()
-                    .await;
+                let response = public_api_post("/user/register", &request_body).await;
 
                 submitting.set(false);
 
@@ -176,10 +166,6 @@ pub fn RegisterPage(props: &RegisterProps) -> Html {
                                         <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">{"Last Name"}</label>
                                         <div class="text-gray-300">{&details.last_name}</div>
                                     </div>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">{"Username"}</label>
-                                    <div class="text-gray-300 font-mono text-sm">{&details.username}</div>
                                 </div>
                             </div>
 

@@ -29,9 +29,7 @@ pub async fn register_user(
     let user_repo_model = CreateUserDto {
         realm_id: registration.realm_id,
         email: registration.email,
-        role: registration.role,
         created_by: Some(registration.invited_by),
-        username: registration.username,
         password_hash: hash_password(&user_data.password)?,
         first_name: registration.first_name,
         last_name: registration.last_name,
@@ -46,7 +44,7 @@ pub async fn register_user(
         .ok_or(UserError::RealmNotFound)?;
 
     let response = RegisterUserResponse {
-        username: user.username,
+        email: user.email,
         realm_name: realm.name,
     };
 

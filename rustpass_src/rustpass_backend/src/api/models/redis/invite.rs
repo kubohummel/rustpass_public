@@ -1,4 +1,3 @@
-use crate::domain::enums::roles::UserRole;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -6,10 +5,8 @@ use uuid::Uuid;
 pub struct RedisInvite {
     pub email: String,
     pub realm_id: Uuid,
-    pub token: String,
+    pub token: Uuid,
     pub invited_by: Uuid,
-    pub role: UserRole,
     pub first_name: String,
     pub last_name: String,
-    pub username: String,
 }

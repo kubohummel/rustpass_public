@@ -10,7 +10,7 @@ pub async fn create_redis_client_session(
     redis_client: &redis::Client,
     user_id: Uuid,
     session_id: Uuid,
-    service: Uuid,
+    service: String,
 ) -> Result<(), RedisError> {
     let mut conn = redis_client.get_multiplexed_async_connection().await?;
 
@@ -22,7 +22,7 @@ pub async fn create_redis_client_session(
 
     let client_session = ClientSession::new(
         session_id.to_string(),
-        user_id.to_string(),
+        user_id,
         expires_at,
         auth_time.timestamp(),
         vec![service],

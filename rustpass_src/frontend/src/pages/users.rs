@@ -1,6 +1,8 @@
+use crate::components::forms::user::user_details_modal::UserDetailsModal;
+use crate::components::modal::ModalSize;
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
+use crate::models::user::User;
 use crate::utils::api::{api_delete, api_get};
-use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
 
@@ -10,24 +12,14 @@ pub struct UsersPageProps {
     pub current_realm_id: Uuid,
 }
 
-#[derive(Clone, PartialEq, Serialize, Deserialize)]
-struct UserData {
-    id: Uuid,
-    realm_id: Uuid,
-    role_id: i64,
-    username: String,
-    email: String,
-    first_name: String,
-    last_name: String,
-}
-
 #[component]
 pub fn UsersPage(props: &UsersPageProps) -> Html {
-    let users = use_state(Vec::<UserData>::new);
+    let users = use_state(Vec::<User>::new);
     let loading = use_state(|| true);
     let is_invite_open = use_state(|| false);
     let user_to_edit = use_state(|| None::<UserRowProps>);
     let user_to_delete = use_state(|| None::<UserRowProps>);
+    let user_to_view = use_state(|| None::<UserRowProps>);
     let current_realm_id = props.current_realm_id;
 
     // Fetch users on mount
@@ -36,9 +28,9 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
         let loading = loading.clone();
         use_effect_with(current_realm_id, move |&r_id| {
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/realm/{}/user", r_id);
-                if let Ok(response) = api_get(&url).await
-                    && let Ok(data) = response.json::<Vec<UserData>>().await
+                let path = format!("/realm/{}/user", r_id);
+                if let Ok(response) = api_get(&path).await
+                    && let Ok(data) = response.json::<Vec<User>>().await
                 {
                     users.set(data);
                 }
@@ -57,9 +49,9 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
             let loading = loading.clone();
             loading.set(true);
             wasm_bindgen_futures::spawn_local(async move {
-                let url = format!("http://127.0.0.1:8888/realm/{}/user", current_realm_id);
-                if let Ok(response) = api_get(&url).await
-                    && let Ok(data) = response.json::<Vec<UserData>>().await
+                let path = format!("/realm/{}/user", current_realm_id);
+                if let Ok(response) = api_get(&path).await
+                    && let Ok(data) = response.json::<Vec<User>>().await
                 {
                     users.set(data);
                 }
@@ -73,11 +65,13 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
         let is_invite_open = is_invite_open.clone();
         let user_to_edit = user_to_edit.clone();
         let user_to_delete = user_to_delete.clone();
+        let user_to_view = user_to_view.clone();
         let refresh = refresh_users.clone();
         Callback::from(move |_: ()| {
             is_invite_open.set(false);
             user_to_edit.set(None);
             user_to_delete.set(None);
+            user_to_view.set(None);
             refresh.emit(());
         })
     };
@@ -95,11 +89,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                 let user_id = user.id;
                 let on_close_all = on_close_all.clone();
                 wasm_bindgen_futures::spawn_local(async move {
-                    let _ = api_delete(&format!(
-                        "http://127.0.0.1:8888/realm/{}/user/{}",
-                        current_realm_id, user_id
-                    ))
-                    .await;
+                    let path = format!("/realm/{}/user/{}", current_realm_id, user_id);
+                    let _ = api_delete(&path).await;
                     on_close_all.emit(());
                 });
             }
@@ -110,8 +101,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
         <div class="space-y-6 animate-in fade-in duration-500">
             <div class="flex justify-between items-center px-2">
                 <div>
-                    <h2 class="text-3xl font-bold tracking-tight">{"Identity Management"}</h2>
-                    <p class="text-gray-500 text-sm">{"Active users within the current cryptographic realm."}</p>
+                    <h2 class="text-3xl font-bold tracking-tight">{"User Management"}</h2>
+                    <p class="text-gray-500 text-sm">{"End users within the current realm (no login access)."}</p>
                 </div>
                 <button
                     onclick={let s = is_invite_open.clone(); move |_| s.set(true)}
@@ -126,10 +117,8 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                     <thead class="bg-gray-800/30 text-gray-500 uppercase text-[10px] tracking-[0.15em] font-black border-b border-gray-800">
                         <tr>
                             <th class="px-6 py-5">{"Email Address"}</th>
-                            <th class="px-6 py-5">{"Username"}</th>
                             <th class="px-6 py-5">{"First Name"}</th>
                             <th class="px-6 py-5">{"Last Name"}</th>
-                            <th class="px-6 py-5">{"Access Level"}</th>
                             <th class="px-6 py-5 text-right">{"Operations"}</th>
                         </tr>
                     </thead>
@@ -159,11 +148,13 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                                                 <UserRow
                                                     key={user.id.to_string()}
                                                     id={user.id}
-                                                    username={user.username.clone()}
                                                     email={user.email.clone()}
                                                     first={user.first_name.clone()}
                                                     last={user.last_name.clone()}
-                                                    role_id={user.role_id}
+                                                    on_view={
+                                                        let s = user_to_view.clone();
+                                                        Callback::from(move |u| s.set(Some(u)))
+                                                    }
                                                     on_edit={
                                                         let s = user_to_edit.clone();
                                                         Callback::from(move |u| s.set(Some(u)))
@@ -205,6 +196,17 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
                     />
                 </Modal>
             }
+
+            if let Some(user) = &*user_to_view {
+                <Modal title="User Details" size={ModalSize::Large} on_close={on_close_modal.clone()}>
+                    <UserDetailsModal
+                        realm_id={current_realm_id}
+                        user_id={user.id}
+                        user_name={user.email.clone()}
+                        on_close={on_close_modal.clone()}
+                    />
+                </Modal>
+            }
         </div>
     }
 }
@@ -212,19 +214,20 @@ pub fn UsersPage(props: &UsersPageProps) -> Html {
 #[derive(Properties, PartialEq, Clone)]
 pub struct UserRowProps {
     pub id: Uuid,
-    pub username: String,
     pub first: String,
     pub last: String,
     pub email: String,
-    pub role_id: i64,
+    pub on_view: Callback<UserRowProps>,
     pub on_edit: Callback<UserRowProps>,
     pub on_delete: Callback<UserRowProps>,
 }
 
 #[component]
 fn UserRow(props: &UserRowProps) -> Html {
-    let role = UserRole::from(props.role_id);
-    let (label, classes) = role.to_config();
+    let on_view = {
+        let props = props.clone();
+        Callback::from(move |_: MouseEvent| props.on_view.emit(props.clone()))
+    };
 
     let on_edit = {
         let props = props.clone();
@@ -237,7 +240,7 @@ fn UserRow(props: &UserRowProps) -> Html {
     };
 
     html! {
-        <tr class="border-b border-gray-800/50 hover:bg-blue-500/[0.03] transition-colors">
+        <tr class="border-b border-gray-800/50 hover:bg-blue-500/[0.03] transition-colors group cursor-pointer" onclick={on_view.clone()}>
             <td class="px-6 py-4">
                 <div class="flex items-center gap-2">
                     <span class="text-blue-500 font-bold">{"@"}</span>
@@ -246,28 +249,19 @@ fn UserRow(props: &UserRowProps) -> Html {
                     </code>
                 </div>
             </td>
-            <td class="px-6 py-5 font-mono text-gray-400">
-                <span class="text-gray-600 mr-1">{"u/"}</span>
-                {&props.username}
-            </td>
             <td class="px-6 py-4 text-gray-400 font-medium">{&props.first}</td>
             <td class="px-6 py-4 text-gray-400 font-medium">{&props.last}</td>
-            <td class="px-6 py-4">
-                <span class={format!("px-2.5 py-1 rounded-md border text-[10px] font-black tracking-wider {}", classes)}>
-                    {label}
-                </span>
-            </td>
             <td class="px-6 py-5 text-right">
                 <div class="flex justify-end items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
                     <button
-                        onclick={on_edit}
+                        onclick={let e = on_edit.clone(); move |ev: MouseEvent| { ev.stop_propagation(); e.emit(ev); }}
                         class="text-[11px] font-bold text-gray-500 hover:text-blue-400 uppercase tracking-wider px-2 py-1 transition-colors"
                     >
                         {"Edit"}
                     </button>
                     <div class="w-px h-3 bg-gray-800"></div>
                     <button
-                        onclick={on_delete}
+                        onclick={let d = on_delete.clone(); move |ev: MouseEvent| { ev.stop_propagation(); d.emit(ev); }}
                         class="text-[11px] font-bold text-gray-500 hover:text-red-500 uppercase tracking-wider px-2 py-1 transition-colors"
                     >
                         {"Delete"}
@@ -275,42 +269,5 @@ fn UserRow(props: &UserRowProps) -> Html {
                 </div>
             </td>
         </tr>
-    }
-}
-
-#[derive(PartialEq, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum UserRole {
-    SystemAdmin,
-    Admin,
-    User,
-    Unknown(i64),
-}
-
-impl From<i64> for UserRole {
-    fn from(id: i64) -> Self {
-        match id {
-            1 => Self::SystemAdmin,
-            2 => Self::Admin,
-            3 => Self::User,
-            other => Self::Unknown(other),
-        }
-    }
-}
-
-impl UserRole {
-    pub fn to_config(&self) -> (&'static str, &'static str) {
-        match self {
-            Self::SystemAdmin => (
-                "SYSTEM ADMIN",
-                "text-purple-400 border-purple-900/50 bg-purple-950/30",
-            ),
-            Self::Admin => ("ADMIN", "text-blue-400 border-blue-900/50 bg-blue-950/30"),
-            Self::User => ("USER", "text-gray-400 border-gray-800 bg-gray-900/30"),
-            Self::Unknown(_) => (
-                "UNKNOWN",
-                "text-yellow-600 border-yellow-900/20 bg-yellow-950/10",
-            ),
-        }
     }
 }

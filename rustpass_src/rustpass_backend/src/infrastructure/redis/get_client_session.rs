@@ -1,10 +1,11 @@
 use crate::infrastructure::error::redis::RedisError;
 use crate::infrastructure::models::redis::client_session::ClientSession;
 use crate::infrastructure::redis::constants::SESSION_PREFIX;
+use uuid::Uuid;
 
 pub async fn get_client_session(
     redis_client: &redis::Client,
-    session_id: &str,
+    session_id: Uuid,
 ) -> Result<Option<ClientSession>, RedisError> {
     use redis::AsyncCommands;
     let mut conn = redis_client.get_multiplexed_async_connection().await?;

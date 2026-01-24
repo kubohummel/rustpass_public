@@ -29,19 +29,6 @@ pub async fn authorize_user(
         return Ok(next.run(request).await);
     }
 
-    // only allowed to GET and PUT their own user data
-    if role == UserRole::User {
-        match request.method() {
-            &Method::GET | &Method::PUT => {
-                if is_accessing_own_user_data(path, user_realm, auth_user.id) {
-                    return Ok(next.run(request).await);
-                }
-            }
-            _ => {}
-        }
-        return Err(ApiError::Forbidden);
-    }
-
     Err(ApiError::Forbidden)
 }
 
@@ -73,19 +60,4 @@ fn is_realm_forbidden_operation(path: &str, method: &Method) -> bool {
     }
 
     false
-}
-
-fn is_accessing_own_user_data(path: &str, realm_id: Uuid, user_id: Uuid) -> bool {
-    // has to be /realm/{realm_id}/user/{user_id}
-    let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
-
-    if segments.len() != 4 {
-        return false;
-    }
-
-    if segments[0] != "realm" || segments[2] != "user" {
-        return false;
-    }
-
-    segments[1] == realm_id.to_string() && segments[3] == user_id.to_string()
 }

@@ -1,13 +1,9 @@
 use serde::Deserialize;
 use utoipa::ToSchema;
-use uuid::Uuid;
 use validator::Validate;
 
 #[derive(Debug, Clone, Deserialize, ToSchema, Validate)]
 pub struct CreatePermissionRequest {
-    #[schema(example = "")]
-    pub client_id: Uuid,
-
     #[schema(example = "File.Write")]
     #[validate(length(
         min = 3,

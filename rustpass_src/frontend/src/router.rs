@@ -1,10 +1,8 @@
+use crate::pages;
+use crate::utils::api::{get_claims_from_token, get_token};
 use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
-
-use crate::pages;
-use crate::pages::users::UserRole;
-use crate::utils::api::get_claims_from_token;
 
 #[derive(Clone, Routable, PartialEq, Eq, Debug)]
 pub enum Route {
@@ -20,17 +18,17 @@ pub enum Route {
         masked_email: String,
     },
 
-    #[at("/realm/:realm_id/change-credentials/:user_id")]
-    ChangeCredentials { realm_id: Uuid, user_id: Uuid },
-
     #[at("/:realm_id/settings/:user_id")]
     Settings { realm_id: Uuid, user_id: Uuid },
 
     #[at("/:realm_id/users")]
     Users { realm_id: Uuid },
 
-    #[at("/:realm_id/groups")]
-    Groups { realm_id: Uuid },
+    #[at("/:realm_id/clients")]
+    Clients { realm_id: Uuid },
+
+    #[at("/:realm_id/admins")]
+    Admins { realm_id: Uuid },
 
     #[at("/:realm_id/permissions")]
     Permissions { realm_id: Uuid },
@@ -38,29 +36,37 @@ pub enum Route {
     #[at("/register/:token")]
     Register { token: String },
 
+    #[at("/oidc-auth/:realm_id")]
+    OidcAuth { realm_id: String },
+
+    #[at("/oidc-login/:realm_id/:code")]
+    OidcLogin { realm_id: String, code: String },
+
+    #[at("/oidc-mfa-verify/:realm_id/:mfa_session_token/:masked_email")]
+    OidcMfaVerify {
+        realm_id: String,
+        mfa_session_token: String,
+        masked_email: String,
+    },
+
+    #[at("/forgot-password")]
+    ForgotPassword,
+
+    #[at("/reset-password/:token")]
+    ResetPassword { token: String },
+
     #[not_found]
     #[at("/404")]
     NotFound,
 }
 
 pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
+    let token = get_token();
+
     match route {
         Route::Start => {
-            let token = web_sys::window()
-                .and_then(|w| w.local_storage().ok().flatten())
-                .and_then(|s| s.get_item("auth_token").ok().flatten());
-
-            if let Some(t) = token
-                && let Some(claims) = get_claims_from_token(&t)
-            {
-                return if matches!(claims.role, UserRole::Admin | UserRole::SystemAdmin) {
-                    html! { <Redirect<Route> to={Route::Users { realm_id: claims.realm_id }} /> }
-                } else {
-                    html! { <Redirect<Route> to={Route::ChangeCredentials {
-                        realm_id: claims.realm_id,
-                        user_id: claims.sub
-                    }} /> }
-                };
+            if let Some(claims) = get_claims_from_token(&token) {
+                return html! { <Redirect<Route> to={Route::Clients { realm_id: claims.realm_id }} /> };
             }
             html! { <Redirect<Route> to={Route::Login} /> }
         }
@@ -71,9 +77,6 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         } => {
             html! { <pages::MfaVerifyPage mfa_session_token={mfa_session_token} masked_email={masked_email} /> }
         }
-        Route::ChangeCredentials { realm_id, user_id } => {
-            html! { <pages::ChangeCredentialsPage realm_id={realm_id} user_id={user_id} /> }
-        }
         Route::Settings {
             realm_id: _,
             user_id: _,
@@ -83,14 +86,36 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         Route::Users { realm_id } => {
             html! { <pages::UsersPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
-        Route::Groups { realm_id } => {
-            html! { <pages::GroupsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
+        Route::Clients { realm_id } => {
+            html! { <pages::ClientsPage current_realm_id={realm_id} /> }
+        }
+        Route::Admins { realm_id } => {
+            html! { <pages::AdminsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
         Route::Permissions { realm_id } => {
             html! { <pages::PermissionsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
         Route::Register { token } => {
             html! { <pages::RegisterPage token={token} realm_id={realm_id}  /> }
+        }
+        Route::OidcAuth { realm_id } => {
+            html! { <pages::OidcAuthPage realm_id={realm_id} /> }
+        }
+        Route::OidcLogin { realm_id, code } => {
+            html! { <pages::OidcLoginPage realm_id={realm_id} code={code} /> }
+        }
+        Route::OidcMfaVerify {
+            realm_id,
+            mfa_session_token,
+            masked_email,
+        } => {
+            html! { <pages::OidcMfaVerifyPage realm_id={realm_id} mfa_session_token={mfa_session_token} masked_email={masked_email} /> }
+        }
+        Route::ForgotPassword => {
+            html! { <pages::ForgotPasswordPage /> }
+        }
+        Route::ResetPassword { token } => {
+            html! { <pages::ResetPasswordPage token={token} /> }
         }
         Route::NotFound => html! { <pages::NotFoundPage /> },
     }

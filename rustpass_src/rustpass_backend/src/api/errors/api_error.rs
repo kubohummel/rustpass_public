@@ -1,10 +1,13 @@
+use crate::api::errors::admin_error::admin_error;
 use crate::api::errors::client_error::client_error;
 use crate::api::errors::group_error::group_error;
 use crate::api::errors::user_error::user_error;
+use crate::domain::errors::admin_error::AdminError;
 use crate::domain::errors::auth_error::AuthError;
 use crate::domain::errors::client_error::ClientError;
 use crate::domain::errors::group_error::GroupError;
 use crate::domain::errors::user_error::UserError;
+use crate::infrastructure::error::redis::RedisError;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -42,12 +45,9 @@ pub enum ApiError {
     #[schema(value_type = String)]
     LoginError(#[from] AuthError),
 
-    #[error("Invitation not found or expired")]
-    InviteNotFound,
-
-    #[error("Redis connection error: {0}")]
+    #[error("Redis error: {0}")]
     #[schema(value_type = String)]
-    RedisConnection(#[from] redis::RedisError),
+    RedisError(#[from] RedisError),
 
     #[error("Serialization/Deserialization error: {0}")]
     #[schema(value_type = String)]
@@ -67,6 +67,14 @@ pub enum ApiError {
 
     #[error("Forbidden")]
     Forbidden,
+
+    #[error("Conflict: {0}")]
+    #[schema(value_type = String)]
+    ConflictError(String),
+
+    #[schema(value_type = String)]
+    #[error("Admin error: {0}")]
+    AdminError(#[from] AdminError),
 }
 
 impl IntoResponse for ApiError {
@@ -87,10 +95,13 @@ impl IntoResponse for ApiError {
                 )
             }
             ApiError::NotFound(msg) => (StatusCode::NOT_FOUND, msg.as_str()),
-            ApiError::LoginError(err) => {
-                eprintln!("Login error: {}", err);
-                (StatusCode::UNAUTHORIZED, "Login failed")
-            }
+            ApiError::LoginError(err) => match err {
+                AuthError::InvalidSessionId(_) => {
+                    (StatusCode::INTERNAL_SERVER_ERROR, "Invalid session format")
+                }
+                AuthError::WrongCredentials => (StatusCode::UNAUTHORIZED, "Invalid credentials"),
+                _ => (StatusCode::INTERNAL_SERVER_ERROR, "Auth failed"),
+            },
             ApiError::EmailAddressError(err) => {
                 eprintln!("Email address error: {}", err);
                 (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
@@ -103,10 +114,9 @@ impl IntoResponse for ApiError {
                 eprintln!("Email building error: {}", err);
                 (StatusCode::INTERNAL_SERVER_ERROR, "Email operation failed")
             }
-            ApiError::InviteNotFound => (StatusCode::NOT_FOUND, "Invitation not found or expired"),
-            ApiError::RedisConnection(err) => {
-                eprintln!("Redis connection error: {}", err);
-                (StatusCode::SERVICE_UNAVAILABLE, "Redis connection failed")
+            ApiError::RedisError(err) => {
+                eprintln!("Redis error: {}", err);
+                (StatusCode::SERVICE_UNAVAILABLE, "Redis error")
             }
             ApiError::SerdeError(err) => {
                 eprintln!("Serialization/Deserialization error: {}", err);
@@ -128,8 +138,12 @@ impl IntoResponse for ApiError {
                 client_error(err)
             }
             ApiError::Forbidden => (StatusCode::FORBIDDEN, "Forbidden"),
+            ApiError::ConflictError(msg) => (StatusCode::CONFLICT, msg.as_str()),
+            ApiError::AdminError(err) => {
+                eprintln!("Admin error: {}", err);
+                admin_error(err)
+            }
         };
-
         let body = Json(json!({
             "error": error_message,
         }));

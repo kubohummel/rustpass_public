@@ -1,11 +1,13 @@
 use axum::response::{IntoResponse, Response};
 use serde::Serialize;
 use utoipa::ToSchema;
+use validator::Validate;
 
-#[derive(serde::Deserialize, Serialize, Debug, Clone, ToSchema)]
+#[derive(serde::Deserialize, Serialize, Debug, Clone, ToSchema, Validate)]
 pub struct LoginRequest {
     #[schema(example = "johndoe")]
-    pub username: String,
+    #[validate(email(message = "Invalid email format"))]
+    pub email: String,
 
     #[schema(example = "strongpassword123")]
     pub password: String,

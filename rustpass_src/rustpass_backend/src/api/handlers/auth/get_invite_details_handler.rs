@@ -1,12 +1,9 @@
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::auth::invite_details_response::InviteDetailsResponse;
-use crate::api::models::redis::invite::RedisInvite;
 use crate::app_state::AppState;
-use crate::domain::services::redis::redis_keys;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum_macros::debug_handler;
-use redis::AsyncTypedCommands;
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -28,16 +25,8 @@ pub async fn get_invite_details_handler(
     Path(token): Path<Uuid>,
     State(state): State<Arc<AppState>>,
 ) -> Result<Json<InviteDetailsResponse>, ApiError> {
-    let mut redis = state
-        .redis_client
-        .get_multiplexed_async_connection()
-        .await?;
-
-    let invite_data: Option<String> = redis.get(redis_keys::invite_key(&token)).await?;
-
-    let invite_data = invite_data.ok_or(ApiError::InviteNotFound)?;
-
-    let redis_invite: RedisInvite = serde_json::from_str(&invite_data)?;
-
+    let redis_invite =
+        crate::infrastructure::redis::invites::get_invite_details::get_invite_details(state, token)
+            .await?;
     Ok(Json(InviteDetailsResponse::from(redis_invite)))
 }

@@ -1,7 +1,10 @@
+pub mod admin;
 pub mod auth;
 pub mod client;
 pub mod group;
 pub mod mail;
-pub(crate) mod permission;
+pub mod origin_url;
+pub mod permission;
+pub mod redirect_url;
 pub mod redis;
 pub mod user;

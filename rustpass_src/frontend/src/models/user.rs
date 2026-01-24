@@ -6,8 +6,15 @@ pub struct InviteUserDto {
     pub email: String,
     pub first_name: String,
     pub last_name: String,
-    pub username: String,
-    pub role: i32,
     pub user_id: Uuid,
     pub realm_id: Uuid,
+}
+
+#[derive(Serialize, Deserialize, Clone, PartialEq)]
+pub struct User {
+    pub id: Uuid,
+    pub realm_id: Uuid,
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
 }

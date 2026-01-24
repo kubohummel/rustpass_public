@@ -1,8 +1,10 @@
+use crate::api::models::client::Client;
 use crate::app_state::AppState;
 use crate::domain::errors::client_error::ClientError;
-use crate::domain::models::client::Client;
+
 use crate::infrastructure::dtos::client::CreateClientDto;
 use crate::infrastructure::repositories;
+use crate::infrastructure::repositories::client::get_client_with_redirect_and_origin_uris;
 use std::sync::Arc;
 
 pub async fn create_client(
@@ -19,8 +21,12 @@ pub async fn create_client(
 
     let client = repositories::client::create_client(data, &db_conn).await?;
 
-    // Add to cache
-    state.client_cache.insert(client.id, client.clone());
+    match get_client_with_redirect_and_origin_uris(client.id, &db_conn).await? {
+        Some(c) => {
+            state.client_cache.insert(client.id, c);
+        }
+        None => {}
+    };
 
     Ok(client)
 }

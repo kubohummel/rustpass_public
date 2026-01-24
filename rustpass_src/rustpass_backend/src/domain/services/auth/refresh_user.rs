@@ -2,16 +2,16 @@ use crate::api::models::auth::auth::{AuthResult, RefreshRequest};
 use crate::api::models::redis::session::SessionValue;
 use crate::app_state::AppState;
 use crate::domain::errors::auth_error::AuthError;
-use crate::domain::services::auth::jwt::create_jwt::create_jwt;
+use crate::domain::services::auth::jwt::mint_jwt::mint_jwt;
 use crate::domain::services::auth::refresh_token::{hash_refresh_token, new_refresh_token};
 use crate::domain::services::redis::redis_keys;
-use crate::infrastructure::repositories::user::get_user;
+use crate::infrastructure::repositories::admin::get_admin_by_id;
 use redis::AsyncTypedCommands;
 use std::str::FromStr;
 use std::sync::Arc;
 use uuid::Uuid;
 
-pub async fn refresh_user(
+pub async fn refresh_admin(
     state: Arc<AppState>,
     refresh_request: RefreshRequest,
 ) -> Result<AuthResult, AuthError> {
@@ -59,7 +59,7 @@ pub async fn refresh_user(
     let _: () = redis_conn
         .set_ex(
             redis_keys::refresh_token_key(&new_refresh_hash),
-            &session_key, //todo why am i not sending &session_key here
+            &session_key,
             state.cfg.refresh_token_expiry_seconds,
         )
         .await?;
@@ -69,25 +69,19 @@ pub async fn refresh_user(
 
     // new jwt
     let client = state.pool.get().await?;
-    let user_id_i64 = session.user_id;
-    let user = get_user(user_id_i64, &client).await?;
-    let user = user.ok_or(AuthError::WrongCredentials)?;
+    let admin = get_admin_by_id(session.user_id, &client)
+        .await?
+        .ok_or(AuthError::WrongCredentials)?;
 
-    // let permissions = get_all_user_permissions(client, user_id_i64)
-    //     .await?
-    //     .iter()
-    //     .map(|p| p.name.clone())
-    //     .collect::<Vec<String>>();
-
-    let jwt = create_jwt(
-        &state.cfg.jwt_secret.clone().into_bytes(),
+    let jwt = mint_jwt(
+        &state.cfg.jwt_secret.as_bytes(),
         session.user_id,
-        &session_key.replace("sid:", ""),
+        &session_key,
         "rustpass_audience",
-        user.role_id,
+        admin.role,
         "rustpass_issuer",
         state.cfg.jwt_expiry_seconds,
-        user.realm_id,
+        admin.realm_id.unwrap_or_default(),
     )?;
 
     Ok(AuthResult {

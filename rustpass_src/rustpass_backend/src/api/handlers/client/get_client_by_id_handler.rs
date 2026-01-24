@@ -10,8 +10,9 @@ use uuid::Uuid;
 
 #[utoipa::path(
     get,
-    path = "/client/{client_id}",
+    path = "/realm/{realm_id}/client/{client_id}",
     params(
+        ("realm_id" = Uuid, Path, description = "Realm ID"),
         ("client_id" = Uuid, Path, description = "Client ID")
     ),
     responses(
@@ -23,7 +24,7 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn get_client_by_id_handler(
     State(state): State<Arc<AppState>>,
-    Path(client_id): Path<Uuid>,
+    Path((realm_id, client_id)): Path<(Uuid, Uuid)>,
 ) -> Result<Json<Client>, ApiError> {
     let client = services::client::get_client_by_id::get_client_by_id(state, client_id).await?;
 

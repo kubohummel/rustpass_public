@@ -1,12 +1,9 @@
 use crate::domain::errors::auth_error::AuthError;
-use crate::domain::models::user::User;
 use argon2::{Argon2, PasswordHash, PasswordVerifier};
 
-pub fn verify_user_password(password: &str, user: &User) -> Result<(), AuthError> {
-    let stored_hash = &user.password_hash;
-
+pub fn verify_admin_password(password: &str, password_hash: &str) -> Result<(), AuthError> {
     let parsed =
-        PasswordHash::new(stored_hash).map_err(|_| AuthError::PasswordHashCreationError)?;
+        PasswordHash::new(password_hash).map_err(|_| AuthError::PasswordHashCreationError)?;
     Argon2::default()
         .verify_password(password.as_bytes(), &parsed)
         .map_err(|_| AuthError::WrongCredentials)?;

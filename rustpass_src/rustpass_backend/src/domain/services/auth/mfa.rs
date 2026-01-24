@@ -13,7 +13,7 @@ use crate::{
         errors::auth_error::AuthError,
         services::{
             auth::{
-                jwt::create_jwt::create_jwt,
+                jwt::mint_jwt::mint_jwt,
                 refresh_token::{hash_refresh_token, new_refresh_token},
             },
             redis::redis_keys,
@@ -85,6 +85,12 @@ pub async fn login_with_mfa(
             state.cfg.refresh_token_expiry_seconds,
         )
         .await?;
+    let _ = redis_conn
+        .sadd(
+            redis_keys::user_sessions_key(&mfa_session.user_id),
+            sid.to_string(),
+        )
+        .await?;
     let _: () = redis_conn
         .set_ex(
             redis_keys::refresh_token_key(&refresh_hash),
@@ -93,8 +99,8 @@ pub async fn login_with_mfa(
         )
         .await?;
 
-    let jwt = create_jwt(
-        &state.cfg.jwt_secret.clone().into_bytes(),
+    let jwt = mint_jwt(
+        &state.cfg.jwt_secret.as_bytes(),
         mfa_session.user_id,
         &sid.to_string(),
         "rustpass_audience",
