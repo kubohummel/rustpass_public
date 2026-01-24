@@ -1,4 +1,4 @@
-pub mod admins;
+pub mod admin;
 pub mod clients;
 mod generator;
 mod login;
@@ -9,7 +9,6 @@ mod register;
 mod settings;
 pub mod user;
 
-pub use admins::AdminsPage;
 pub use clients::ClientsPage;
 pub use login::LoginPage;
 pub use mfa_verify::MfaVerifyPage;
