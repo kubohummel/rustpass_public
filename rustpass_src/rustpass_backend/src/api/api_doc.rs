@@ -1,5 +1,5 @@
 use crate::api::handlers::{admin, auth, client, group, permission, realm, user};
-use crate::api::handlers::{origin_url, protocol, redirect_url};
+use crate::api::handlers::{origin_url, redirect_url};
 use crate::api::models::admin::Admin;
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;

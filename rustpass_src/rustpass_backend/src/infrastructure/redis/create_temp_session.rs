@@ -1,4 +1,5 @@
 use crate::domain::models::oidc::validated_auth::ValidatedOidcAuth;
+use crate::infrastructure::redis::constants::AUTH_CODE_TEMP_SESSION_PREFIX;
 use crate::infrastructure::{error::redis::RedisError, models::redis::temp_session::TempSession};
 use redis::AsyncTypedCommands;
 
@@ -14,7 +15,11 @@ pub async fn create_temp_session(
     let json = serde_json::to_string(&temp_session)?;
 
     let _: () = conn
-        .set_ex(&key, json, temp_session.expires_at as u64)
+        .set_ex(
+            format!("{AUTH_CODE_TEMP_SESSION_PREFIX}{key}"),
+            json,
+            temp_session.expires_at as u64,
+        )
         .await?;
 
     Ok(temp_session)
