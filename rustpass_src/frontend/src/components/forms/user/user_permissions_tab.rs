@@ -1,5 +1,5 @@
 use crate::models::permission_with_assignment::PermissionWithAssignment;
-use crate::utils::api::api_post;
+use crate::utils::api::{api_delete, api_post};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
@@ -27,23 +27,34 @@ pub fn UserPermissionsTab(props: &UserPermissionsTabProps) -> Html {
         let on_permission_toggle = props.on_permission_toggle.clone();
         let toggling = toggling.clone();
 
-        Callback::from(move |permission_id: Uuid| {
-            let on_permission_toggle = on_permission_toggle.clone();
-            let toggling = toggling.clone();
+        Callback::from(
+            move |(permission_id, is_currently_assigned): (Uuid, bool)| {
+                let on_permission_toggle = on_permission_toggle.clone();
+                let toggling = toggling.clone();
 
-            toggling.set(Some(permission_id));
+                toggling.set(Some(permission_id));
 
-            wasm_bindgen_futures::spawn_local(async move {
-                let path = format!("/realm/{}/user/{}/permission", realm_id, user_id);
-                let dto = AssignPermissionDto { permission_id };
+                wasm_bindgen_futures::spawn_local(async move {
+                    let success = if is_currently_assigned {
+                        let path = format!(
+                            "/realm/{}/user/{}/permission/{}",
+                            realm_id, user_id, permission_id
+                        );
+                        api_delete(&path).await.is_ok()
+                    } else {
+                        let path = format!("/realm/{}/user/{}/permission", realm_id, user_id);
+                        api_post(&path, &AssignPermissionDto { permission_id })
+                            .await
+                            .is_ok()
+                    };
 
-                if let Ok(_) = api_post(&path, &dto).await {
-                    on_permission_toggle.emit(permission_id);
-                }
-
-                toggling.set(None);
-            });
-        })
+                    if success {
+                        on_permission_toggle.emit(permission_id);
+                    }
+                    toggling.set(None);
+                });
+            },
+        )
     };
 
     // Group permissions by client
@@ -116,10 +127,12 @@ pub fn UserPermissionsTab(props: &UserPermissionsTabProps) -> Html {
                                                                     type="checkbox"
                                                                     checked={is_assigned}
                                                                     disabled={is_toggling}
-                                                                    onchange={let cb = handle_toggle.clone(); move |_| cb.emit(perm_id)}
-                                                                    class="sr-only peer"
+                                                                    onchange={
+                                                                        let cb = handle_toggle.clone();
+                                                                        move |_| cb.emit((perm_id, is_assigned))
+                                                                    }                                                                    class="sr-only peer"
                                                                 />
-                                                                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-purple-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                                                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                                                             </label>
                                                         </div>
                                                     }

@@ -43,13 +43,6 @@ pub fn UserInfoTab(props: &UserInfoTabProps) -> Html {
                                 </label>
                                 <code class="text-gray-500 font-mono text-xs">{user.id.to_string()}</code>
                             </div>
-
-                            <div class="bg-gray-900/30 border border-gray-800 rounded-lg p-5">
-                                <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-                                    {"Realm ID"}
-                                </label>
-                                <code class="text-gray-500 font-mono text-xs">{user.realm_id.to_string()}</code>
-                            </div>
                         </div>
                     }
                 } else {
