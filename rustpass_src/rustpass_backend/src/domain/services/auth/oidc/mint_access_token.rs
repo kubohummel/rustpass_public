@@ -30,6 +30,6 @@ pub fn mint_access_token(
 
     let mut header = Header::new(Algorithm::RS256);
     header.kid = Some(jwk_kid);
-
+    dbg!("pibus123");
     encode(&header, &claims, encoding_key)
 }

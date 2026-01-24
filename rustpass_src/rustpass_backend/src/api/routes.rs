@@ -168,7 +168,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/openid-connect/auth", get(oidc_auth_handler))
         .route("/openid-connect/token", post(oidc_token_handler))
         .route("/openid-connect/logout", post(oidc_logout_handler))
-        .route("/openid-connect/certs", post(oidc_certs_handler))
+        .route("/openid-connect/certs", get(oidc_certs_handler))
         .route("/login", post(oidc_login_handler))
         .route("/mfa/verify", post(oidc_mfa_verify_handler))
         .layer(CookieManagerLayer::new());

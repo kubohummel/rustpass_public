@@ -10,7 +10,7 @@ pub async fn consume_auth_code_meta_data(
 ) -> Result<Option<AuthCodeMetaData>, RedisError> {
     let mut conn = redis_client.get_multiplexed_async_connection().await?;
 
-    let key = format!("{AUTH_CODE_META_DATA_PREFIX}{}", auth_code);
+    let key = format!("{AUTH_CODE_META_DATA_PREFIX}{auth_code}");
     let value: Option<String> = AsyncCommands::get_del(&mut conn, &key).await?;
 
     let Some(raw) = value else {
