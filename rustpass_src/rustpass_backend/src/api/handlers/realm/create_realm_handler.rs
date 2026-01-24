@@ -1,6 +1,8 @@
 use crate::api::errors::api_error::ApiError;
 use crate::api::models::realm::realm::Realm;
 use crate::app_state::AppState;
+use crate::domain::enums::roles::UserRole;
+use crate::domain::services::auth::authentication::AuthenticatedUser;
 use crate::infrastructure::dtos::create_realm_dto::CreateRealmDto;
 use axum::Json;
 use axum::extract::State;
@@ -20,8 +22,13 @@ use std::sync::Arc;
 #[debug_handler]
 pub async fn create_realm_handler(
     State(state): State<Arc<AppState>>,
+    user: AuthenticatedUser,
     Json(realm_create_dto): Json<CreateRealmDto>,
 ) -> Result<Json<Realm>, ApiError> {
+    if user.role != UserRole::SystemAdmin {
+        return Err(ApiError::Forbidden);
+    }
+
     let client = state.pool.get().await?;
 
     let realm =

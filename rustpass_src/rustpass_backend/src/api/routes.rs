@@ -187,10 +187,18 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
             authorize_user,
         ));
 
+    let protected_realm_routes = Router::new()
+        .route("/create", post(create_realm_handler))
+        .layer(from_extractor_with_state::<AuthenticatedUser, Arc<AppState>>(middleware_state))
+        .layer(middleware::from_fn_with_state(
+            app_state.clone(),
+            authorize_user,
+        ));
+
     Router::new()
         .route("/hello", get(hello_handler))
-        .route("/realm/create", post(create_realm_handler))
         .route("/realm", get(get_all_realms_handler))
+        .nest("/realm", protected_realm_routes)
         .nest("/realm/{realm_id}", realm_routes)
         .route("/user/invite/{token}", get(get_user_invite_details_handler))
         .nest("/realm/{realm_id}/protocol", protocol_routes)
