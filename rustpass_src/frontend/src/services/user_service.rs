@@ -19,7 +19,6 @@ pub async fn delete(realm_id: Uuid, user_id: Uuid) -> bool {
     api_delete(&path).await.is_ok()
 }
 
-// TODO
 pub async fn update(realm_id: Uuid, user_id: Uuid, first: String, last: String) -> bool {
     let path = format!("/realm/{}/user/{}", realm_id, user_id);
     let body = serde_json::json!({

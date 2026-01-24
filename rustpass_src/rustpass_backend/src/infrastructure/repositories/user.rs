@@ -108,7 +108,7 @@ pub async fn update_user_names(
 pub async fn delete_user(id: Uuid, client: &tokio_postgres::Client) -> Result<(), Error> {
     client
         .execute(
-            "UPDATE \"user\" SET delete_flag = true, username = '', email = '' WHERE id = $1",
+            "UPDATE \"user\" SET delete_flag = true, email = '' WHERE id = $1",
             &[&id],
         )
         .await?;

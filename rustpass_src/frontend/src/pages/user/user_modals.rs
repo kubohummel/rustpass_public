@@ -35,10 +35,12 @@ pub fn UserModals(props: &UserModalsProps) -> Html {
 
         UserModal::Edit(user) => {
             let user_id = user.id;
+            let name = user.first.clone();
+            let last = user.last.clone();
             let on_update = props.on_update.clone();
             let on_submit = Callback::from(move |_: MouseEvent| {
-                on_update.emit((user_id, "Zmenene".into(), "Meno".into()));
-            }); // TODO
+                on_update.emit((user_id, name.clone(), last.clone()));
+            });
 
             html! {
                 <Modal title="Edit Identity" on_close={on_close_click.clone()}>

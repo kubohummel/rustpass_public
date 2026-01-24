@@ -24,7 +24,7 @@ use uuid::Uuid;
 #[debug_handler]
 pub async fn delete_client_handler(
     State(state): State<Arc<AppState>>,
-    Path(client_id): Path<Uuid>,
+    Path((_realm_id, client_id)): Path<(Uuid, Uuid)>,
 ) -> Result<Json<Value>, ApiError> {
     services::client::delete_client::delete_client(state, client_id).await?;
 
