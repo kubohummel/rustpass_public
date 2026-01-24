@@ -10,7 +10,10 @@ use std::sync::Arc;
 
 #[utoipa::path(
     post,
-    path = "/client/create",
+    path = "/realm/{realm_id}/client/create",
+    params(
+        ("realm_id" = Uuid, Path, description = "Realm ID")
+    ),
     request_body = CreateClientDto,
     responses(
         (status = 200, body = Client),
