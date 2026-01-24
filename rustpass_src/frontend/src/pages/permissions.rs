@@ -23,7 +23,6 @@ struct PermissionData {
 pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
     let permissions = use_state(Vec::<PermissionData>::new);
     let loading = use_state(|| true);
-    let is_create_open = use_state(|| false);
     let perm_to_edit = use_state(|| None::<PermissionData>);
     let perm_to_delete = use_state(|| None::<PermissionData>);
     let current_realm_id = props.current_realm_id;
@@ -68,12 +67,10 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
     };
 
     let on_close_all = {
-        let is_create_open = is_create_open.clone();
         let perm_to_edit = perm_to_edit.clone();
         let perm_to_delete = perm_to_delete.clone();
         let refresh = refresh_permissions.clone();
         Callback::from(move |_: ()| {
-            is_create_open.set(false);
             perm_to_edit.set(None);
             perm_to_delete.set(None);
             refresh.emit(());
@@ -108,12 +105,6 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
                     <h2 class="text-3xl font-bold tracking-tight">{"Permission Catalog"}</h2>
                     <p class="text-gray-500 text-sm">{"Granular access keys available within the realm."}</p>
                 </div>
-                <button
-                    onclick={let s = is_create_open.clone(); move |_| s.set(true)}
-                    class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-blue-900/20 active:scale-95"
-                >
-                    {"Add Permission"}
-                </button>
             </div>
 
             <div class="bg-gray-900/50 border border-gray-800 rounded-2xl overflow-hidden backdrop-blur-sm shadow-2xl">
@@ -175,20 +166,6 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
                     </tbody>
                 </table>
             </div>
-
-            if *is_create_open {
-                <Modal title="Create New Permission" on_close={on_close_modal.clone()}>
-                    <PermissionForm
-                        realm_id={current_realm_id}
-                        admin_id={current_admin_id}
-                        permission_id={None}
-                        initial_name={None::<String>}
-                        initial_description={None::<String>}
-                        on_success={on_close_all.clone()}
-                        on_cancel={on_close_modal.clone()}
-                    />
-                </Modal>
-            }
 
             if let Some(perm) = &*perm_to_edit {
                 <Modal title="Edit Permission" on_close={on_close_modal.clone()}>

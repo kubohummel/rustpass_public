@@ -16,3 +16,17 @@ pub struct CreateClientDto {
     pub name: String,
     pub description: String,
 }
+
+#[derive(Clone, PartialEq, Serialize, Deserialize, Debug)]
+pub struct RedirectUrl {
+    pub id: Uuid,
+    pub client_id: Uuid,
+    pub url: String,
+}
+
+#[derive(Clone, PartialEq, Serialize, Deserialize, Debug)]
+pub struct OriginUrl {
+    pub id: Uuid,
+    pub client_id: Uuid,
+    pub url: String,
+}

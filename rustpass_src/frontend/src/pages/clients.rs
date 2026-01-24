@@ -1,4 +1,5 @@
-use crate::components::client_form::ClientForm;
+use crate::components::forms::client::client_details_modal::ClientDetailsModal;
+use crate::components::forms::client::client_form::ClientForm;
 use crate::components::{DeleteConfirm, Modal};
 use crate::models::client::Client;
 use crate::utils::api::{api_delete, api_get};
@@ -17,6 +18,7 @@ pub fn ClientsPage(props: &ClientsPageProps) -> Html {
     let is_create_open = use_state(|| false);
     let client_to_edit = use_state(|| None::<ClientRowProps>);
     let client_to_delete = use_state(|| None::<ClientRowProps>);
+    let client_to_view = use_state(|| None::<ClientRowProps>);
     let current_realm_id = props.current_realm_id;
 
     // Fetch clients on mount
@@ -60,11 +62,13 @@ pub fn ClientsPage(props: &ClientsPageProps) -> Html {
         let is_create_open = is_create_open.clone();
         let client_to_edit = client_to_edit.clone();
         let client_to_delete = client_to_delete.clone();
+        let client_to_view = client_to_view.clone();
         let refresh = refresh_clients.clone();
         Callback::from(move |_: ()| {
             is_create_open.set(false);
             client_to_edit.set(None);
             client_to_delete.set(None);
+            client_to_view.set(None);
             refresh.emit(());
         })
     };
@@ -132,6 +136,10 @@ pub fn ClientsPage(props: &ClientsPageProps) -> Html {
                                                     name={client.name.clone()}
                                                     description={client.description.clone()}
                                                     created_at={client.created_at.clone()}
+                                                    on_view={
+                                                        let s = client_to_view.clone();
+                                                        Callback::from(move |c| s.set(Some(c)))
+                                                    }
                                                     on_edit={
                                                         let s = client_to_edit.clone();
                                                         Callback::from(move |c| s.set(Some(c)))
@@ -187,6 +195,17 @@ pub fn ClientsPage(props: &ClientsPageProps) -> Html {
                     />
                 </Modal>
             }
+
+            if let Some(client) = &*client_to_view {
+                <Modal title="Client Details" on_close={on_close_modal.clone()}>
+                    <ClientDetailsModal
+                        realm_id={current_realm_id}
+                        client_id={client.id}
+                        client_name={client.name.clone()}
+                        on_close={on_close_modal.clone()}
+                    />
+                </Modal>
+            }
         </div>
     }
 }
@@ -197,12 +216,18 @@ pub struct ClientRowProps {
     pub name: String,
     pub description: String,
     pub created_at: String,
+    pub on_view: Callback<ClientRowProps>,
     pub on_edit: Callback<ClientRowProps>,
     pub on_delete: Callback<ClientRowProps>,
 }
 
 #[component]
 fn ClientRow(props: &ClientRowProps) -> Html {
+    let on_view = {
+        let props = props.clone();
+        Callback::from(move |_: MouseEvent| props.on_view.emit(props.clone()))
+    };
+
     let on_edit = {
         let props = props.clone();
         Callback::from(move |_: MouseEvent| props.on_edit.emit(props.clone()))
@@ -214,7 +239,7 @@ fn ClientRow(props: &ClientRowProps) -> Html {
     };
 
     html! {
-        <tr class="border-b border-gray-800/50 hover:bg-blue-500/[0.03] transition-colors group">
+        <tr class="border-b border-gray-800/50 hover:bg-blue-500/[0.03] transition-colors group cursor-pointer" onclick={on_view.clone()}>
             <td class="px-6 py-4">
                 <div class="flex items-center gap-2">
                     <span class="text-blue-500 font-bold">{"#"}</span>
@@ -232,14 +257,14 @@ fn ClientRow(props: &ClientRowProps) -> Html {
             <td class="px-6 py-5 text-right">
                 <div class="flex justify-end items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
                     <button
-                        onclick={on_edit}
+                        onclick={let e = on_edit.clone(); move |ev: MouseEvent| { ev.stop_propagation(); e.emit(ev); }}
                         class="text-[11px] font-bold text-gray-500 hover:text-blue-400 uppercase tracking-wider px-2 py-1 transition-colors"
                     >
                         {"Edit"}
                     </button>
                     <div class="w-px h-3 bg-gray-800"></div>
                     <button
-                        onclick={on_delete}
+                        onclick={let d = on_delete.clone(); move |ev: MouseEvent| { ev.stop_propagation(); d.emit(ev); }}
                         class="text-[11px] font-bold text-gray-500 hover:text-red-500 uppercase tracking-wider px-2 py-1 transition-colors"
                     >
                         {"Delete"}
