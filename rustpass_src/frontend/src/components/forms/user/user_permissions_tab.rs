@@ -4,11 +4,6 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use yew::prelude::*;
 
-#[derive(Serialize, Deserialize)]
-struct AssignPermissionDto {
-    permission_id: Uuid,
-}
-
 #[derive(Properties, PartialEq)]
 pub struct UserPermissionsTabProps {
     pub realm_id: Uuid,

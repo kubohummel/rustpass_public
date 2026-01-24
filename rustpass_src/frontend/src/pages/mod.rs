@@ -1,5 +1,5 @@
 pub mod admins;
-pub mod clients;
+pub mod client;
 mod generator;
 mod login;
 mod mfa_verify;
@@ -10,7 +10,7 @@ mod settings;
 pub mod user;
 
 pub use admins::AdminsPage;
-pub use clients::ClientsPage;
+pub use client::ClientsPage;
 pub use login::LoginPage;
 pub use mfa_verify::MfaVerifyPage;
 pub use not_found::NotFoundPage;
