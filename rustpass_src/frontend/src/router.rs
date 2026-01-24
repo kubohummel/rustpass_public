@@ -1,4 +1,5 @@
 use crate::pages;
+use crate::utils::api::{get_claims_from_token, get_token};
 use uuid::Uuid;
 use yew::prelude::*;
 use yew_router::prelude::*;
@@ -25,11 +26,9 @@ pub enum Route {
 
     #[at("/:realm_id/clients")]
     Clients { realm_id: Uuid },
+
     #[at("/:realm_id/admins")]
     Admins { realm_id: Uuid },
-
-    #[at("/:realm_id/groups")]
-    Groups { realm_id: Uuid },
 
     #[at("/:realm_id/permissions")]
     Permissions { realm_id: Uuid },
@@ -43,8 +42,13 @@ pub enum Route {
 }
 
 pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
+    let token = get_token();
+
     match route {
         Route::Start => {
+            if let Some(claims) = get_claims_from_token(&token) {
+                return html! { <Redirect<Route> to={Route::Clients { realm_id: claims.realm_id }} /> };
+            }
             html! { <Redirect<Route> to={Route::Login} /> }
         }
         Route::Login => html! { <pages::LoginPage /> },
@@ -68,9 +72,6 @@ pub fn switch(route: Route, admin_id: Uuid, realm_id: Uuid) -> Html {
         }
         Route::Admins { realm_id } => {
             html! { <pages::AdminsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
-        }
-        Route::Groups { realm_id } => {
-            html! { <pages::GroupsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
         }
         Route::Permissions { realm_id } => {
             html! { <pages::PermissionsPage current_admin_id={admin_id} current_realm_id={realm_id} /> }
