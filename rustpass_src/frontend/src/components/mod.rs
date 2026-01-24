@@ -6,6 +6,6 @@ pub mod sidebar_item;
 
 pub use delete_confirm::DeleteConfirm;
 pub use forms::permission_form::PermissionForm;
-pub use forms::user::invite_user::UserInviteForm;
 pub use forms::user::user_form::UserForm;
+pub use forms::user::user_invite_form::UserInviteForm;
 pub use modal::Modal;

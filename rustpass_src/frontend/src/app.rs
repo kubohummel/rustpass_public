@@ -1,7 +1,7 @@
-use crate::components::forms::realm::realm_management::RealmManagementModal;
 use crate::components::sidebar::Sidebar;
 use crate::models::admin::AdminRole;
 use crate::models::realm::Realm;
+use crate::pages::realm::realm_management_modal::RealmManagementModal;
 use crate::router;
 use crate::router::Route;
 use crate::utils::api::{api_get, get_claims_from_token, get_token};

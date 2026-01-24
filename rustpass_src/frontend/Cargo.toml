@@ -20,3 +20,4 @@ urlencoding = "2"
 uuid = { version = "1.19.0", features = ["serde", "v4", "js"] }
 base64 = "0.22.1"
 gloo-timers = "0.3.0"
+futures = "0.3.31"
