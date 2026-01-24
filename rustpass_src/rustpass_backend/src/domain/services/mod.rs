@@ -1,7 +1,6 @@
 pub mod admin;
 pub mod auth;
 pub mod client;
-pub mod group;
 pub mod mail;
 pub mod origin_url;
 pub mod permission;

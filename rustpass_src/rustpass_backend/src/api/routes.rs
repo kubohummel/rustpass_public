@@ -18,11 +18,6 @@ use crate::api::handlers::client::delete_client_handler::delete_client_handler;
 use crate::api::handlers::client::get_client_by_id_handler::get_client_by_id_handler;
 use crate::api::handlers::client::get_clients_by_realm_handler::get_clients_by_realm_handler;
 use crate::api::handlers::client::update_client_handler::update_client_handler;
-use crate::api::handlers::group::create_group_handler::create_group_handler;
-use crate::api::handlers::group::delete_group_handler::delete_group_handler;
-use crate::api::handlers::group::get_group_by_id_handler::get_group_by_id_handler;
-use crate::api::handlers::group::get_groups_by_realm_handler::get_groups_by_realm_handler;
-use crate::api::handlers::group::update_group_handler::update_group_handler;
 use crate::api::handlers::origin_url::create_origin_url_handler::create_origin_url_handler;
 use crate::api::handlers::origin_url::delete_origin_url_handler::delete_origin_url_handler;
 use crate::api::handlers::origin_url::get_origin_urls_by_client_handler::get_origin_urls_by_client_handler;
@@ -134,13 +129,6 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         )
         .route("/invite", post(invite_user_handler));
 
-    let group_routes = Router::new()
-        .route("/{group_id}", get(get_group_by_id_handler))
-        .route("/", get(get_groups_by_realm_handler))
-        .route("/create", post(create_group_handler))
-        .route("/{group_id}", put(update_group_handler))
-        .route("/{group_id}", delete(delete_group_handler));
-
     let admin_router = Router::new()
         .route("/", get(get_admins_by_realm_handler))
         .route("/invite", post(invite_admin_handler))
@@ -185,7 +173,6 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
 
     let realm_routes = Router::new()
         .nest("/user", user_routes)
-        .nest("/group", group_routes)
         .nest("/permission", permission_routes)
         .nest("/client", client_routes)
         .nest("/admin", admin_router)

@@ -1,7 +1,6 @@
 pub mod admin;
 pub mod claim;
 pub mod client;
-pub mod group;
 pub mod oidc;
 pub mod origin_url;
 pub mod permission;

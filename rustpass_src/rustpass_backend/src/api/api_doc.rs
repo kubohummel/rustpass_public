@@ -1,12 +1,10 @@
-use crate::api::handlers::{admin, auth, client, group, permission, realm, user};
+use crate::api::handlers::{admin, auth, client, permission, realm, user};
 use crate::api::handlers::{origin_url, redirect_url};
 use crate::api::models::admin::register_admin_request::RegisterAdminRequest;
 use crate::api::models::admin::register_admin_response::RegisterAdminResponse;
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
 use crate::api::models::auth::identity_response::IdentityResponse;
 use crate::api::models::client::Client;
-use crate::api::models::group::create_group_request::CreateGroupRequest;
-use crate::api::models::group::group_response::GroupResponse;
 use crate::api::models::origin_url::create_origin_url_request::CreateOriginUrlRequest;
 use crate::api::models::permission::create_permission_request::CreatePermissionRequest;
 use crate::api::models::permission::update_permission_request::UpdatePermissionRequest;
@@ -37,12 +35,6 @@ use utoipa::{Modify, OpenApi};
         realm::create_realm_handler::create_realm_handler,
         realm::delete_realm_handler::delete_realm_handler,
         realm::update_realm_handler::update_realm_handler,
-
-        group::create_group_handler::create_group_handler,
-        group::get_group_by_id_handler::get_group_by_id_handler,
-        group::get_groups_by_realm_handler::get_groups_by_realm_handler,
-        group::update_group_handler::update_group_handler,
-        group::delete_group_handler::delete_group_handler,
 
         permission::create_permission_handler::create_permission_handler,
         permission::update_permission_handler::update_permission_handler,
@@ -79,8 +71,6 @@ use utoipa::{Modify, OpenApi};
     components(schemas(
         CreateRealmDto,
         Realm,
-        CreateGroupRequest,
-        GroupResponse,
         CreatePermissionRequest,
         UpdatePermissionRequest,
         Permission,
