@@ -47,7 +47,7 @@ pub fn OidcAuthPage(props: &OidcAuthProps) -> Html {
             web_sys::console::log_1(&"Effect running".into());
             wasm_bindgen_futures::spawn_local(async move {
                 web_sys::console::log_1(&"Async block started".into());
-                
+
                 // Use the query string from location
                 let query_string = if query_str.is_empty() {
                     String::new()
@@ -65,16 +65,17 @@ pub fn OidcAuthPage(props: &OidcAuthProps) -> Html {
                     return;
                 }
 
-                // Build the backend URL - use the API_BASE_URL from utils
+                // Build the backend URL - use localhost to match cookie domain
                 let backend_url = format!(
-                    "http://127.0.0.1:8888/realm/{}/protocol/openid-connect/auth{}",
+                    "http://localhost:8888/realm/{}/protocol/openid-connect/auth{}",
                     realm_id, query_string
                 );
 
                 web_sys::console::log_1(&format!("Calling backend: {}", backend_url).into());
 
-                // Call the backend
+                // Call the backend with credentials to send cookies
                 let response = gloo_net::http::Request::get(&backend_url)
+                    .credentials(web_sys::RequestCredentials::Include)
                     .send()
                     .await;
 
@@ -84,33 +85,44 @@ pub fn OidcAuthPage(props: &OidcAuthProps) -> Html {
                     Ok(resp) if resp.ok() => {
                         let resp_text = resp.text().await.unwrap_or_default();
                         web_sys::console::log_1(&format!("Backend response: {}", resp_text).into());
-                        
+
                         match serde_json::from_str::<OidcAuthResponse>(&resp_text) {
                             Ok(OidcAuthResponse::Redirect { redirect_to }) => {
-                                web_sys::console::log_1(&format!("Redirecting to client: {}", redirect_to).into());
+                                web_sys::console::log_1(
+                                    &format!("Redirecting to client: {}", redirect_to).into(),
+                                );
                                 // Session exists, redirect to client
                                 if let Some(window) = web_sys::window() {
                                     let _ = window.location().set_href(&redirect_to);
                                 }
                             }
                             Ok(OidcAuthResponse::LoginRequired { login_url }) => {
-                                web_sys::console::log_1(&format!("Login required, redirecting to: {}", login_url).into());
+                                web_sys::console::log_1(
+                                    &format!("Login required, redirecting to: {}", login_url)
+                                        .into(),
+                                );
                                 // No session, redirect to login page (frontend URL)
                                 if let Some(window) = web_sys::window() {
                                     // The login_url is a relative path, get current frontend origin
-                                    let frontend_origin = window.location().origin().unwrap_or_else(|_| "http://localhost:8080".to_string());
-                                    let full_login_url = format!("{}{}", frontend_origin, login_url);
-                                    web_sys::console::log_1(&format!("Full login URL: {}", full_login_url).into());
+                                    let frontend_origin = window
+                                        .location()
+                                        .origin()
+                                        .unwrap_or_else(|_| "http://localhost:8080".to_string());
+                                    let full_login_url =
+                                        format!("{}{}", frontend_origin, login_url);
+                                    web_sys::console::log_1(
+                                        &format!("Full login URL: {}", full_login_url).into(),
+                                    );
                                     let _ = window.location().set_href(&full_login_url);
                                 }
                             }
                             Ok(OidcAuthResponse::ErrorRedirect {
-                                redirect_to,
-                                error,
-                                ..
+                                redirect_to, error, ..
                             }) => {
                                 // Error occurred, redirect back to client with error
-                                web_sys::console::error_1(&format!("OAuth error: {}", error).into());
+                                web_sys::console::error_1(
+                                    &format!("OAuth error: {}", error).into(),
+                                );
                                 if let Some(window) = web_sys::window() {
                                     let _ = window.location().set_href(&redirect_to);
                                 }
@@ -123,7 +135,10 @@ pub fn OidcAuthPage(props: &OidcAuthProps) -> Html {
                     }
                     Ok(resp) => {
                         let status = resp.status();
-                        let text = resp.text().await.unwrap_or_else(|_| "Unknown error".to_string());
+                        let text = resp
+                            .text()
+                            .await
+                            .unwrap_or_else(|_| "Unknown error".to_string());
                         error_message.set(Some(format!(
                             "Authentication request failed ({}): {}",
                             status, text

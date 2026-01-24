@@ -42,7 +42,7 @@ pub async fn oidc_login(
 
     let user = match user {
         Some(user) => user,
-        None => return Err(OidcError::UnauthorizedClient),
+        None => {dbg!("kpkot"); return Err(OidcError::UnauthorizedClient)},
     };
 
     verify_admin_password(&oidc_login_payload.password, &user.password_hash)

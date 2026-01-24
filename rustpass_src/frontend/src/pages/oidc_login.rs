@@ -4,7 +4,7 @@ use yew::prelude::*;
 use yew_router::prelude::*;
 
 use crate::router::Route;
-use crate::utils::api::public_api_post;
+use crate::utils::api::public_api_post_with_credentials;
 
 #[derive(Properties, PartialEq)]
 pub struct OidcLoginProps {
@@ -16,6 +16,11 @@ pub struct OidcLoginProps {
 struct OidcLoginRequest {
     email: String,
     password: String,
+}
+
+#[derive(Deserialize)]
+struct OidcLoginResponse {
+    redirect_to: String,
 }
 
 #[component]
@@ -64,38 +69,27 @@ pub fn OidcLoginPage(props: &OidcLoginProps) -> Html {
             wasm_bindgen_futures::spawn_local(async move {
                 let request_body = OidcLoginRequest { email, password };
 
-                let url = format!(
-                    "/realm/{}/protocol/login?code={}",
-                    realm_id, code
-                );
+                let url = format!("/realm/{}/protocol/login?code={}", realm_id, code);
 
-                let response = public_api_post(&url, &request_body).await;
+                let response = public_api_post_with_credentials(&url, &request_body).await;
 
                 loading.set(false);
 
                 match response {
-                    Ok(resp) if resp.redirected() => {
-                        // Backend returns a redirect - extract the URL and navigate
-                        if let Ok(redirect_url) = resp.text().await {
-                            if let Some(window) = web_sys::window() {
-                                let _ = window.location().set_href(&redirect_url);
+                    Ok(resp) if resp.ok() => {
+                        // Parse JSON response with redirect URL
+                        match resp.json::<OidcLoginResponse>().await {
+                            Ok(login_response) => {
+                                // Redirect to the client application
+                                if let Some(window) = web_sys::window() {
+                                    let _ = window.location().set_href(&login_response.redirect_to);
+                                }
                             }
-                        } else {
-                            error_message.set(Some(
-                                "Authentication succeeded but redirect failed".to_string(),
-                            ));
-                        }
-                    }
-                    Ok(resp) if resp.status() >= 300 && resp.status() < 400 => {
-                        // Handle 3xx redirects manually
-                        if let Some(location) = resp.headers().get("location") {
-                            if let Some(window) = web_sys::window() {
-                                let _ = window.location().set_href(&location);
+                            Err(_) => {
+                                error_message.set(Some(
+                                    "Failed to parse authentication response".to_string(),
+                                ));
                             }
-                        } else {
-                            error_message.set(Some(
-                                "Redirect response missing location header".to_string(),
-                            ));
                         }
                     }
                     Ok(resp) if resp.status() == 401 || resp.status() == 403 => {
@@ -111,9 +105,8 @@ pub fn OidcLoginPage(props: &OidcLoginProps) -> Html {
                         )));
                     }
                     Err(_) => {
-                        error_message.set(Some(
-                            "Network error. Is the backend running?".to_string(),
-                        ));
+                        error_message
+                            .set(Some("Network error. Is the backend running?".to_string()));
                     }
                 }
             });
