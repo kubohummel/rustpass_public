@@ -1,7 +1,6 @@
-use crate::domain::models::sso::validated_auth::ValidatedOidcAuth;
+use crate::domain::models::oidc::validated_auth::ValidatedOidcAuth;
 use crate::infrastructure::{
     error::redis::RedisError, models::redis::temp_session::TempSession,
-    redis::constants::TEMP_SESSION_PREFIX,
 };
 use redis::AsyncTypedCommands;
 

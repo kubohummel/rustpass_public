@@ -30,7 +30,8 @@ use crate::api::handlers::permission::get_permissions_by_realm_handler::get_perm
 use crate::api::handlers::permission::get_user_permissions_handler::get_user_permissions_handler;
 use crate::api::handlers::permission::remove_user_permission_handler::remove_user_permission_handler;
 use crate::api::handlers::permission::update_permission_handler::update_permission_handler;
-use crate::api::handlers::protocol::token_exchange_handler::token_exchange_handler;
+use crate::api::handlers::protocol::oidc_auth_handler::oidc_auth_handler;
+use crate::api::handlers::protocol::oidc_token_handler::oidc_token_handler;
 use crate::api::handlers::realm::create_realm_handler::create_realm_handler;
 use crate::api::handlers::realm::delete_realm_handler::delete_realm_handler;
 use crate::api::handlers::realm::get_all_realms_handler::get_all_realms_handler;
@@ -54,7 +55,6 @@ use axum::{Router, middleware, routing::get};
 use std::sync::Arc;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
-use crate::api::handlers::protocol::oidc_auth_handler::oidc_auth_handler;
 
 pub fn create_router(app_state: Arc<AppState>) -> Router {
     // clone the state for the middleware because with_state will move the original
@@ -145,14 +145,14 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
             authorize_user,
         ));
 
-    let protocol_routes = Router::new().route("/openid-connect/auth", get(oidc_auth_handler));
-    // .route("/openid-connect/token", post(neni implemented));
+    let protocol_routes = Router::new()
+        .route("/openid-connect/auth", get(oidc_auth_handler))
+        .route("/openid-connect/token", post(oidc_token_handler));
 
     let realm_routes = Router::new()
         .nest("/user", user_routes)
         .nest("/group", group_routes)
         .nest("/permission", permission_routes)
-        .nest("/protocol", protocol_routes)
         .nest("/client", client_routes)
         .nest("/admin", admin_router)
         .route("/", get(get_realm_by_id_handler))
@@ -171,11 +171,11 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/realm/create", post(create_realm_handler))
         .route("/realm", get(get_all_realms_handler))
         .nest("/realm/{realm_id}", realm_routes)
+        .nest("/realm/{realm_id}/protocol", protocol_routes)
         .route("/user/invite/{token}", get(get_invite_details_handler))
         .route("/user/register", post(register_user_handler))
         .nest("/auth", auth)
         .nest("/auth", protected_auth)
-        .route("/token", post(token_exchange_handler))
         .with_state(app_state.clone())
         .merge(
             SwaggerUi::new("/swagger/index.html").url("/swagger/swagger.json", ApiDoc::openapi()),

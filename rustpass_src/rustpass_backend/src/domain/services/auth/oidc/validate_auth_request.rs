@@ -1,10 +1,10 @@
 use crate::app_state::AppState;
 use crate::domain::errors::oidc_error::OidcError;
-use crate::domain::models::sso::auth_query::OidcAuthQuery;
-use crate::domain::models::sso::prompt::Prompt;
-use crate::domain::models::sso::validated_auth::ValidatedOidcAuth;
+use crate::domain::models::oidc::auth_query::OidcAuthQuery;
+use crate::domain::models::oidc::prompt::Prompt;
+use crate::domain::models::oidc::validated_auth::ValidatedOidcAuth;
 use crate::domain::services::auth::oidc::parse_scopes::parse_scopes;
-use crate::domain::services::auth::oidc::validate_pkce::validate_pkce;
+use crate::domain::services::auth::oidc::pkce::validate_pkce::validate_pkce;
 use crate::domain::services::auth::oidc::validate_redirect_uri::validate_redirect_uri;
 use std::sync::Arc;
 use uuid::Uuid;

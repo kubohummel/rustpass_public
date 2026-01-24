@@ -1,4 +1,4 @@
-use crate::domain::models::sso::validated_auth::ValidatedOidcAuth;
+use crate::domain::models::oidc::validated_auth::ValidatedOidcAuth;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

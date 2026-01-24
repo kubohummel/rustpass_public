@@ -100,9 +100,7 @@ impl IntoResponse for ApiError {
                     (StatusCode::INTERNAL_SERVER_ERROR, "Invalid session format")
                 }
                 AuthError::WrongCredentials => (StatusCode::UNAUTHORIZED, "Invalid credentials"),
-                _ => {
-                    
-                    (StatusCode::INTERNAL_SERVER_ERROR, "Auth failed")},
+                _ => (StatusCode::INTERNAL_SERVER_ERROR, "Auth failed"),
             },
             ApiError::EmailAddressError(err) => {
                 eprintln!("Email address error: {}", err);

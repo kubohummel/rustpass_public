@@ -10,6 +10,21 @@ pub enum OidcError {
 
     #[error("Access denied, the resource owner or authorization server denied the request")]
     AccessDenied,
+
+    #[error("Wrong credentials provided")]
+    WrongCredentials,
+
+    #[error("Unspupported grant type")]
+    UnsupportedGrantType,
+
+    #[error("Server error")]
+    ServerError,
+
+    #[error("Invalid grant")]
+    InvalidGrant,
+
+    #[error("Json Web Token error: {0}")]
+    JwtError(#[from] jsonwebtoken::errors::Error),
 }
 
 use axum::{
@@ -24,6 +39,7 @@ impl IntoResponse for OidcError {
 
             OidcError::UnauthorizedClient => StatusCode::UNAUTHORIZED,
             OidcError::AccessDenied => StatusCode::FORBIDDEN, //todo idk
+            _ => StatusCode::UNAUTHORIZED,
         };
 
         (status, self.to_string()).into_response()

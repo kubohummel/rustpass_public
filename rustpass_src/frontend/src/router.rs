@@ -16,7 +16,7 @@ pub enum Route {
         mfa_session_token: String,
         masked_email: String,
     },
-    
+
     #[at("/:realm_id/settings/:user_id")]
     Settings { realm_id: Uuid, user_id: Uuid },
 

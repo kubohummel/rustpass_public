@@ -1,7 +1,8 @@
 use crate::domain::errors::oidc_error::OidcError;
 use crate::domain::models::client::Client;
-use crate::domain::models::sso::auth_query::OidcAuthQuery;
-use crate::domain::models::sso::pkce::Pkce;
+use crate::domain::models::oidc::auth_query::OidcAuthQuery;
+use crate::domain::models::oidc::pkce::Pkce;
+use crate::domain::services::auth::oidc::pkce::validate_pkce_challenge::validate_pkce_challenge;
 
 pub fn validate_pkce(client: &Client, q: &OidcAuthQuery) -> Result<Option<Pkce>, OidcError> {
     let pkce_required = client.require_pkce;
@@ -22,24 +23,4 @@ pub fn validate_pkce(client: &Client, q: &OidcAuthQuery) -> Result<Option<Pkce>,
             Err(OidcError::InvalidRequest) //todo "pkce"
         }
     }
-}
-
-pub fn validate_pkce_challenge(challenge: &str) -> Result<(), OidcError> {
-    let len = challenge.len();
-
-    // RFC 7636 allows 43..128 characters for the code verifier/challenge strings.
-    // For S256 challenges specifically, 43 chars is the practical minimum.
-    if len < 43 || len > 128 {
-        return Err(OidcError::InvalidRequest); // or InvalidPkce if you have it
-    }
-
-    // Must be base64url charset only: ALPHA / DIGIT / "-" / "_" (no "=" padding)
-    if !challenge
-        .bytes()
-        .all(|b| matches!(b, b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_'))
-    {
-        return Err(OidcError::InvalidRequest);
-    }
-
-    Ok(())
 }
