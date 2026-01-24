@@ -1,4 +1,6 @@
-use crate::models::client::{Client, CreateClientDto};
+use crate::components::forms::client::client_details_modal::ClientDetailTab;
+use crate::models::client::{Client, CreateClientDto, Url, UrlType};
+use crate::models::permission::Permission;
 use crate::pages::client::client_row::ClientRowProps;
 use crate::services::client_service;
 use uuid::Uuid;
@@ -11,6 +13,15 @@ pub enum ClientModal {
     Edit(ClientRowProps),
     Delete(ClientRowProps),
     View(ClientRowProps),
+}
+
+#[derive(Clone, PartialEq)]
+pub enum ClientDetailModal {
+    None,
+    AddUrl(UrlType),
+    DeleteUrl(Uuid, UrlType),
+    AddPermission,
+    DeletePermission(Uuid),
 }
 
 pub struct ClientsPageState {
@@ -121,7 +132,7 @@ pub fn use_client_form_logic(
                     name,
                     description: desc,
                 };
-                if client_service::create(realm_id, client_id, dto).await {
+                if client_service::save(realm_id, client_id, dto).await {
                     on_success.emit(());
                 } else {
                     error.set(Some("Failed to create client".to_string()));
@@ -137,5 +148,108 @@ pub fn use_client_form_logic(
         error,
         loading: *loading,
         on_submit,
+    }
+}
+pub struct ClientDetailsState {
+    pub client: Option<Client>,
+    pub redirects: Vec<Url>,
+    pub origins: Vec<Url>,
+    pub permissions: Vec<Permission>,
+    pub loading: bool,
+    pub active_tab: UseStateHandle<ClientDetailTab>,
+    pub active_modal: UseStateHandle<ClientDetailModal>,
+    pub refresh: Callback<()>,
+    pub on_delete_url: Callback<(Uuid, UrlType)>,
+    pub on_delete_perm: Callback<Uuid>,
+}
+
+#[hook]
+pub fn use_client_details_logic(realm_id: Uuid, client_id: Uuid) -> ClientDetailsState {
+    let client = use_state(|| None);
+    let redirects = use_state(Vec::new);
+    let origins = use_state(Vec::new);
+    let permissions = use_state(Vec::new);
+    let loading = use_state(|| true);
+    let active_tab = use_state(|| ClientDetailTab::Info);
+
+    let active_modal = use_state(|| ClientDetailModal::None);
+
+    let refresh = {
+        let (client, redirects, origins, perms, loading) = (
+            client.clone(),
+            redirects.clone(),
+            origins.clone(),
+            permissions.clone(),
+            loading.clone(),
+        );
+
+        Callback::from(move |_: ()| {
+            let (client, redirects, origins, perms, loading) = (
+                client.clone(),
+                redirects.clone(),
+                origins.clone(),
+                perms.clone(),
+                loading.clone(),
+            );
+
+            wasm_bindgen_futures::spawn_local(async move {
+                let (c_data, r_urls, o_urls, p_data) = futures::join!(
+                    client_service::get_details(realm_id, client_id),
+                    client_service::get_urls(realm_id, client_id, UrlType::Redirect),
+                    client_service::get_urls(realm_id, client_id, UrlType::Origin),
+                    client_service::get_client_permissions(realm_id, client_id)
+                );
+                client.set(Some(c_data));
+                redirects.set(r_urls);
+                origins.set(o_urls);
+                perms.set(p_data);
+                loading.set(false);
+            });
+        })
+    };
+
+    let on_delete_url = {
+        let refresh = refresh.clone();
+        Callback::from(move |(url_id, url_type): (Uuid, UrlType)| {
+            let refresh = refresh.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                if client_service::delete_client_url(realm_id, client_id, url_id, url_type).await {
+                    refresh.emit(());
+                }
+            });
+        })
+    };
+
+    let on_delete_perm = {
+        let refresh = refresh.clone();
+        Callback::from(move |perm_id: Uuid| {
+            let refresh = refresh.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                if client_service::delete_permission(realm_id, perm_id).await {
+                    refresh.emit(());
+                }
+            });
+        })
+    };
+
+    use_effect_with((realm_id, client_id), {
+        let refresh = refresh.clone();
+        move |_| {
+            refresh.emit(());
+            || ()
+        }
+    });
+
+    ClientDetailsState {
+        client: (*client).clone().flatten(), // TODO ?
+        redirects: (*redirects).clone(),
+        origins: (*origins).clone(),
+        permissions: (*permissions).clone(),
+        loading: *loading,
+        active_tab,
+        active_modal,
+        refresh,
+        on_delete_url,
+        on_delete_perm,
     }
 }

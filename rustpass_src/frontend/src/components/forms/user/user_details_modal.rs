@@ -13,7 +13,7 @@ pub struct UserDetailsModalProps {
 }
 
 #[derive(Clone, Copy, PartialEq)]
-pub enum DetailTab {
+pub enum UserDetailTab {
     Info,
     Permissions,
 }
@@ -21,7 +21,7 @@ pub enum DetailTab {
 pub fn UserDetailsModal(props: &UserDetailsModalProps) -> Html {
     let state = use_user_details_logic(props.realm_id, props.user_id);
 
-    let tab_class = |tab: DetailTab| {
+    let tab_class = |tab: UserDetailTab| {
         let base = "px-8 py-4 font-black text-[11px] tracking-[0.2em] border-b-2 transition-all duration-300 uppercase";
         if *state.active_tab == tab {
             format!("{} border-blue-500 text-blue-400 bg-blue-500/5", base)
@@ -37,14 +37,14 @@ pub fn UserDetailsModal(props: &UserDetailsModalProps) -> Html {
        <div class="flex flex-col space-y-8">
             <div class="flex border-b border-gray-800 bg-gray-900/20 rounded-t-xl overflow-hidden">
                 <button
-                    onclick={let s = state.active_tab.clone(); move |_| s.set(DetailTab::Info)}
-                    class={tab_class(DetailTab::Info)}
+                    onclick={let s = state.active_tab.clone(); move |_| s.set(UserDetailTab::Info)}
+                    class={tab_class(UserDetailTab::Info)}
                 >
                     {"General"}
                 </button>
                 <button
-                    onclick={let s = state.active_tab.clone(); move |_| s.set(DetailTab::Permissions)}
-                    class={tab_class(DetailTab::Permissions)}
+                    onclick={let s = state.active_tab.clone(); move |_| s.set(UserDetailTab::Permissions)}
+                    class={tab_class(UserDetailTab::Permissions)}
                 >
                     {"Permissions"}
                 </button>
@@ -60,8 +60,8 @@ pub fn UserDetailsModal(props: &UserDetailsModalProps) -> Html {
                         }
                     } else {
                         match *state.active_tab {
-                            DetailTab::Info => html! { <UserInfoTab user={state.user.clone()} /> },
-                            DetailTab::Permissions => html! {
+                            UserDetailTab::Info => html! { <UserInfoTab user={state.user.clone()} /> },
+                            UserDetailTab::Permissions => html! {
                                 <UserPermissionsTab
                                     realm_id={props.realm_id}
                                     user_id={props.user_id}

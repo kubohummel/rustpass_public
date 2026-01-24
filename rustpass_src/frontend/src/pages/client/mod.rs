@@ -1,9 +1,10 @@
+pub mod client_details_modals;
 mod client_modals;
 mod client_row;
 mod client_table;
 pub mod hooks;
 
-use client_modals::ClientModals;
+use crate::pages::client::client_modals::ClientModals;
 use client_table::ClientTable;
 use hooks::{ClientModal, use_clients_page_logic};
 use uuid::Uuid;
