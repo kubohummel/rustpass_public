@@ -5,6 +5,7 @@ mod domain;
 mod infrastructure;
 
 use deadpool_postgres::{Config, Runtime};
+use jsonwebtoken::{DecodingKey, EncodingKey};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, Tokio1Executor};
 use std::net::SocketAddr;
@@ -17,6 +18,16 @@ use tower_http::cors::CorsLayer;
 async fn main() {
     let app_cfg = app_config::load_config();
     let mut db_cfg = Config::new();
+
+    println!("private pem path: {}", app_cfg.rsa_private_key_path);
+    println!("private pem path: {}", app_cfg.rsa_private_key_path);
+
+
+    let private_pem = app_cfg.load_rsa_private_pem().unwrap();
+    let public_pem = app_cfg.load_rsa_public_pem().unwrap();
+
+    let jwt_encoding_key =
+        EncodingKey::from_rsa_pem(private_pem.as_bytes()).expect("Invalid RSA private key PEM");
 
     let creds = Credentials::new(app_cfg.mail.account.clone(), app_cfg.mail.password.clone());
     let mailer: AsyncSmtpTransport<Tokio1Executor> =
@@ -62,9 +73,16 @@ async fn main() {
         .expect("failed to create Postgres pool");
 
     let state = Arc::new(
-        app_state::AppState::new(pool, mailer, app_cfg.clone(), client)
-            .await
-            .expect("Failed to create AppState"),
+        app_state::AppState::new(
+            pool,
+            mailer,
+            app_cfg.clone(),
+            client,
+            jwt_encoding_key,
+            public_pem,
+        )
+        .await
+        .expect("Failed to create AppState"),
     );
 
     let app = api::routes::create_router(state).layer(cors);

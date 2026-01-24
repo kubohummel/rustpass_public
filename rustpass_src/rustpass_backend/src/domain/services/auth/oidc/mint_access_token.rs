@@ -12,7 +12,7 @@ pub fn mint_access_token(
     secret: &[u8],
     refresh_secs: u64,
     jwk_kid: String,
-    private_pem: String,
+    encoding_key: &EncodingKey,
 ) -> Result<String, jsonwebtoken::errors::Error> {
     let iat = Utc::now().timestamp() as u64;
     let exp = iat + refresh_secs;
@@ -31,9 +31,5 @@ pub fn mint_access_token(
     let mut header = Header::new(Algorithm::RS256);
     header.kid = Some(jwk_kid);
 
-    encode(
-        &header,
-        &claims,
-        &EncodingKey::from_rsa_pem(private_pem.as_bytes())?,
-    )
+    encode(&header, &claims, encoding_key)
 }
