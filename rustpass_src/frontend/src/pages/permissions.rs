@@ -113,7 +113,6 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
                         <tr>
                             <th class="px-6 py-5">{"Permission Key"}</th>
                             <th class="px-6 py-5">{"Description"}</th>
-                            <th class="px-6 py-5">{"Usage Counts"}</th>
                             <th class="px-6 py-5 text-right">{"Operations"}</th>
                         </tr>
                     </thead>
@@ -145,8 +144,6 @@ pub fn PermissionsPage(props: &PermissionsPageProps) -> Html {
                                                     id={perm.id}
                                                     name={perm.name.clone()}
                                                     desc={perm.description.clone()}
-                                                    groups=0
-                                                    users=0
                                                     realm_id={perm.realm_id}
                                                     on_edit={
                                                         let s = perm_to_edit.clone();
@@ -200,8 +197,6 @@ struct PermRowProps {
     pub id: Uuid,
     pub name: String,
     pub desc: String,
-    pub groups: i32,
-    pub users: i32,
     pub realm_id: Uuid,
     pub on_edit: Callback<PermissionData>,
     pub on_delete: Callback<PermissionData>,
@@ -255,19 +250,6 @@ fn PermissionRow(props: &PermRowProps) -> Html {
             </td>
             <td class="px-6 py-4 text-gray-400 text-sm italic">
                 {&props.desc}
-            </td>
-            <td class="px-6 py-4">
-                <div class="flex gap-4 items-center">
-                    <div class="flex flex-col">
-                        <span class="text-[9px] text-gray-600 uppercase font-black tracking-tighter">{"Groups"}</span>
-                        <span class="text-gray-300 font-mono text-xs">{props.groups}</span>
-                    </div>
-                    <div class="w-px h-6 bg-gray-800" />
-                    <div class="flex flex-col">
-                        <span class="text-[9px] text-gray-600 uppercase font-black tracking-tighter">{"Users"}</span>
-                        <span class="text-gray-300 font-mono text-xs">{props.users}</span>
-                    </div>
-                </div>
             </td>
             <td class="px-6 py-5 text-right">
                 <div class="flex justify-end items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity">

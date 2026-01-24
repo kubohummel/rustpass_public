@@ -38,8 +38,10 @@ pub fn UserModals(props: &UserModalsProps) -> Html {
             let name = user.first.clone();
             let last = user.last.clone();
             let on_update = props.on_update.clone();
+            let on_close = props.on_close.clone();
             let on_submit = Callback::from(move |_: MouseEvent| {
                 on_update.emit((user_id, name.clone(), last.clone()));
+                on_close.emit(());
             });
 
             html! {
@@ -52,7 +54,12 @@ pub fn UserModals(props: &UserModalsProps) -> Html {
         UserModal::Delete(user) => {
             let user_id = user.id;
             let on_delete = props.on_delete.clone();
-            let on_confirm = Callback::from(move |_: MouseEvent| on_delete.emit(user_id));
+            let on_close = props.on_close.clone();
+
+            let on_confirm = Callback::from(move |_: MouseEvent| {
+                on_delete.emit(user_id);
+                on_close.emit(());
+            });
 
             html! {
                 <Modal title="Confirm Deletion" on_close={on_close_click.clone()}>

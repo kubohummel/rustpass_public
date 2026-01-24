@@ -42,13 +42,17 @@ pub fn ClientDetailsModals(props: &ClientDetailsModalsProps) -> Html {
         ClientDetailModal::DeleteUrl(id, u_type) => {
             let (id, u_type) = (*id, *u_type);
             let on_delete = props.on_delete_url.clone();
+            let on_close = props.on_close.clone();
             html! {
                 <Modal title="Confirm Delete" on_close={on_close_click.clone()}>
                     <DeleteConfirm
                         name={format!("{}", id)}
                         entity_type={u_type.label().to_string()}
                         on_cancel={on_close_click}
-                        on_confirm={Callback::from(move |_| on_delete.emit((id, u_type)))}
+                        on_confirm={Callback::from(move |_| {
+                            on_delete.emit((id, u_type));
+                            on_close.emit(());
+                        })}
                     />
                 </Modal>
             }
