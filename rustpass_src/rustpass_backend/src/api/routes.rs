@@ -10,9 +10,9 @@ use crate::api::handlers::auth::login_handler::login_handler;
 use crate::api::handlers::auth::logout_handler::logout_admin_handler;
 use crate::api::handlers::auth::refresh_handler::refresh_handler;
 use crate::api::handlers::auth::register_admin_handler::register_admin_handler;
-use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
 use crate::api::handlers::auth::request_password_reset_handler::request_password_reset_handler;
 use crate::api::handlers::auth::reset_password_handler::reset_password_handler;
+use crate::api::handlers::auth::verify_mfa_handler::verify_mfa_handler;
 use crate::api::handlers::client::create_client_handler::create_client_handler;
 use crate::api::handlers::client::delete_client_handler::delete_client_handler;
 use crate::api::handlers::client::get_client_by_id_handler::get_client_by_id_handler;
@@ -160,7 +160,10 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
             get(get_admin_invite_details_handler),
         )
         .route("/admin/register", post(register_admin_handler))
-        .route("/request-password-reset", post(request_password_reset_handler))
+        .route(
+            "/request-password-reset",
+            post(request_password_reset_handler),
+        )
         .route("/reset-password", post(reset_password_handler));
 
     let protected_auth = Router::new()
@@ -206,7 +209,6 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         .nest("/realm/{realm_id}", realm_routes)
         .route("/user/invite/{token}", get(get_user_invite_details_handler))
         .nest("/realm/{realm_id}/protocol", protocol_routes)
-        .route("/user/invite/{token}", get(get_invite_details_handler))
         .route("/user/register", post(register_user_handler))
         .nest("/auth", auth)
         .nest("/auth", protected_auth)

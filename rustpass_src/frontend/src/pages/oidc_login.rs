@@ -1,5 +1,5 @@
-use crate::utils::api::public_api_post_with_credentials;
 use crate::router::Route;
+use crate::utils::api::public_api_post_with_credentials;
 use serde::{Deserialize, Serialize};
 use web_sys::{HtmlInputElement, UrlSearchParams};
 use yew::prelude::*;
@@ -221,7 +221,7 @@ pub fn OidcLoginPage(props: &OidcLoginProps) -> Html {
                     <div class="mt-6 pt-6 border-t border-gray-800">
                         <p class="text-xs text-gray-600 text-center mb-3">
                             {"Forgot your password? "}
-                            <a 
+                            <a
                                 href="/forgot-password"
                                 class="text-blue-500 hover:text-blue-400"
                             >

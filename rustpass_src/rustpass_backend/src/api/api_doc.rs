@@ -1,5 +1,5 @@
 use crate::api::handlers::{admin, auth, client, group, permission, realm, user};
-use crate::api::handlers::{origin_url, protocol, redirect_url};
+use crate::api::handlers::{origin_url, redirect_url};
 use crate::api::models::admin::register_admin_request::RegisterAdminRequest;
 use crate::api::models::admin::register_admin_response::RegisterAdminResponse;
 use crate::api::models::auth::auth::{AuthResult, LoginRequest};
@@ -69,8 +69,6 @@ use utoipa::{Modify, OpenApi};
         auth::refresh_handler::refresh_handler,
         auth::identity_handler::identity_handler,
         auth::register_admin_handler::register_admin_handler,
-        protocol::token_exchange_handler::token_exchange_handler,
-        auth::get_invite_details_handler::get_invite_details_handler,
 
         admin::get_admin_by_id_handler::get_admin_by_id_handler,
         admin::get_admins_by_realm_handler::get_admins_by_realm_handler,
@@ -100,8 +98,6 @@ use utoipa::{Modify, OpenApi};
         IdentityResponse,
         RegisterAdminRequest,
         RegisterAdminResponse,
-        TokenExchangeRequest,
-        TokenExchangeResponse,
     )),
     tags(
         (name = "user", description = "user controller"),

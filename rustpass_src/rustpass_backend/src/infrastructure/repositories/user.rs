@@ -4,8 +4,8 @@ use crate::infrastructure::dtos::user::update_user_dto::UpdateUserDto;
 use tokio_postgres::{Error, Row};
 use uuid::Uuid;
 
-pub mod update_user_password;
 pub mod get_user_by_email;
+pub mod update_user_password;
 
 pub async fn get_user(id: Uuid, client: &tokio_postgres::Client) -> Result<Option<User>, Error> {
     let row = client

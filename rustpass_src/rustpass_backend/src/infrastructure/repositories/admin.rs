@@ -3,8 +3,8 @@ use uuid::Uuid;
 use crate::domain::enums::roles::UserRole;
 use crate::domain::models::admin::{Admin, AdminWithPassword, CreateAdmin};
 
-pub mod update_admin_password;
 pub mod get_admin_by_email;
+pub mod update_admin_password;
 
 pub async fn get_admin_by_id(
     id: Uuid,

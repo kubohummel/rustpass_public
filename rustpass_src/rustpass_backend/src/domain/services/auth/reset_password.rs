@@ -1,16 +1,16 @@
-use std::sync::Arc;
-use argon2::{Argon2, PasswordHasher};
 use argon2::password_hash::SaltString;
 use argon2::password_hash::rand_core::OsRng;
+use argon2::{Argon2, PasswordHasher};
+use std::sync::Arc;
 
 use crate::app_state::AppState;
 use crate::domain::errors::auth_error::AuthError;
-use crate::infrastructure::redis::get_password_reset_token::get_password_reset_token;
 use crate::infrastructure::redis::delete_password_reset_token::delete_password_reset_token;
-use crate::infrastructure::repositories::user::update_user_password::update_user_password;
-use crate::infrastructure::repositories::user::get_user_by_email::get_user_by_email;
-use crate::infrastructure::repositories::admin::update_admin_password::update_admin_password;
+use crate::infrastructure::redis::get_password_reset_token::get_password_reset_token;
 use crate::infrastructure::repositories::admin::get_admin_by_email_internal;
+use crate::infrastructure::repositories::admin::update_admin_password::update_admin_password;
+use crate::infrastructure::repositories::user::get_user_by_email::get_user_by_email;
+use crate::infrastructure::repositories::user::update_user_password::update_user_password;
 
 pub async fn reset_password(
     token: String,
@@ -22,7 +22,7 @@ pub async fn reset_password(
     if parts.len() != 2 {
         return Err(AuthError::InvalidToken);
     }
-    
+
     let email = parts[0];
 
     // Get stored token from Redis
@@ -48,14 +48,14 @@ pub async fn reset_password(
 
     // Try to find and update user first, then admin
     let user = get_user_by_email(email, &db_client).await?;
-    
+
     if let Some(user) = user {
         // Update user password
         update_user_password(user.id, &password_hash, &db_client).await?;
     } else {
         // Try admin
         let admin = get_admin_by_email_internal(email, &db_client).await?;
-        
+
         if let Some(admin) = admin {
             // Update admin password
             update_admin_password(admin.id, &password_hash, &db_client).await?;

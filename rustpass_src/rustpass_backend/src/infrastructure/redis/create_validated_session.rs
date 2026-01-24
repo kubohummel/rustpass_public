@@ -14,7 +14,7 @@ pub async fn create_validated_session(
 
     let json = serde_json::to_string(&temp_session)?;
 
-    conn.set_ex(format!("{AUTH_CODE_META_DATA_PREFIX}{key}" ), json, 90)
+    conn.set_ex(format!("{AUTH_CODE_META_DATA_PREFIX}{key}"), json, 90)
         .await?;
 
     Ok(())

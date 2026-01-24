@@ -51,9 +51,7 @@ pub fn ForgotPasswordPage() -> Html {
             success_message.set(None);
 
             wasm_bindgen_futures::spawn_local(async move {
-                let request_body = RequestPasswordResetRequest { 
-                    email,
-                };
+                let request_body = RequestPasswordResetRequest { email };
 
                 let response = public_api_post("/auth/request-password-reset", &request_body).await;
 

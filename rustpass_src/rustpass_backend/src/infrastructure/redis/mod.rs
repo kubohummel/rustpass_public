@@ -1,4 +1,3 @@
-pub mod add_service_to_client_session;
 pub mod admin_invites;
 pub mod constants;
 pub mod consume_auth_code_meta_data;
@@ -12,5 +11,5 @@ pub mod get_client_session;
 pub mod get_password_reset_token;
 pub mod get_temp_session;
 pub mod store_auth_data;
-pub mod user_invites;
 pub mod store_password_reset_token;
+pub mod user_invites;

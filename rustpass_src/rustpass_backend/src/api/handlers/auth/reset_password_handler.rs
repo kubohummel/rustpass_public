@@ -24,7 +24,7 @@ pub async fn reset_password_handler(
     Json(payload): Json<ResetPasswordRequest>,
 ) -> Result<Json<ResetPasswordResponse>, AuthError> {
     reset_password(payload.token, payload.new_password, state).await?;
-    
+
     Ok(Json(ResetPasswordResponse {
         message: "Password has been reset successfully".to_string(),
     }))

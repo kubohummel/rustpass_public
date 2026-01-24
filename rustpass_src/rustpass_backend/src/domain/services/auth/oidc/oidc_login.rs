@@ -16,10 +16,7 @@ use crate::{
             redis::redis_keys,
         },
     },
-    infrastructure::{
-        redis::get_temp_session::get_temp_session,
-        repositories::user,
-    },
+    infrastructure::{redis::get_temp_session::get_temp_session, repositories::user},
 };
 
 pub enum OidcLoginResult {
