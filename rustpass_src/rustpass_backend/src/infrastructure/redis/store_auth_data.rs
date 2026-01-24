@@ -1,6 +1,6 @@
 use crate::domain::models::sso::validated_auth::ValidatedOidcAuth;
 use crate::infrastructure::error::redis::RedisError;
-use crate::infrastructure::redis::constants::AUTH_CODE_PREFIX;
+use crate::infrastructure::redis::constants::{AUTH_CODE_JWT_PREFIX, AUTH_CODE_PREFIX};
 use redis::AsyncTypedCommands;
 use uuid::Uuid;
 
@@ -11,7 +11,7 @@ pub async fn store_auth_code(
     user_id: Uuid,
 ) -> Result<(), RedisError> {
     let mut conn = redis.get_multiplexed_async_connection().await?;
-    let key = format!("{AUTH_CODE_PREFIX}{}", code);
+    let key = format!("{AUTH_CODE_JWT_PREFIX}{}", code);
 
     let payload = serde_json::json!({
         "user_id": user_id.to_string(),
