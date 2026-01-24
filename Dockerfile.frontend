@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y \
 RUN cargo install trunk && \
     rustup target add wasm32-unknown-unknown
 
-COPY Cargo.toml Cargo.lock ./
+COPY Cargo.toml./
 COPY rustpass_src/frontend/Cargo.toml ./rustpass_src/frontend/
 COPY rustpass_src/rustpass_backend/Cargo.toml ./rustpass_src/rustpass_backend/
 

@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY Cargo.toml Cargo.lock ./
+COPY Cargo.toml./
 COPY rustpass_src/rustpass_backend/Cargo.toml ./rustpass_src/rustpass_backend/
 COPY rustpass_src/frontend/Cargo.toml ./rustpass_src/frontend/
 
