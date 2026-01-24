@@ -1,5 +1,6 @@
-use crate::components::client_form::ClientForm;
-use crate::components::{ClientDetailsModal, DeleteConfirm, Modal};
+use crate::components::client::client_details_modal::ClientDetailsModal;
+use crate::components::client::client_form::ClientForm;
+use crate::components::{DeleteConfirm, Modal};
 use crate::models::client::Client;
 use crate::utils::api::{api_delete, api_get};
 use uuid::Uuid;
