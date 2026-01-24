@@ -7,6 +7,7 @@ pub mod jwt;
 pub mod login_user;
 pub mod logout;
 pub mod mfa;
+pub mod oidc;
 pub mod refresh_token;
 pub mod refresh_user;
 pub mod verify_user;

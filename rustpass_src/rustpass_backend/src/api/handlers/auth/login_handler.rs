@@ -3,7 +3,7 @@ use axum_macros::debug_handler;
 use std::sync::Arc;
 
 use crate::api::errors::api_error::ApiError;
-use crate::api::models::auth::auth::{AuthResult, LoginRequest};
+use crate::api::models::auth::auth::{AuthResult, LoginRequest, MfaRequiredResponse};
 use crate::app_state::AppState;
 use crate::domain::services::auth::login_user::{LoginResponse, login_user};
 
@@ -23,12 +23,10 @@ use crate::domain::services::auth::login_user::{LoginResponse, login_user};
 pub async fn login_handler(
     State(state): State<Arc<AppState>>,
     Json(payload): Json<LoginRequest>,
-) -> Result<impl IntoResponse, ApiError> {
+) -> Result<Json<MfaRequiredResponse>, ApiError> {
     let response = login_user(payload, state).await?;
 
     match response {
-        LoginResponse::MfaRequired(mfa_response) => {
-            Ok((axum::http::StatusCode::ACCEPTED, Json(mfa_response)))
-        }
+        LoginResponse::MfaRequired(mfa_response) => Ok(Json(mfa_response)),
     }
 }

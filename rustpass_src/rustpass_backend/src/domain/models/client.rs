@@ -1,8 +1,8 @@
 use chrono::NaiveDateTime;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Client {
     pub id: Uuid,
     pub realm_id: Uuid,
@@ -14,6 +14,7 @@ pub struct Client {
     pub redirect_uris: Vec<String>, // allowlist
     pub require_pkce: bool,
     pub origin_uris: Vec<String>, // allowlist
+    pub allowed_scopes: Vec<String>,
 }
 
 impl From<crate::api::models::client::Client> for Client {
@@ -27,6 +28,7 @@ impl From<crate::api::models::client::Client> for Client {
             redirect_uris: vec![],
             require_pkce: false,
             origin_uris: vec![],
+            allowed_scopes: vec![],
         }
     }
 }
