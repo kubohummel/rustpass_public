@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 #[utoipa::path(
     get,
-    path = "/client/realm/{realm_id}",
+    path = "/realm/{realm_id}/client",
     params(
         ("realm_id" = Uuid, Path, description = "Realm ID")
     ),
