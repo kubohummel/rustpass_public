@@ -2,7 +2,6 @@ use serde::Deserialize;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
-
 #[derive(Properties, PartialEq, Clone)]
 pub struct OidcAuthProps {
     pub realm_id: String,
