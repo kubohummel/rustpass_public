@@ -33,7 +33,7 @@ pub struct UpdateCredentialsRequest {
     pub realm_id: Uuid,
     pub email: String,
     pub role: AdminRole,
-    pub password_hash: String,
+    pub password: String,
     pub first_name: String,
     pub last_name: String,
 }

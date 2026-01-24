@@ -5,7 +5,7 @@ use crate::domain::errors::auth_error::AuthError;
 use crate::domain::services::auth::verify_user::verify_admin_password;
 use crate::domain::services::mail::send_mfa_code_mail::send_mfa_code_mail;
 use crate::domain::services::redis::redis_keys;
-use crate::infrastructure::repositories::admin::get_admin_by_email;
+use crate::infrastructure::repositories::admin::get_admin_by_email_with_password;
 use redis::AsyncCommands;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -19,7 +19,7 @@ pub async fn login_user(
     state: Arc<AppState>,
 ) -> Result<LoginResponse, AuthError> {
     let client = state.pool.get().await?;
-    let admin = get_admin_by_email(&login_info.email, &client)
+    let admin = get_admin_by_email_with_password(&login_info.email, &client)
         .await?
         .ok_or(AuthError::WrongCredentials)?;
     dbg!("picus");
