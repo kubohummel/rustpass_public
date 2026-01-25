@@ -35,7 +35,7 @@ pub fn UrlsTab(props: &UrlsTabProps) -> Html {
                     }
                 } else {
                     html! {
-                        <div class="space-y-2 max-h-[450px] overflow-y-auto pr-2 custom-scrollbar">
+                        <div class="space-y-2 max-h-[450px] overflow-y-auto pr-2 tailwind-scrollbar-hide">
                             { for props.urls.iter().map(|url| {
                                 let url_id = url.id;
                                 html! {

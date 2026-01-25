@@ -1,6 +1,8 @@
 use crate::api::errors::api_error::ApiError;
 use crate::domain::enums::roles::UserRole;
 use crate::domain::services::auth::authentication::AuthenticatedUser;
+
+use axum::extract::OriginalUri;
 use axum::http::Method;
 use axum::{extract::Request, middleware::Next, response::Response};
 use std::str::FromStr;
@@ -18,11 +20,18 @@ pub async fn authorize_user(
         return Ok(next.run(request).await);
     }
 
-    let path = request.uri().path();
+    // Extract the original URI before it gets modified by nested routers
+    let original_path = request
+        .extensions()
+        .get::<OriginalUri>()
+        .map(|uri| uri.path().to_string())
+        .unwrap_or_else(|| request.uri().path().to_string());
+
+    let path = original_path;
 
     if role == UserRole::Admin {
-        if !is_accessing_own_realm(path, user_realm)
-            || is_realm_forbidden_operation(path, request.method())
+        if !is_accessing_own_realm(&path, user_realm)
+            || is_realm_forbidden_operation(&path, request.method())
         {
             return Err(ApiError::Forbidden);
         }
@@ -46,7 +55,6 @@ fn is_accessing_own_realm(path: &str, user_realm_id: Uuid) -> bool {
 }
 
 fn is_realm_forbidden_operation(path: &str, method: &Method) -> bool {
-    // creating realm
     if *method == Method::POST && path == "/realm/create" {
         return true;
     }

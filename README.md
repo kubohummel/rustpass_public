@@ -1,8 +1,6 @@
-
-
 # Rustpass –  návod na spustenie
 
-Náš rojekt obsahuje deploy cez `deploy.sh`.
+Náš projekt obsahuje deploy cez `deploy.sh`.
 
 Pred spustením si premenujte config.example.json na config.json a upravte ho podľa vašich potrieb.
 
@@ -23,7 +21,7 @@ Ak chcete spustiť aplikáciu so seed dátami:
 ```
 
 
-./deploy.sh sa spýta na inicialného používateľa – je potrebné ho vyplniť.
+./deploy.sh sa spýta na iniciálneho používateľa – je potrebné ho vyplniť. Hashovanie hesla trvá dlhšie, tak vydržte pls.
 Týmto používateľom sa potom prihlasuje do aplikácie. 
 
 

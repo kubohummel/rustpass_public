@@ -4,13 +4,25 @@ use yew::prelude::*;
 #[derive(Properties, PartialEq)]
 pub struct UserFormProps {
     pub user: UserRowProps,
-    pub on_submit: Callback<MouseEvent>,
+    pub on_submit: Callback<(String, String)>,
     pub on_cancel: Callback<MouseEvent>,
 }
 
 #[component]
 pub fn UserForm(props: &UserFormProps) -> Html {
     let user = &props.user;
+    let first_name = use_state(|| props.user.first.clone());
+    let last_name = use_state(|| props.user.last.clone());
+
+    let on_save_click = {
+        let on_submit = props.on_submit.clone();
+        let first = first_name.clone();
+        let last = last_name.clone();
+        Callback::from(move |e: MouseEvent| {
+            e.prevent_default();
+            on_submit.emit(((*first).clone(), (*last).clone()));
+        })
+    };
 
     html! {
         <form class="space-y-6" onsubmit={Callback::from(|e: SubmitEvent| e.prevent_default())}>
@@ -30,14 +42,16 @@ pub fn UserForm(props: &UserFormProps) -> Html {
                 <div class="space-y-2">
                     <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest">{"First Name"}</label>
                     <input type="text"
-                        value={user.first.clone()}
+                        value={(*first_name).clone()}
+                        oninput={let f = first_name.clone(); move |e: InputEvent| f.set(e.target_unchecked_into::<web_sys::HtmlInputElement>().value())}
                         class="w-full bg-gray-950 border border-gray-800 rounded-xl py-3 px-4 text-gray-300 focus:outline-none focus:border-blue-500/50 transition-all"
                     />
                 </div>
                 <div class="space-y-2">
                     <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest">{"Last Name"}</label>
                     <input type="text"
-                        value={user.last.clone()}
+                        value={(*last_name).clone()}
+                        oninput={let f = last_name.clone(); move |e: InputEvent| f.set(e.target_unchecked_into::<web_sys::HtmlInputElement>().value())}
                         class="w-full bg-gray-950 border border-gray-800 rounded-xl py-3 px-4 text-gray-300 focus:outline-none focus:border-blue-500/50 transition-all"
                     />
                 </div>
@@ -53,7 +67,7 @@ pub fn UserForm(props: &UserFormProps) -> Html {
                 </button>
                 <button
                     type="submit"
-                    onclick={props.on_submit.clone()}
+                    onclick={on_save_click}
                     class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-900/40 transition-all active:scale-95"
                 >
                     {"Update Identity"}

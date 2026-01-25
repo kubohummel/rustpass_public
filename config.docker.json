@@ -26,7 +26,7 @@
         "password": "nqtl wikz zggf yzfj"
     },
     "jwt_secret": "MAGICAL_ULTRA_SECRET_SECRET_TO_BE_REPLACED_TVOJA_MAMA",
-    "jwt_expiry_seconds": 2,
+    "jwt_expiry_seconds": 1200,
     "refresh_token_expiry_seconds": 604800,
     "frontend_url": "http://localhost:8080",
     "tls": {

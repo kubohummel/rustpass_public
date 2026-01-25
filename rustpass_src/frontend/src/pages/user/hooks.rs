@@ -1,7 +1,7 @@
 use super::user_row::UserRowProps;
 use crate::components::forms::user::user_details_modal::UserDetailTab;
 use crate::models::permission_with_assignment::PermissionWithAssignment;
-use crate::models::user::{InviteUserDto, User};
+use crate::models::user::{InviteUserDto, UpdateUserDto, User};
 use crate::services::user_service;
 use uuid::Uuid;
 use yew::prelude::*;
@@ -21,7 +21,7 @@ pub struct UsersPageState {
     pub active_modal: UseStateHandle<UserModal>,
     pub refresh: Callback<()>,
     pub on_delete: Callback<Uuid>,
-    pub on_update: Callback<(Uuid, String, String)>,
+    pub on_update: Callback<(Uuid, UpdateUserDto)>,
 }
 
 #[hook]
@@ -64,10 +64,10 @@ pub fn use_users_page_logic(realm_id: Uuid) -> UsersPageState {
 
     let on_update = {
         let refresh = refresh.clone();
-        Callback::from(move |(id, first, last): (Uuid, String, String)| {
+        Callback::from(move |(id, payload): (Uuid, UpdateUserDto)| {
             let refresh = refresh.clone();
             wasm_bindgen_futures::spawn_local(async move {
-                if user_service::update(realm_id, id, first, last).await {
+                if user_service::update(realm_id, id, payload).await {
                     refresh.emit(());
                 }
             });

@@ -34,7 +34,7 @@ pub fn PermissionsTab(props: &PermissionsTabProps) -> Html {
                     }
                 } else {
                     html! {
-                        <div class="space-y-2 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                        <div class="space-y-2 max-h-[400px] overflow-y-auto pr-2 tailwind-scrollbar-hide">
                             { for props.permissions.iter().map(|permission| {
                                 let permission_id = permission.id;
                                 html! {

@@ -4,6 +4,7 @@ use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
 use crate::pages::user::hooks::UserModal;
 use uuid::Uuid;
 use yew::prelude::*;
+use crate::models::user::UpdateUserDto;
 
 #[derive(Properties, PartialEq)]
 pub struct UserModalsProps {
@@ -12,7 +13,7 @@ pub struct UserModalsProps {
     pub active_modal: UserModal,
     pub on_close: Callback<()>,
     pub on_delete: Callback<Uuid>,
-    pub on_update: Callback<(Uuid, String, String)>,
+    pub on_update: Callback<(Uuid, UpdateUserDto)>,
 }
 
 #[component]
@@ -35,18 +36,21 @@ pub fn UserModals(props: &UserModalsProps) -> Html {
 
         UserModal::Edit(user) => {
             let user_id = user.id;
-            let name = user.first.clone();
-            let last = user.last.clone();
             let on_update = props.on_update.clone();
             let on_close = props.on_close.clone();
-            let on_submit = Callback::from(move |_: MouseEvent| {
-                on_update.emit((user_id, name.clone(), last.clone()));
+
+            let on_submit = Callback::from(move |(new_first, new_last): (String, String)| {
+                let payload = UpdateUserDto {
+                    first_name: new_first,
+                    last_name: new_last,
+                };
+                on_update.emit((user_id, payload));
                 on_close.emit(());
             });
 
             html! {
                 <Modal title="Edit Identity" on_close={on_close_click.clone()}>
-                    <UserForm user={user.clone()} {on_submit} on_cancel={on_close_click} />
+                    <UserForm user={user.clone()} on_submit={on_submit} on_cancel={on_close_click} />
                 </Modal>
             }
         }

@@ -15,7 +15,6 @@ pub async fn refresh_admin(
     state: Arc<AppState>,
     refresh_request: RefreshRequest,
 ) -> Result<AuthResult, AuthError> {
-    //todo check if the result will be LoginResult
     let raw = refresh_request.refresh_token;
     let refresh_hash = hash_refresh_token(&raw);
 

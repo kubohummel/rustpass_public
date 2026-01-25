@@ -254,7 +254,7 @@ pub fn use_client_details_logic(realm_id: Uuid, client_id: Uuid) -> ClientDetail
     });
 
     ClientDetailsState {
-        client: (*client).clone().flatten(), // TODO ?
+        client: (*client).clone().flatten(),
         redirects: (*redirects).clone(),
         origins: (*origins).clone(),
         permissions: (*permissions).clone(),

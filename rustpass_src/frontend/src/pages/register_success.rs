@@ -1,6 +1,4 @@
-use crate::router::Route;
 use yew::prelude::*;
-use yew_router::prelude::*;
 
 #[component]
 pub fn RegisterSuccessPage() -> Html {
@@ -18,12 +16,6 @@ pub fn RegisterSuccessPage() -> Html {
                     <p class="text-gray-400 font-medium">
                         {"Your account has been created. You can now access the security subsystem."}
                     </p>
-                </div>
-
-                <div class="pt-4">
-                    <Link<Route> to={Route::Login} classes="block w-full py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-black transition-all shadow-lg shadow-blue-900/30 active:scale-[0.98]">
-                        {"Continue to Login"}
-                    </Link<Route>>
                 </div>
 
                 <p class="text-xs text-gray-600 uppercase tracking-widest font-black">

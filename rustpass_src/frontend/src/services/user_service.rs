@@ -1,5 +1,5 @@
 use crate::models::permission_with_assignment::PermissionWithAssignment;
-use crate::models::user::{InviteUserDto, User};
+use crate::models::user::{InviteUserDto, UpdateUserDto, User};
 use crate::utils::api::{api_delete, api_get, api_post, api_put};
 use uuid::Uuid;
 
@@ -19,13 +19,9 @@ pub async fn delete(realm_id: Uuid, user_id: Uuid) -> bool {
     api_delete(&path).await.is_ok()
 }
 
-pub async fn update(realm_id: Uuid, user_id: Uuid, first: String, last: String) -> bool {
+pub async fn update(realm_id: Uuid, user_id: Uuid, payload: UpdateUserDto) -> bool {
     let path = format!("/realm/{}/user/{}", realm_id, user_id);
-    let body = serde_json::json!({
-        "first_name": first,
-        "last_name": last
-    });
-    api_put(&path, &body).await.is_ok()
+    api_put(&path, &payload).await.is_ok()
 }
 
 pub async fn get_details(realm_id: Uuid, user_id: Uuid) -> Option<User> {

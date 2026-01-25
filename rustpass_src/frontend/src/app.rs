@@ -120,39 +120,72 @@ fn AppContent() -> Html {
         }
     });
 
-    use_effect_with((*is_auth, *admin_id, *refresh_trigger), {
-        let realms = realms.clone();
-        let is_superuser = is_superuser.clone();
-        let current_realm_id = current_realm_id.clone();
-        let navigator = navigator.clone();
-        let r_id = *current_realm_id;
+    use_effect_with(
+        (*is_auth, *admin_id, *current_realm_id, *refresh_trigger),
+        {
+            let realms = realms.clone();
+            let is_superuser = is_superuser.clone();
+            let navigator = navigator.clone();
 
-        move |(auth, a_id, _)| {
-            if *auth && *a_id != Uuid::nil() {
-                wasm_bindgen_futures::spawn_local(async move {
-                    let path = if *is_superuser {
-                        "/realm".to_string()
-                    } else {
-                        format!("/realm/{}", r_id)
-                    };
+            move |(auth, a_id, r_id, _)| {
+                let auth = *auth;
+                let a_id = *a_id;
+                let r_id = *r_id;
 
-                    if let Ok(response) = api_get(&path).await {
-                        if let Ok(data) = response.json::<Vec<Realm>>().await {
-                            if *is_superuser && !data.is_empty() && r_id == Uuid::nil() {
-                                navigator.push(&Route::Clients {
-                                    realm_id: data[0].id,
-                                });
+                if auth && a_id != Uuid::nil() {
+                    let realms = realms.clone();
+                    let is_superuser = *is_superuser;
+                    let navigator = navigator.clone();
+
+                    wasm_bindgen_futures::spawn_local(async move {
+                        let path = if is_superuser {
+                            "/realm".to_string()
+                        } else {
+                            if r_id == Uuid::nil() {
+                                return;
                             }
-                            realms.set(data);
-                        } else if let Ok(single) = response.json::<Realm>().await {
-                            realms.set(vec![single]);
+                            format!("/realm/{}", r_id)
+                        };
+
+                        match api_get(&path).await {
+                            Ok(response) => {
+                                let status = response.status();
+
+                                if status == 200 {
+                                    // Try to parse as single realm first (for non-superusers)
+                                    if !is_superuser {
+                                        match response.json::<Realm>().await {
+                                            Ok(single) => {
+                                                realms.set(vec![single.clone()]);
+                                                navigator.push(&Route::Clients {
+                                                    realm_id: single.id,
+                                                });
+                                            }
+                                            Err(_) => {}
+                                        }
+                                    } else {
+                                        match response.json::<Vec<Realm>>().await {
+                                            Ok(data) => {
+                                                if !data.is_empty() && r_id == Uuid::nil() {
+                                                    navigator.push(&Route::Clients {
+                                                        realm_id: data[0].id,
+                                                    });
+                                                }
+                                                realms.set(data);
+                                            }
+                                            Err(_) => {}
+                                        }
+                                    }
+                                }
+                            }
+                            _ => {}
                         }
-                    }
-                });
+                    });
+                }
+                || ()
             }
-            || ()
-        }
-    });
+        },
+    );
 
     let url_realm_id = match &current_route {
         Route::Clients { realm_id }
@@ -163,12 +196,18 @@ fn AppContent() -> Html {
         _ => None,
     };
 
-    let current_realm_obj = url_realm_id.and_then(|id| realms.iter().find(|r| r.id == id).cloned());
+    let effective_realm_id = url_realm_id.unwrap_or(*current_realm_id);
+    let current_realm_obj = if effective_realm_id != Uuid::nil() {
+        realms.iter().find(|r| r.id == effective_realm_id).cloned()
+    } else {
+        None
+    };
 
     let active_realm_id = url_realm_id.unwrap_or(*current_realm_id);
     let is_public_route = matches!(
         current_route,
         Route::Login
+            | Route::RegisterSuccess
             | Route::Register { .. }
             | Route::AdminRegister { .. }
             | Route::MfaVerify { .. }
@@ -179,7 +218,6 @@ fn AppContent() -> Html {
             | Route::ResetPassword { .. }
     );
 
-    // Show login pages without sidebar, authenticated pages with sidebar
     if is_public_route {
         html! {
             <div class="h-screen bg-gray-950 text-gray-100 font-sans">
