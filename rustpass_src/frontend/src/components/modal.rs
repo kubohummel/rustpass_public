@@ -16,7 +16,6 @@ pub enum ModalSize {
     Large,
 }
 
-
 #[component]
 pub fn Modal(props: &ModalProps) -> Html {
     let width_class = match props.size {
