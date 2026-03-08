@@ -1,0 +1,91 @@
+use crate::api::models::auth::auth::{AuthResult, RefreshRequest};
+use crate::api::models::redis::session::SessionValue;
+use crate::app_state::AppState;
+use crate::domain::errors::auth_error::AuthError;
+use crate::domain::services::auth::jwt::mint_jwt::mint_jwt;
+use crate::domain::services::auth::refresh_token::{hash_refresh_token, new_refresh_token};
+use crate::domain::services::redis::redis_keys;
+use crate::infrastructure::repositories::admin::get_admin_by_id;
+use redis::AsyncTypedCommands;
+use std::str::FromStr;
+use std::sync::Arc;
+use uuid::Uuid;
+
+pub async fn refresh_admin(
+    state: Arc<AppState>,
+    refresh_request: RefreshRequest,
+) -> Result<AuthResult, AuthError> {
+    let raw = refresh_request.refresh_token;
+    let refresh_hash = hash_refresh_token(&raw);
+
+    let mut redis_conn = state
+        .redis_client
+        .get_multiplexed_async_connection()
+        .await?;
+
+    let session_key = redis_conn
+        .get(redis_keys::refresh_token_key(&refresh_hash))
+        .await?
+        .ok_or(AuthError::WrongCredentials)?;
+
+    let session_json = redis_conn
+        .get(redis_keys::session_key(
+            &Uuid::from_str(&session_key).map_err(|_| AuthError::WrongCredentials)?,
+        ))
+        .await?
+        .ok_or(AuthError::WrongCredentials)?;
+
+    let mut session: SessionValue =
+        serde_json::from_str(&session_json).map_err(AuthError::SerdeError)?;
+
+    // rotate refresh token
+    let new_raw = new_refresh_token();
+    let new_refresh_hash = hash_refresh_token(&new_raw);
+
+    session.refresh_hash = new_refresh_hash.clone();
+
+    let session_json_new = serde_json::to_string(&session)?;
+
+    let session_uuid = Uuid::from_str(&session_key).map_err(|_| AuthError::WrongCredentials)?;
+
+    let _: () = redis_conn
+        .set_ex(
+            redis_keys::session_key(&session_uuid),
+            session_json_new,
+            state.cfg.refresh_token_expiry_seconds,
+        )
+        .await?;
+    let _: () = redis_conn
+        .set_ex(
+            redis_keys::refresh_token_key(&new_refresh_hash),
+            &session_key,
+            state.cfg.refresh_token_expiry_seconds,
+        )
+        .await?;
+    redis_conn
+        .del(redis_keys::refresh_token_key(&refresh_hash))
+        .await?;
+
+    // new jwt
+    let client = state.pool.get().await?;
+    let admin = get_admin_by_id(session.user_id, &client)
+        .await?
+        .ok_or(AuthError::WrongCredentials)?;
+
+    let jwt = mint_jwt(
+        state.cfg.jwt_secret.as_bytes(),
+        session.user_id,
+        &session_key,
+        "rustpass_audience",
+        admin.role,
+        "rustpass_issuer",
+        state.cfg.jwt_expiry_seconds,
+        admin.realm_id.unwrap_or_default(),
+    )?;
+
+    Ok(AuthResult {
+        token: jwt,
+        refresh_token: new_raw,
+        ttl: state.cfg.jwt_expiry_seconds,
+    })
+}

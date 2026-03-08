@@ -1,53 +1,29 @@
-# test
+# Rustpass –  návod na spustenie
 
-A Rust library project with CI/CD pipeline for automated testing, formatting, and linting.
+Náš projekt obsahuje deploy cez `deploy.sh`.
 
-## Features
+Pred spustením si premenujte config.example.json na config.json a upravte ho podľa vašich potrieb.
 
-This project includes:
-- Basic mathematical operations (add, subtract, multiply)
-- Comprehensive unit tests
-- CI/CD pipeline with GitHub Actions
+---
 
-## CI/CD Pipeline
+### Deploy so seednutými dátami
 
-The project includes automated GitHub Actions workflows that run on every push and pull request:
+Ak chcete spustiť aplikáciu so seed dátami:
 
-- **Format Check**: Ensures code is formatted according to Rust standards using `cargo fmt`
-- **Clippy Lint**: Runs Clippy linter to catch common mistakes and improve code quality
-- **Test**: Runs all unit tests and doc tests
-- **Build**: Builds the project in release mode
-
-## Local Development
-
-### Prerequisites
-- Rust (stable toolchain)
-
-### Build the project
 ```bash
-cargo build
+./deploy.sh deploy-seed
+./deploy.sh deploy
+```
+### Deploy bez seed dát
+
+```bash
+./deploy.sh deploy
 ```
 
-### Run tests
-```bash
-cargo test
-```
 
-### Check formatting
-```bash
-cargo fmt --all -- --check
-```
+./deploy.sh sa spýta na iniciálneho používateľa – je potrebné ho vyplniť. Hashovanie hesla trvá dlhšie, tak vydržte pls.
+Týmto používateľom sa potom prihlasuje do aplikácie. 
 
-### Run Clippy
-```bash
-cargo clippy --all-targets --all-features -- -D warnings
-```
 
-### Build release
-```bash
-cargo build --release
-```
-
-## License
-
-This project is provided as-is for demonstration purposes.
+Frontend:  http://localhost:8080
+Backend:   https://localhost:8888

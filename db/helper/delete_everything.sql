@@ -1,0 +1,13 @@
+SET search_path TO "main", public;
+drop table if exists "user_group";
+drop table if exists "user_permission";
+drop table if exists "group_permission";
+drop table if exists "permission";
+drop table if exists "group";
+drop table if exists "user";
+drop table if exists "admin";
+drop table if exists "redirect_url";
+drop table if exists "origin_url";
+drop table if exists "client";
+drop table if exists "realm";
+drop table if exists "role";
