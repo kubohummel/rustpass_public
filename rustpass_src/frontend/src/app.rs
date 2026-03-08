@@ -147,38 +147,27 @@ fn AppContent() -> Html {
                             format!("/realm/{}", r_id)
                         };
 
-                        match api_get(&path).await {
-                            Ok(response) => {
-                                let status = response.status();
+                        if let Ok(response) = api_get(&path).await {
+                            let status = response.status();
 
-                                if status == 200 {
-                                    // Try to parse as single realm first (for non-superusers)
-                                    if !is_superuser {
-                                        match response.json::<Realm>().await {
-                                            Ok(single) => {
-                                                realms.set(vec![single.clone()]);
-                                                navigator.push(&Route::Clients {
-                                                    realm_id: single.id,
-                                                });
-                                            }
-                                            Err(_) => {}
-                                        }
-                                    } else {
-                                        match response.json::<Vec<Realm>>().await {
-                                            Ok(data) => {
-                                                if !data.is_empty() && r_id == Uuid::nil() {
-                                                    navigator.push(&Route::Clients {
-                                                        realm_id: data[0].id,
-                                                    });
-                                                }
-                                                realms.set(data);
-                                            }
-                                            Err(_) => {}
-                                        }
+                            if status == 200 {
+                                // Try to parse as single realm first (for non-superusers)
+                                if !is_superuser {
+                                    if let Ok(single) = response.json::<Realm>().await {
+                                        realms.set(vec![single.clone()]);
+                                        navigator.push(&Route::Clients {
+                                            realm_id: single.id,
+                                        });
                                     }
+                                } else if let Ok(data) = response.json::<Vec<Realm>>().await {
+                                    if !data.is_empty() && r_id == Uuid::nil() {
+                                        navigator.push(&Route::Clients {
+                                            realm_id: data[0].id,
+                                        });
+                                    }
+                                    realms.set(data);
                                 }
                             }
-                            _ => {}
                         }
                     });
                 }

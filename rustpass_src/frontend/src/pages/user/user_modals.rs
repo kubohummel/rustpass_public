@@ -1,10 +1,10 @@
 use crate::components::forms::user::user_details_modal::UserDetailsModal;
 use crate::components::modal::ModalSize;
 use crate::components::{DeleteConfirm, Modal, UserForm, UserInviteForm};
+use crate::models::user::UpdateUserDto;
 use crate::pages::user::hooks::UserModal;
 use uuid::Uuid;
 use yew::prelude::*;
-use crate::models::user::UpdateUserDto;
 
 #[derive(Properties, PartialEq)]
 pub struct UserModalsProps {
