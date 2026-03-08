@@ -9,17 +9,13 @@ pub struct ModalProps {
     pub size: ModalSize,
 }
 
-#[derive(PartialEq, Clone, Copy)]
+#[derive(PartialEq, Clone, Copy, Default)]
 pub enum ModalSize {
+    #[default]
     Standard,
     Large,
 }
 
-impl Default for ModalSize {
-    fn default() -> Self {
-        Self::Standard
-    }
-}
 
 #[component]
 pub fn Modal(props: &ModalProps) -> Html {
